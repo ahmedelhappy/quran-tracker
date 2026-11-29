@@ -513,7 +513,7 @@
     "tabGuideByQuarterHizb": "pick quarter-Hizb portions you've finished.",
     "tabGuideBySurah": "pick whole Surahs you've finished.",
     "tabGuideByRange": "add exact page ranges.",
-    "tabGuideCombine": "You can combine tabs — selections from all three add up.",
+    "tabGuideCombine": "You can combine tabs — selections from every tab add up.",
     "juzSelected_one": "{{count}} Juz selected",
     "juzSelected_other": "{{count}} Juz selected",
     "addPageRanges": "Add specific page ranges",
@@ -669,6 +669,8 @@
   },
   "hints": {
     "moreInfo": "More information",
+    "aboutPage": "About this page",
+    "howToSelect": "How selecting works",
     "juz": "A Juz is one of the 30 equal parts the Quran is divided into — about 20 pages each.",
     "newMem": "New Memorization: pages you're learning for the first time today.",
     "review": "Review (Muraja'ah): going back over pages you already memorized so you don't forget them.",
@@ -731,7 +733,7 @@
         "juz": "Juz {{n}}",
         "hizb": "Hizb {{n}}"
       },
-      "keys": { "move": "move", "open": "open", "close": "close" },
+      "keys": { "move": "move", "open": "open", "close": "close", "title": "Keyboard shortcuts" },
       "bar": {
         "label": "Search results",
         "position": "{{i}} / {{n}}",
@@ -1259,7 +1261,7 @@
       ]
     },
     "footer": {
-      "copyright": "© 2025 Quran Tracker. Dedicated to the pursuit of Hifz.",
+      "copyright": "© {{year}} Quran Tracker. Dedicated to the pursuit of Hifz.",
       "privacy": "Privacy Policy",
       "terms": "Terms of Service",
       "contact": "Contact Support"
