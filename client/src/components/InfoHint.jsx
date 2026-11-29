@@ -89,8 +89,10 @@ export default function InfoHint({ text, label, className = '', size = 'sm' }) {
       // Focus goes back to the button without reopening the hint.
       if (pinned || focused) { skipFocusOpen.current = true; btnRef.current?.focus(); skipFocusOpen.current = false; }
     };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    // Capture phase: an open hint takes the Escape before the dialog or sheet
+    // it sits in, so one press closes the innermost thing only.
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
   }, [open, pinned, focused, close]);
 
   const iconCls = size === 'xs' ? 'w-3 h-3' : 'w-3.5 h-3.5';

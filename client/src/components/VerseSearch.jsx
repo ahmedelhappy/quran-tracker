@@ -8,6 +8,7 @@ import { verseOfOrd, pageOfOrd, ordOf } from '../utils/verseIndex';
 import { SURAH_BY_NUMBER } from '../data/surahPages';
 import { useRecentRows } from '../hooks/useRecentPages';
 import { useDialog } from '../hooks/useDialog';
+import InfoHint from './InfoHint';
 
 const DEBOUNCE_MS = 120;
 const PAGE_SIZE = 30;          // verse rows shown before "show more"
@@ -461,11 +462,21 @@ export default function VerseSearch({ open, query, onQueryChange, onClose, onPic
           )}
         </div>
 
-        <div className="hidden sm:flex items-center gap-3 px-4 py-2 border-t border-[#dce2f3] dark:border-gray-700 text-[11px] text-[#707974] dark:text-gray-400">
-          <span><kbd className="search-kbd">↑</kbd> <kbd className="search-kbd">↓</kbd> {t('library.search.keys.move')}</span>
-          <span><kbd className="search-kbd"><FiCornerDownLeft className="inline w-3 h-3" /></kbd> {t('library.search.keys.open')}</span>
-          {!typed && recent.length > 0 && <span><kbd className="search-kbd">Del</kbd> {t('library.recent.keys.remove')}</span>}
-          <span><kbd className="search-kbd">Esc</kbd> {t('library.search.keys.close')}</span>
+        {/* The key legend is one hint (keyboards only: hidden on phones). */}
+        <div className="hidden sm:flex items-center justify-end gap-1 px-4 py-1.5 border-t border-[#dce2f3] dark:border-gray-700 text-[11px] text-[#707974] dark:text-gray-400">
+          <span>{t('library.search.keys.title')}</span>
+          <InfoHint
+            label={t('library.search.keys.title')}
+            size="xs"
+            text={
+              <span className="flex flex-col gap-1.5">
+                <span><kbd className="search-kbd">↑</kbd> <kbd className="search-kbd">↓</kbd> {t('library.search.keys.move')}</span>
+                <span><kbd className="search-kbd"><FiCornerDownLeft className="inline w-3 h-3" /></kbd> {t('library.search.keys.open')}</span>
+                {!typed && recent.length > 0 && <span><kbd className="search-kbd">Del</kbd> {t('library.recent.keys.remove')}</span>}
+                <span><kbd className="search-kbd">Esc</kbd> {t('library.search.keys.close')}</span>
+              </span>
+            }
+          />
         </div>
       </div>
     </div>

@@ -733,7 +733,7 @@
         "juz": "Juz {{n}}",
         "hizb": "Hizb {{n}}"
       },
-      "keys": { "move": "move", "open": "open", "close": "close" },
+      "keys": { "move": "move", "open": "open", "close": "close", "title": "Keyboard shortcuts" },
       "bar": {
         "label": "Search results",
         "position": "{{i}} / {{n}}",
