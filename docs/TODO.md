@@ -4,7 +4,7 @@ The owner's running list after the audit fixes (docs/AUDIT_2026-10.md). Tick ite
 off and add new ones here; the full reasoning is in each phase's row of
 docs/IMPROVEMENT_PLAN.md.
 
-_Last updated: 2026-11-07_
+_Last updated: 2026-11-29_
 
 ## 1. Merge
 - [ ] Review the Phase 7–12 commits on `audit-fixes` (Phases 1–6 are already on `main`)
@@ -38,7 +38,8 @@ _Last updated: 2026-11-07_
 - [ ] Demo account policy (M-07)
 - [ ] Sentry DSN, wired into `client/src/utils/reportError.js`
 - [ ] Render cold starts (recommended: a paid instance or a keep-warm ping)
-- [ ] Colour contrast (M-11), with the UI/UX work
+- [ ] Colour contrast (M-11): measured replacements for the five failing colours are in
+      [UI_UX_REVIEW.md §2.3](UI_UX_REVIEW.md); one "yes" and they become CSS tokens
 - [ ] Remove the unused `PUT /api/progress/memorized` after one release
 
 ## 5. Next code work
@@ -61,8 +62,29 @@ _Last updated: 2026-11-07_
   - Toasts in the top bar, never over the page
 
 ## Future
-- [ ] Rework the UI/UX as a whole: less text on screen, calmer layouts
-- [ ] Design and test the phone view and its UX properly (barely tried so far)
+- [ ] Rework the UI/UX as a whole: less text on screen, calmer layouts — review done
+      ([UI_UX_REVIEW.md](UI_UX_REVIEW.md), mockups in
+      [features/ui-review-mockups.html](features/ui-review-mockups.html)); the explanations
+      already moved into hints (`ui/declutter-review`). Layout proposals, in order:
+  - [ ] Phone reader: the mushaf first, a compact page bar, tools in a bottom sheet, a slim
+        docked player that never covers the page (mockup B)
+  - [ ] Dashboard: one summary strip instead of the greeting card + three stat cards; check
+        buttons on review cards and one "Mark all reviewed"; timer and to-do under the plan
+        (mockup A)
+  - [ ] Settings: rename the second "Display name" to "Public name"; merge Theme + Help into
+        Preferences; segmented controls on one row each (mockup C)
+  - [ ] Progress: one edit button (drop "Edit in Settings"); a 12-week heatmap; no "0%" on
+        empty juz tiles; the chart only after two days of data
+  - [ ] Landing: say "Arabic & English / light & dark" once; two hero buttons; reword the
+        "spaced repetition algorithms… 92%" claim; fix or remove the dead Privacy/Terms links
+  - [ ] Phone chrome: a backdrop behind the menu drawer; the chat bubble out of the reader and
+        clear of content; safe-area insets for the bubble and the audio dock
+  - [ ] Type scale and sentence-case labels instead of wide-tracked UPPERCASE (§2.1)
+- [ ] Design and test the phone view and its UX properly (barely tried so far) — findings in
+      [UI_UX_REVIEW.md §5](UI_UX_REVIEW.md)
+- [ ] Feature ideas from the review (§4): "continue where I left off" on the Dashboard,
+      PWA install, a daily reminder, Easy/OK/Hard on review cards, a weekly summary
 
 ## Done
+- [x] UI design review + declutter into hints, CI actions on Node 24 (`ui/declutter-review`, 2026-11-29)
 - [x] Audit fixes Phases 1–12, logged in docs/IMPROVEMENT_PLAN.md (2026-11-05)
