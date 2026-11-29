@@ -971,7 +971,7 @@ export default function Settings() {
                     <div>
                       <p className="font-medium text-[#151c27] dark:text-gray-200 flex items-center gap-1.5">
                         {t('settings.resetProgress')}
-                        <InfoHint text={t('settings.resetProgressDesc')} label={t('settings.resetProgress')} />
+                        <InfoHint text={t('settings.resetProgressDesc')} label={t('hints.moreInfo')} />
                       </p>
                     </div>
                     <button onClick={() => setResetModal(true)} className="flex-shrink-0 border-2 border-[#ba1a1a] text-[#ba1a1a] text-sm font-semibold px-4 py-2 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors">
@@ -982,7 +982,7 @@ export default function Settings() {
                     <div>
                       <p className="font-medium text-[#151c27] dark:text-gray-200 flex items-center gap-1.5">
                         {t('settings.deleteAccount')}
-                        <InfoHint text={t('settings.deleteAccountDesc')} label={t('settings.deleteAccount')} />
+                        <InfoHint text={t('settings.deleteAccountDesc')} label={t('hints.moreInfo')} />
                       </p>
                     </div>
                     <button onClick={() => setDeleteModal(true)} className="flex-shrink-0 bg-[#ba1a1a] text-white text-sm font-semibold px-4 py-2 rounded-lg hover:bg-red-800 transition-colors">
