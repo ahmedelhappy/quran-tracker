@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { FiMessageSquare, FiSend, FiRefreshCw } from 'react-icons/fi';
 import { useTranslation } from 'react-i18next';
+import Tooltip from './Tooltip';
 import { chatAPI } from '../services/api';
 import { useDraggable } from '../hooks/useDraggable';
 import { splitChatLinks, splitBold } from '../utils/chatLinks';
@@ -153,6 +154,7 @@ export default function Chatbot() {
           style={dragStyle}
           className="fixed bottom-24 end-6 z-50 touch-none cursor-grab active:cursor-grabbing"
         >
+          <Tooltip label={t('chatbot.toggleLabel')} placement="top">
           <button
             ref={launcherButtonRef}
             onClick={() => { if (!moved.current) setOpen(true); }}
@@ -162,6 +164,7 @@ export default function Chatbot() {
           >
             <FiMessageSquare className="w-6 h-6 text-white" aria-hidden="true" />
           </button>
+          </Tooltip>
         </div>
       )}
 

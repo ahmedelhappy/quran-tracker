@@ -51,7 +51,7 @@ Ranked by impact (effort in brackets):
 8. **Landing: say each thing once** [PROPOSAL, S]. "Arabic & English" and "light & dark"
    appear four times each (hero ticks, feature card, chips, "Why our platform"); Privacy and
    Terms in its footer are `href="#"` dead links (`Landing.jsx:465-466`).
-9. **Tooltips on touch** [DECLUTTER, done]. `Tooltip` opened on focus, so a tap on a phone
+9. **Tooltips on touch, and the last unnamed-on-hover icons** [DECLUTTER, done]. `Tooltip` opened on focus, so a tap on a phone
    left a "Close menu" bubble stuck over the drawer. It now ignores touch-started focus.
 10. **Stale footer year** [DECLUTTER, done]. "© 2025" is hard-coded in both locales; it is now
     the current year.
@@ -260,13 +260,18 @@ single column.
 
 ### Library (`pages/Library.jsx` + reader components)
 
-- [DECLUTTER] `ReciterPicker` `library.reciters.hafsNote` (:309) "Every recitation here is Hafs
-  ‘an ‘Asim…" → hint in the picker header.
-- [DECLUTTER] `VerseSearch` key legend (:465-468, ↑ ↓ Enter Del Esc) → one "Keyboard" hint in
-  the footer; the legend is useless on touch, so the row disappears there.
-- [DECLUTTER] `TodoList` `todo.moveHint` (:362) and `todo.localNote` (:360) → hints.
-- [DECLUTTER] `TafsirPanel` `library.tafsirCovers` (:376) "This commentary covers verses 5–7
-  together — the book explains the whole passage at once…" → short visible "Verses 5–7" + hint.
+- [DECLUTTER] `VerseSearch` key legend (:465-468, ↑ ↓ Enter Del Esc) → one "Keyboard shortcuts"
+  hint in the footer (already hidden on phones).
+- [DECLUTTER] Icon-only controls without a hover name: the chat launcher (every page) and the
+  to-do drag grip (its tooltip is `todo.moveHint`, which was screen-reader-only). A hover sweep
+  of every icon-only control now finds only the mushaf's invisible edge zones without a bubble,
+  which is right for a page-turn tap area.
+- Kept visible on purpose: `todo.localNote` (:360, "Saved in this browser only…") is a data
+  warning, and `ReciterPicker` `hafsNote` (:309) is a one-line footnote inside a popover, where
+  a nested toggletip would fight the popover's outside-click close.
+- [PROPOSAL] `TafsirPanel` `library.tafsirCovers` (:376) "This commentary covers verses 5–7
+  together — the book explains the whole passage at once…" → a short visible "Verses 5–7" with
+  the explanation in a hint (needs a new short string; the panel's tests pin the current box).
 - Already right: self-test (`InfoHint` at :5264), draw tools (`hints.drawTools`), zoom.
 - [PROPOSAL] **Phone layout** (mockup B): mushaf first; page nav as a compact top bar
   (‹ 50 / 604 ›, surah · juz); sidebar content in a bottom sheet opened from a single "Tools"

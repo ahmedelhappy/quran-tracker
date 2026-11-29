@@ -263,6 +263,9 @@ export default function TodoList({ variant = 'sidebar' }) {
               } ${item.pending ? 'opacity-70' : ''}`}
               data-todo-row={item.text}
             >
+              {/* Hover names the gesture; the same text describes the grip for
+                  screen readers. Hidden while a drag is under way. */}
+              <Tooltip label={t('todo.moveHint')} suppressed={!!drag}>
               <button
                 type="button"
                 data-todo-grip
@@ -278,6 +281,7 @@ export default function TodoList({ variant = 'sidebar' }) {
               >
                 <LuGripVertical className="w-3.5 h-3.5" aria-hidden="true" />
               </button>
+              </Tooltip>
               <input
                 type="checkbox"
                 checked={item.done}
