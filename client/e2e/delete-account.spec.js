@@ -35,7 +35,7 @@ test('deleting the account signs out, blocks sign-in and leaves no data behind',
   // The old token is dead, and the password no longer opens anything.
   expect((await request.get(`${API}/auth/me`, { headers })).status()).toBe(401)
   await page.goto('/login')
-  await page.getByLabel('Email Address').fill(account.email)
+  await page.getByLabel('Email').fill(account.email)
   await page.getByLabel('Password', { exact: true }).fill(account.password)
   await page.getByRole('button', { name: 'Log In' }).click()
   // Said under the form (and tied to both fields), as well as in the toast.

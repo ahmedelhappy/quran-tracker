@@ -9,11 +9,11 @@ test('register, pick Juz 30 in onboarding, and see today\'s tasks', async ({ pag
   const email = `e2e-onboarding-${Date.now()}-${counter++}@example.com`
 
   await page.goto('/register')
-  await page.getByLabel('Full Name').fill('New Reader')
-  await page.getByLabel('Email Address').fill(email)
+  await page.getByLabel('Name', { exact: true }).fill('New Reader')
+  await page.getByLabel('Email').fill(email)
   await page.getByLabel('Password', { exact: true }).fill('e2e-password-1')
   await page.getByLabel('Confirm Password').fill('e2e-password-1')
-  await page.getByRole('button', { name: 'Create Account' }).click()
+  await page.getByRole('button', { name: 'Create account' }).click()
 
   await expect(page).toHaveURL(/\/onboarding$/)
   await page.getByRole('button', { name: "Let's Begin" }).click()
@@ -45,7 +45,7 @@ test('register, pick Juz 30 in onboarding, and see today\'s tasks', async ({ pag
   // …and the known pages (582–604) come back as reviews.
   const reviewPages = page.getByText(/^Page (58[2-9]|59\d|60[0-4])$/)
   await expect(reviewPages.first()).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Mark as Complete' }).first()).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Mark as complete' }).first()).toBeVisible()
 
   // And the server holds exactly Juz 30: 23 pages, for this account.
   const token = await page.evaluate(() => localStorage.getItem('token'))
