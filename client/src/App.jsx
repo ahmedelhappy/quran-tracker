@@ -8,6 +8,8 @@ import { useToast } from './hooks/useToast';
 import { onLanguageUnavailable } from './i18n';
 import { ThemeProvider } from './context/ThemeContext';
 import { TimerProvider } from './context/TimerContext';
+import { AssistantProvider } from './context/AssistantContext';
+import { useAssistant } from './hooks/useAssistant';
 import ProtectedRoute from './components/ProtectedRoute';
 import SessionUnavailable, { SessionNotice } from './components/SessionUnavailable';
 import { safeReturnTo } from './utils/returnTo';
@@ -16,6 +18,7 @@ import ErrorBoundary from './components/ErrorBoundary';
 import { RegionFallback } from './components/ErrorNotice';
 import { usePageTitle } from './hooks/usePageTitle';
 import SkipLink from './components/SkipLink';
+import PageLoader from './components/ui/PageLoader';
 
 // Pages are lazy-loaded so each route ships its own chunk — this keeps heavy,
 // route-specific dependencies (Recharts on /progress, driver.js tours on
@@ -33,14 +36,6 @@ const Library = lazy(() => import('./pages/Library'));
 const Leaderboard = lazy(() => import('./pages/Leaderboard'));
 const About = lazy(() => import('./pages/About'));
 
-// Full-screen spinner, reused as the Suspense fallback while a route chunk loads
-// and while auth state is resolving.
-const PageLoader = () => (
-  <div className="min-h-screen bg-[#FAF9F6] dark:bg-gray-900 flex items-center justify-center">
-    <div className="w-10 h-10 border-4 border-[#1B4332] dark:border-emerald-500 border-t-transparent rounded-full animate-spin" />
-  </div>
-);
-
 // Redirect to /onboarding if onboarding not complete
 const DashboardWrapper = () => {
   const { user } = useAuth();
@@ -55,17 +50,18 @@ const OnboardingWrapper = () => {
   return <Onboarding />;
 };
 
-// The assistant floats over every page, so a crash in it must stay in it (M-14):
-// its boundary puts a small notice with Retry where the launcher was, and the
-// page underneath carries on. (Without it, one bad reply took the whole app down
-// to the crash screen.)
+// The assistant opens over whichever page is showing, so a crash in it must stay
+// in it (M-14): its boundary puts a small notice with Retry where the panel was,
+// and the page underneath carries on. (Without it, one bad reply took the whole
+// app down to the crash screen.)
 const PersistentChatbot = () => {
   const { user } = useAuth();
+  const { setOpen } = useAssistant();
   if (!user || !user.onboardingComplete) return null;
   return (
     <ErrorBoundary name="chat assistant" fallback={({ reset }) => (
-      <div className="fixed bottom-24 end-6 z-50 w-72 max-w-[calc(100vw-3rem)]">
-        <RegionFallback className="shadow-lg" onRetry={reset} />
+      <div className="fixed top-[4.5rem] end-4 z-[60] w-80 max-w-[calc(100vw-2rem)]">
+        <RegionFallback className="shadow-float" onRetry={reset} onDismiss={() => { setOpen(false); reset(); }} />
       </div>
     )}>
       <Chatbot />
@@ -171,6 +167,7 @@ function App() {
           <ScrollToTop />
           <PageTitle />
           <AccountScope>
+          <AssistantProvider>
           <Suspense fallback={<PageLoader />}>
             <Routes>
               {/* Public routes */}
@@ -200,6 +197,7 @@ function App() {
             </Routes>
           </Suspense>
           <PersistentChatbot />
+          </AssistantProvider>
           </AccountScope>
         </Router>
       </TimerProvider>

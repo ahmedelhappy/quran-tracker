@@ -4,13 +4,124 @@
 /* Class-based dark mode for Tailwind v4 */
 @variant dark (&:where(.dark, .dark *));
 
-/* Custom scrollbar */
-::-webkit-scrollbar { width: 6px; height: 6px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: #40916C; border-radius: 99px; }
-::-webkit-scrollbar-thumb:hover { background: #2D6A4F; }
-.dark ::-webkit-scrollbar-thumb { background: #2D6A4F; }
-.dark ::-webkit-scrollbar-thumb:hover { background: #40916C; }
+/* ── Colours ──────────────────────────────────────────────────────────────────
+   Every colour the interface uses has ONE name, and the name says what it is
+   for, not what it looks like: `text-ink`, `bg-surface`, `border-line`. The
+   dark theme gives the same names other values (below), so a component is
+   written once and never carries a `dark:` twin for its colours.
+
+     canvas    the page behind everything        ink      titles, values
+     surface   cards, bars, sheets, inputs       ink-2    body text
+     subtle    a quiet fill on a surface         muted    captions, icons
+     sunken    tracks, pressed fills
+     raised    the piece that is on, inside a sunken track
+
+     line         hairlines                      brand    filled buttons, selected
+     line-strong  tiles and choice cards         brand-ink   links, green text
+     field        input outlines                 brand-soft / -line   green tints
+
+     review / danger / info   the same four parts each: amber for revision, red
+     for removal and errors, blue for notes. paper: the mushaf page's own card.
+
+   Measured: every text name is at least 4.5:1 on canvas, surface, subtle and
+   sunken in both themes, each -ink on its own -soft, and white on brand and
+   danger; `field`, `review` and `brand` are at least 3:1 where they draw a
+   control or a graphic (WCAG 1.4.3, 1.4.11). Change a value here only with a
+   contrast checker open. */
+@theme {
+  --color-canvas: #f8f8f4;
+  --color-surface: #ffffff;
+  --color-subtle: #f2f4ef;
+  --color-sunken: #e8ebe4;
+  --color-raised: #ffffff;
+
+  --color-line: #e2e6de;
+  --color-line-strong: #c5ccc3;
+  --color-field: #838d86;
+
+  --color-ink: #15201b;
+  --color-ink-2: #3e4944;
+  --color-muted: #59645e;
+
+  --color-brand: #004f35;
+  --color-brand-hover: #003826;
+  --color-brand-ink: #00543a;
+  --color-brand-soft: #e2f1e9;
+  --color-brand-line: #a5d0bc;
+
+  --color-review: #c2660a;
+  --color-review-ink: #8a4a00;
+  --color-review-soft: #fdf0df;
+  --color-review-line: #ecc899;
+
+  --color-danger: #ba1a1a;
+  --color-danger-hover: #93000a;
+  --color-danger-ink: #b01818;
+  --color-danger-soft: #fdecea;
+  --color-danger-line: #f0b9b5;
+
+  --color-info: #1d4ed8;
+  --color-info-soft: #e8effd;
+  --color-info-line: #b8cdf8;
+
+  --color-paper: #f7f0da;
+  --color-paper-ink: #6f5320;
+
+  /* Raised things only (menus, sheets, toasts); a card at rest has none. */
+  --shadow-float: 0 1px 2px rgb(16 32 24 / 0.06), 0 12px 32px rgb(16 32 24 / 0.14);
+}
+.dark {
+  --color-canvas: #101613;
+  --color-surface: #19211d;
+  --color-subtle: #212b26;
+  --color-sunken: #2b3731;
+  --color-raised: #46554e;
+
+  --color-line: #2d3933;
+  --color-line-strong: #465750;
+  --color-field: #7d8c84;
+
+  --color-ink: #edf3ef;
+  --color-ink-2: #c5d0ca;
+  --color-muted: #9daba4;
+
+  --color-brand: #1f7a58;
+  --color-brand-hover: #196549;
+  --color-brand-ink: #66d6a7;
+  --color-brand-soft: #17362a;
+  --color-brand-line: #2f6b52;
+
+  --color-review: #f0a04b;
+  --color-review-ink: #f4b56d;
+  --color-review-soft: #38291a;
+  --color-review-line: #6d4c25;
+
+  --color-danger: #c93b3b;
+  --color-danger-hover: #a82e2e;
+  --color-danger-ink: #f59f9a;
+  --color-danger-soft: #3a1f1e;
+  --color-danger-line: #7c3a37;
+
+  --color-info: #8ab4ff;
+  --color-info-soft: #1c2a44;
+  --color-info-line: #34507f;
+
+  --color-paper: #1f1b14;
+  --color-paper-ink: #c9b184;
+
+  --shadow-float: 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 32px rgb(0 0 0 / 0.5);
+}
+
+/* How much of the window's bottom edge the phone's tab bar takes (Navbar says it
+   is there with data-tabbar). Whatever else sits at the bottom, a save bar or the
+   reader's player, stands on it: `bottom-(--tabbar)`. */
+:root { --tabbar: 0px; }
+@media (max-width: 767px) {
+  :root[data-tabbar] { --tabbar: calc(3.5rem + env(safe-area-inset-bottom)); }
+}
+
+/* Scrollbar: thin and neutral, so it never reads as part of the design. */
+* { scrollbar-width: thin; scrollbar-color: var(--color-line-strong) transparent; }
 
 /* Remove number input up/down arrows */
 input[type=number]::-webkit-outer-spin-button,
@@ -24,8 +135,9 @@ html { scroll-behavior: smooth; }
    under the bar (a Library verse on the first line, in Arabic, where the tab
    order runs down the sidebar first). The browser leaves this much room
    whenever it scrolls something into view: focus, scrollIntoView, #anchors
-   (M-12, WCAG 2.4.11 Focus Not Obscured). */
-html { scroll-padding-top: 5rem; }
+   (M-12, WCAG 2.4.11 Focus Not Obscured). And the same at the bottom, for the
+   phone's tab bar. */
+html { scroll-padding-top: 5rem; scroll-padding-bottom: calc(var(--tabbar) + 1rem); }
 
 /* Tell the browser the page is dark, so what it draws ITSELF — the native face of
    a <select>, the scrollbars — is dark too. Without it WebKit painted its own light
@@ -35,28 +147,27 @@ html.dark { color-scheme: dark; }
 /* ── Keyboard focus ──────────────────────────────────────────────────────────
    One visible focus ring for everything that can be focused, in the brand
    colour, shown only for KEYBOARD focus (:focus-visible), so a mouse click
-   never leaves a ring behind. Written with :where() so its specificity is zero:
-   any component that already styles its own focus still wins, and this is only
-   the floor for everything that doesn't. */
+   never leaves a ring behind (a text field shows it either way: browsers count
+   typing as keyboard use). The ring follows the shape of what it is around.
+
+   It is outside every cascade layer, so it beats Tailwind's utilities: a
+   component cannot lose its ring by accident. One that draws its own (a radio
+   whose whole row lights up) says so with an important utility,
+   `outline-none!`. */
 :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
-  outline: 2px solid #004f35;
+  outline: 2px solid var(--color-brand-ink);
   outline-offset: 2px;
-  border-radius: 4px;
-}
-.dark :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
-  outline-color: #34d399;
 }
 /* A word of the mushaf is focusable per VERSE (see MushafPage): ring the whole
    verse, not the one glyph, and never round it — the band already shapes it. */
 :where(.mushaf-word):focus-visible {
-  outline: 2px solid #004f35;
+  outline: 2px solid var(--color-brand-ink);
   /* Drawn INSIDE the word's box: each printed line clips its overflow (the
      fixed 15-slot grid), which cut an outside ring down to a sliver at its
      two ends (M-12). */
   outline-offset: -2px;
   border-radius: 0;
 }
-.dark :where(.mushaf-word):focus-visible { outline-color: #34d399; }
 /* A dialog takes focus itself when it has nothing better to focus (useDialog):
    that is a place to start from, not a control, so it gets no ring. */
 :where([role="dialog"], [role="alertdialog"])[tabindex="-1"]:focus { outline: none; }
@@ -66,17 +177,8 @@ html.dark { color-scheme: dark; }
 
 body {
   font-family: 'Inter', sans-serif;
-  background-color: #f9f9ff;
-  color: #151c27;
-}
-
-.dark body {
-  background-color: #111827;
-  color: #f9fafb;
-}
-
-.dark .sacred-shadow {
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
 }
 
 .arabic {
@@ -467,11 +569,10 @@ html[lang='ar'] body {
   font-family: 'Scheherazade New', 'Amiri', serif;
   font-size: 1.2rem;
   line-height: 1.9;
-  color: #1A1A1A;
+  color: var(--color-ink);
   text-align: start;
   width: 100%;
 }
-.dark .search-snippet { color: #e5e7eb; }
 /* Rows below the fold skip layout and paint until scrolled to: the first set of
    Arabic snippets otherwise cost one long task on a cold start. */
 .search-row { content-visibility: auto; contain-intrinsic-size: auto 84px; }
@@ -486,21 +587,19 @@ html[lang='ar'] body {
   display: inline-block;
   min-width: 1.35em;
   padding: 0 0.3em;
-  border: 1px solid #dce2f3;
+  border: 1px solid var(--color-line-strong);
   border-bottom-width: 2px;
-  border-radius: 4px;
-  font: 600 10px/1.5 'Inter', sans-serif;
+  border-radius: 5px;
+  font: 600 11px/1.5 'Inter', sans-serif;
   text-align: center;
-  color: #404944;
-  background: #fff;
+  color: var(--color-ink-2);
+  background: var(--color-surface);
 }
-.dark .search-kbd { border-color: #4b5563; color: #d1d5db; background: #1f2937; }
 /* The occurrence bar takes focus when a result is picked (so Enter steps on). Its
    ring would only show as a stray line under the band, so focus is drawn as an
    underline of the band itself; the search box's field sits in a panel that is
    already the focus, so it shows none. */
-.search-find-bar:focus-visible { outline: none; box-shadow: inset 0 -2px 0 #004f35, 0 4px 20px rgba(6, 78, 59, 0.06); }
-.dark .search-find-bar:focus-visible { box-shadow: inset 0 -2px 0 #34d399, 0 4px 20px rgba(0, 0, 0, 0.35); }
+.search-find-bar:focus-visible { outline: none; box-shadow: inset 0 -2px 0 var(--color-brand-ink); }
 .search-input:focus-visible { outline: none; }
 /* A key hint means nothing without a keyboard. */
 @media (pointer: coarse) { .search-kbd--hint { display: none; } }
@@ -657,7 +756,7 @@ html[lang='ar'] body {
   height: 15px;
   padding: 2px;
   border-radius: 9999px;
-  background: #ba1a1a;
+  background: var(--color-danger);
   color: #fff;
   display: none;
   align-items: center;
@@ -691,16 +790,15 @@ html[lang='ar'] body {
   width: 130px;
   padding: 2px 6px;
   border-radius: 5px;
-  border: 1px solid #004f35;
-  background: #fff;
+  border: 1px solid var(--color-brand-ink);
+  background: var(--color-surface);
   font-size: 14px;
   font-weight: 600;
   outline: none;
 }
-.dark .mushaf-text-input { background: #1f2937; border-color: #34d399; }
 .mushaf-text-editor-ok {
   width: 20px; height: 20px; padding: 3px;
-  border-radius: 9999px; background: #004f35; color: #fff;
+  border-radius: 9999px; background: var(--color-brand); color: #fff;
   display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
 }
 
@@ -828,20 +926,14 @@ html[lang='ar'] body {
   justify-content: center;
   width: 40px;
   height: 40px;
-  border: 1px solid rgba(0, 79, 53, 0.12);
+  border: 1px solid var(--color-line);
   border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.92);
-  color: #004f35;
-  box-shadow: 0 2px 10px rgba(6, 78, 59, 0.18);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  box-shadow: 0 2px 10px rgb(16 32 24 / 0.14);
   opacity: 0;
   cursor: pointer;
   transition: opacity 0.2s ease, background-color 0.15s ease;
-}
-.dark .mushaf-edge-zone {
-  border-color: rgba(52, 211, 153, 0.18);
-  background: rgba(31, 27, 20, 0.92);
-  color: #34d399;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
 }
 .mushaf-edge-zone--next { left: 0; transform: translate(-50%, -50%); }   /* left side → forward */
 .mushaf-edge-zone--prev { right: 0; transform: translate(50%, -50%); }   /* right side → back */
@@ -852,9 +944,8 @@ html[lang='ar'] body {
 .mushaf-scroller[data-zoomed] .mushaf-edge-zone--prev { transform: translate(0, -50%); }
 /* Fade in when the reader hovers anywhere over the page viewport. */
 .mushaf-viewport:hover .mushaf-edge-zone { opacity: 1; }
-.mushaf-edge-zone:hover { background: #fff; }
-.dark .mushaf-edge-zone:hover { background: #241f17; }
-.mushaf-edge-zone:focus-visible { opacity: 1; outline: 2px solid #004f35; outline-offset: 2px; }
+.mushaf-edge-zone:hover { background: var(--color-subtle); }
+.mushaf-edge-zone:focus-visible { opacity: 1; }
 .mushaf-edge-zone:disabled { opacity: 0 !important; cursor: default; pointer-events: none; }
 @media (pointer: coarse) {
   .mushaf-edge-zone { display: none; }
@@ -923,8 +1014,9 @@ html[lang='ar'] body {
   background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23064e3b' fill-opacity='0.04'%3E%3Cpath d='M29 5.834V0h2v5.834l4.127-4.127 1.414 1.414-4.127 4.127H38v2h-5.586l4.127 4.127-1.414 1.414L31 10.66V16h-2v-5.339l-4.127 4.127-1.414-1.414 4.127-4.127H22v-2h5.586l-4.127-4.127 1.414-1.414L29 5.834zM0 31v-2h5.586l-4.127-4.127 1.414-1.414 4.127 4.127V22h2v5.586l4.127-4.127 1.414 1.414-4.127 4.127H16v2h-5.586l4.127 4.127-1.414 1.414-4.127-4.127V38h-2v-5.586l-4.127 4.127-1.414-1.414 4.127-4.127H0zm60 0h-5.586l4.127 4.127-1.414 1.414-4.127-4.127V38h-2v-5.586l-4.127 4.127-1.414-1.414 4.127-4.127H44v-2h5.586l-4.127-4.127 1.414-1.414 4.127 4.127V22h2v5.586l4.127-4.127 1.414 1.414-4.127 4.127H60v2zM29 65.834V60h2v5.834l4.127-4.127 1.414 1.414-4.127 4.127H38v2h-5.586l4.127 4.127-1.414 1.414L31 70.66V76h-2v-5.339l-4.127 4.127-1.414-1.414 4.127-4.127H22v-2h5.586l-4.127-4.127 1.414-1.414L29 65.834z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
 }
 
+/* A card at rest: a hairline does the work, the shadow only softens it. */
 .sacred-shadow {
-  box-shadow: 0 4px 20px rgba(6, 78, 59, 0.08);
+  box-shadow: 0 1px 2px rgb(16 32 24 / 0.04);
 }
 
 @keyframes dot-bounce {
@@ -940,65 +1032,60 @@ html[lang='ar'] body {
 
 /* ── Guided tour (driver.js) — themed to match the app ───────────────── */
 .driver-popover.qt-tour {
-  border-radius: 14px;
+  border-radius: 16px;
   padding: 18px;
-  box-shadow: 0 12px 40px rgba(6, 78, 59, 0.18);
+  box-shadow: var(--shadow-float);
   max-width: 320px;
-  background-color: #ffffff;
-  color: #404944;
+  background-color: var(--color-surface);
+  color: var(--color-ink-2);
 }
 /* Inherit the app font stack so Arabic renders in Noto Sans Arabic */
 .driver-popover.qt-tour,
 .driver-popover.qt-tour * { font-family: inherit; }
 .driver-popover.qt-tour .driver-popover-title {
   font-size: 1rem;
-  font-weight: 700;
-  color: #003527;
+  font-weight: 600;
+  color: var(--color-ink);
 }
 .driver-popover.qt-tour .driver-popover-description {
   font-size: 0.875rem;
-  line-height: 1.6;
-  color: #404944;
+  line-height: 1.55;
+  color: var(--color-ink-2);
 }
 .driver-popover.qt-tour .driver-popover-progress-text {
-  font-size: 0.72rem;
-  color: #707974;
+  font-size: 0.8125rem;
+  color: var(--color-muted);
 }
-.driver-popover.qt-tour .driver-popover-close-btn { color: #9aa3a0; }
-.driver-popover.qt-tour .driver-popover-close-btn:hover { color: #003527; }
+.driver-popover.qt-tour .driver-popover-close-btn { color: var(--color-muted); }
+.driver-popover.qt-tour .driver-popover-close-btn:hover { color: var(--color-ink); }
 .driver-popover.qt-tour .driver-popover-footer button {
   text-shadow: none;
-  border-radius: 8px;
-  padding: 6px 14px;
-  font-size: 0.78rem;
+  border-radius: 10px;
+  min-height: 36px;
+  padding: 0 14px;
+  font-size: 0.8125rem;
   font-weight: 600;
 }
 .driver-popover.qt-tour .driver-popover-next-btn {
-  background-color: #003527;
+  background-color: var(--color-brand);
   color: #ffffff;
-  border: 1px solid #003527;
+  border: 1px solid var(--color-brand);
 }
-.driver-popover.qt-tour .driver-popover-next-btn:hover { background-color: #064e3b; }
+.driver-popover.qt-tour .driver-popover-next-btn:hover { background-color: var(--color-brand-hover); }
 .driver-popover.qt-tour .driver-popover-prev-btn {
   background-color: transparent;
-  color: #404944;
-  border: 1px solid #bfc9c3;
+  color: var(--color-ink);
+  border: 1px solid var(--color-line-strong);
 }
-
-/* Dark mode */
-.dark .driver-popover.qt-tour { background-color: #1f2937; color: #d1d5db; }
-.dark .driver-popover.qt-tour .driver-popover-title { color: #f3f4f6; }
-.dark .driver-popover.qt-tour .driver-popover-description { color: #d1d5db; }
-.dark .driver-popover.qt-tour .driver-popover-progress-text { color: #9ca3af; }
-.dark .driver-popover.qt-tour .driver-popover-close-btn { color: #9ca3af; }
-.dark .driver-popover.qt-tour .driver-popover-close-btn:hover { color: #f3f4f6; }
-.dark .driver-popover.qt-tour .driver-popover-prev-btn { color: #d1d5db; border-color: #4b5563; }
-.dark .driver-popover.qt-tour .driver-popover-prev-btn:hover { background-color: rgba(255, 255, 255, 0.06); }
-/* Recolor only the visible arrow edge per side so it matches the dark popover */
-.dark .driver-popover.qt-tour .driver-popover-arrow-side-bottom { border-bottom-color: #1f2937; }
-.dark .driver-popover.qt-tour .driver-popover-arrow-side-top { border-top-color: #1f2937; }
-.dark .driver-popover.qt-tour .driver-popover-arrow-side-left { border-left-color: #1f2937; }
-.dark .driver-popover.qt-tour .driver-popover-arrow-side-right { border-right-color: #1f2937; }
+.driver-popover.qt-tour .driver-popover-prev-btn:hover { background-color: var(--color-subtle); }
+@media (pointer: coarse) {
+  .driver-popover.qt-tour .driver-popover-footer button { min-height: 44px; }
+}
+/* Recolor only the visible arrow edge per side so it matches the popover */
+.driver-popover.qt-tour .driver-popover-arrow-side-bottom { border-bottom-color: var(--color-surface); }
+.driver-popover.qt-tour .driver-popover-arrow-side-top { border-top-color: var(--color-surface); }
+.driver-popover.qt-tour .driver-popover-arrow-side-left { border-left-color: var(--color-surface); }
+.driver-popover.qt-tour .driver-popover-arrow-side-right { border-right-color: var(--color-surface); }
 
 /* RTL: mirror the corner close button and the inter-button spacing */
 html[dir="rtl"] .driver-popover.qt-tour .driver-popover-close-btn { right: auto; left: 0; }
@@ -1027,25 +1114,21 @@ html[dir="rtl"] .driver-popover.qt-tour .driver-popover-navigation-btns button +
   width: 2px;
   height: 8px;
   transform: translate(-50%, -50%);
-  background: rgba(0, 79, 53, 0.25);
+  background: var(--color-line-strong);
   border-radius: 1px;
   pointer-events: none;
-}
-.dark .page-scrubber-tick {
-  background: rgba(52, 211, 153, 0.3);
 }
 .page-scrubber-bubble {
   position: absolute;
   top: -6px;
   transform: translate(-50%, -100%);
-  background: #003527;
-  color: #ffffff;
-  font-size: 0.72rem;
+  background: var(--color-ink);
+  color: var(--color-canvas);
+  font-size: 0.8125rem;
   font-weight: 600;
   white-space: nowrap;
   padding: 4px 10px;
   border-radius: 8px;
-  box-shadow: 0 4px 12px rgba(6, 78, 59, 0.25);
   pointer-events: none;
   z-index: 5;
 }
@@ -1056,10 +1139,8 @@ html[dir="rtl"] .driver-popover.qt-tour .driver-popover-navigation-btns button +
   left: 50%;
   transform: translateX(-50%);
   border: 5px solid transparent;
-  border-top-color: #003527;
+  border-top-color: var(--color-ink);
 }
-.dark .page-scrubber-bubble { background: #34d399; color: #003527; }
-.dark .page-scrubber-bubble::after { border-top-color: #34d399; }
 
 .page-scrubber-input {
   -webkit-appearance: none;
@@ -1077,9 +1158,8 @@ html[dir="rtl"] .driver-popover.qt-tour .driver-popover-navigation-btns button +
 .page-scrubber-input::-webkit-slider-runnable-track {
   height: 4px;
   border-radius: 9999px;
-  background: #dce2f3;
+  background: var(--color-sunken);
 }
-.dark .page-scrubber-input::-webkit-slider-runnable-track { background: #374151; }
 .page-scrubber-input::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
@@ -1087,40 +1167,31 @@ html[dir="rtl"] .driver-popover.qt-tour .driver-popover-navigation-btns button +
   height: 16px;
   margin-top: -6px; /* centers the 16px thumb on the 4px track */
   border-radius: 9999px;
-  background: #004f35;
-  border: 2px solid #ffffff;
-  box-shadow: 0 1px 4px rgba(6, 78, 59, 0.4);
+  background: var(--color-brand-ink);
+  border: 2px solid var(--color-surface);
+  box-shadow: 0 1px 4px rgb(16 32 24 / 0.35);
   transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
 }
 .page-scrubber-input:hover::-webkit-slider-thumb { transform: scale(1.15); }
 .page-scrubber-input:focus-visible::-webkit-slider-thumb {
-  box-shadow: 0 0 0 4px rgba(0, 79, 53, 0.25), 0 1px 4px rgba(6, 78, 59, 0.4);
-}
-.dark .page-scrubber-input::-webkit-slider-thumb { background: #34d399; border-color: #1f2937; }
-.dark .page-scrubber-input:focus-visible::-webkit-slider-thumb {
-  box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.3), 0 1px 4px rgba(6, 78, 59, 0.4);
+  box-shadow: 0 0 0 2px var(--color-surface), 0 0 0 4px var(--color-brand-ink);
 }
 
 .page-scrubber-input::-moz-range-track {
   height: 4px;
   border-radius: 9999px;
-  background: #dce2f3;
+  background: var(--color-sunken);
 }
-.dark .page-scrubber-input::-moz-range-track { background: #374151; }
 .page-scrubber-input::-moz-range-thumb {
   width: 16px;
   height: 16px;
   border-radius: 9999px;
-  background: #004f35;
-  border: 2px solid #ffffff;
-  box-shadow: 0 1px 4px rgba(6, 78, 59, 0.4);
+  background: var(--color-brand-ink);
+  border: 2px solid var(--color-surface);
+  box-shadow: 0 1px 4px rgb(16 32 24 / 0.35);
   transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
 }
 .page-scrubber-input:hover::-moz-range-thumb { transform: scale(1.15); }
 .page-scrubber-input:focus-visible::-moz-range-thumb {
-  box-shadow: 0 0 0 4px rgba(0, 79, 53, 0.25), 0 1px 4px rgba(6, 78, 59, 0.4);
-}
-.dark .page-scrubber-input::-moz-range-thumb { background: #34d399; border-color: #1f2937; }
-.dark .page-scrubber-input:focus-visible::-moz-range-thumb {
-  box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.3), 0 1px 4px rgba(6, 78, 59, 0.4);
+  box-shadow: 0 0 0 2px var(--color-surface), 0 0 0 4px var(--color-brand-ink);
 }

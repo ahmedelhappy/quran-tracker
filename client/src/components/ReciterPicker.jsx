@@ -205,10 +205,10 @@ export default function ReciterPicker({ value, onChange, isArabic }) {
           aria-expanded={open}
           aria-label={`${t('tooltips.reciter')}: ${labelOf(current)}`}
           data-testid="reciter-picker"
-          className="inline-flex items-center gap-1 max-w-45 rounded-lg border border-[#dce2f3] dark:border-gray-600 bg-white dark:bg-gray-700 ps-2 pe-1.5 py-1.5 text-xs text-[#1A1A1A] dark:text-gray-100 hover:border-[#004f35] dark:hover:border-emerald-500 focus:outline-none focus-visible:border-[#004f35] dark:focus-visible:border-emerald-500 transition-colors"
+          className="inline-flex items-center gap-1 max-w-45 rounded-lg border border-line bg-surface ps-2 pe-1.5 py-1.5 text-xs text-ink hover:border-brand focus:outline-none focus-visible:border-brand transition-colors"
         >
           <span className="truncate">{labelOf(current)}</span>
-          <FiChevronDown className={`w-3.5 h-3.5 shrink-0 text-[#707974] dark:text-gray-400 transition-transform ${open ? 'rotate-180' : ''}`} />
+          <FiChevronDown className={`w-3.5 h-3.5 shrink-0 text-muted transition-transform ${open ? 'rotate-180' : ''}`} />
         </button>
       </Tooltip>
 
@@ -218,11 +218,11 @@ export default function ReciterPicker({ value, onChange, isArabic }) {
           data-keeps-selection
           dir={isArabic ? 'rtl' : 'ltr'}
           style={{ position: 'fixed', left: pos.left, bottom: pos.bottom, width: pos.width, maxHeight: pos.maxHeight }}
-          className="z-50 flex flex-col bg-white dark:bg-gray-800 rounded-xl border border-[#dce2f3] dark:border-gray-600 shadow-xl overflow-hidden"
+          className="z-50 flex flex-col bg-surface rounded-xl border border-line shadow-xl overflow-hidden"
         >
-          <div className="p-2 border-b border-[#dce2f3] dark:border-gray-700">
+          <div className="p-2 border-b border-line ">
             <div className="relative">
-              <FiSearch className="absolute top-1/2 -translate-y-1/2 start-2.5 w-4 h-4 text-[#707974] dark:text-gray-400 pointer-events-none" />
+              <FiSearch className="absolute top-1/2 -translate-y-1/2 start-2.5 w-4 h-4 text-muted pointer-events-none" />
               <input
                 ref={inputRef}
                 type="text"
@@ -240,14 +240,14 @@ export default function ReciterPicker({ value, onChange, isArabic }) {
                 spellCheck={false}
                 data-testid="reciter-search"
                 // 16px on phones: anything smaller makes iOS zoom the page on focus.
-                className="w-full rounded-lg border border-[#dce2f3] dark:border-gray-600 bg-[#f8faff] dark:bg-gray-700 ps-8 pe-8 py-2 text-base sm:text-sm text-[#1A1A1A] dark:text-gray-100 placeholder:text-[#707974] dark:placeholder:text-gray-400 focus:outline-none focus:border-[#004f35] dark:focus:border-emerald-500"
+                className="w-full rounded-lg border border-line bg-[#f8faff] dark:bg-gray-700 ps-8 pe-8 py-2 text-base sm:text-sm text-ink placeholder:text-muted focus:outline-none focus:border-brand "
               />
               {query && (
                 <button
                   type="button"
                   onClick={() => { setQuery(''); setActive(0); inputRef.current?.focus(); }}
                   aria-label={t('library.reciters.clear')}
-                  className="absolute top-1/2 -translate-y-1/2 end-1.5 w-6 h-6 rounded-full flex items-center justify-center text-[#707974] dark:text-gray-400 hover:bg-[#f0f4ff] dark:hover:bg-gray-600"
+                  className="absolute top-1/2 -translate-y-1/2 end-1.5 w-6 h-6 rounded-full flex items-center justify-center text-muted hover:bg-subtle "
                 >
                   <FiX className="w-3.5 h-3.5" />
                 </button>
@@ -257,13 +257,13 @@ export default function ReciterPicker({ value, onChange, isArabic }) {
 
           <div id={listId} role="listbox" aria-label={t('tooltips.reciter')} className="flex-1 min-h-0 overflow-y-auto overscroll-contain py-1">
             {flat.length === 0 && (
-              <p className="px-4 py-6 text-center text-sm text-[#707974] dark:text-gray-400">
+              <p className="px-4 py-6 text-center text-sm text-muted ">
                 {t('library.reciters.noMatch', { query })}
               </p>
             )}
             {groups.map((g) => (
               <div key={g.key} role="group" aria-labelledby={`${uid}-${g.key}-h`}>
-                <p id={`${uid}-${g.key}-h`} className="sticky top-0 z-10 px-3 pt-2 pb-1 text-[11px] font-semibold uppercase tracking-wide text-[#40916C] dark:text-emerald-400 bg-white dark:bg-gray-800">
+                <p id={`${uid}-${g.key}-h`} className="sticky top-0 z-10 px-3 pt-2 pb-1 text-[11px] font-semibold uppercase tracking-wide text-brand-ink bg-surface ">
                   {g.label}
                 </p>
                 {g.items.map(({ r, optId, i }) => {
@@ -281,23 +281,23 @@ export default function ReciterPicker({ value, onChange, isArabic }) {
                       onPointerEnter={(e) => { if (e.pointerType === 'mouse') setActive(i); }}
                       onClick={() => pick(r.id)}
                       className={`mx-1 flex items-center gap-2 rounded-lg px-2.5 py-2 cursor-pointer text-sm ${
-                        isActive ? 'bg-[#f0f4ff] dark:bg-gray-700' : ''
-                      } ${selected ? 'text-[#003527] dark:text-emerald-300 font-semibold' : 'text-[#1A1A1A] dark:text-gray-100'}`}
+                        isActive ? 'bg-subtle ' : ''
+                      } ${selected ? 'text-brand-ink font-semibold' : 'text-ink '}`}
                     >
                       <span className="flex-1 min-w-0">
                         <span className="block truncate">{nameOf(r)}</span>
                         {/* The other script underneath, so either spelling is recognisable.
                             <bdi> isolates its direction without flipping its alignment. */}
-                        <span className="block truncate text-[11px] font-normal text-[#707974] dark:text-gray-400">
+                        <span className="block truncate text-[11px] font-normal text-muted ">
                           <bdi>{isArabic ? r.nameEn : r.nameAr}</bdi>
                         </span>
                       </span>
                       {g.showStyle && (
-                        <span className="shrink-0 rounded-full bg-[#f0f4ff] dark:bg-gray-700 px-2 py-0.5 text-[10px] font-medium text-[#404944] dark:text-gray-300">
+                        <span className="shrink-0 rounded-full bg-subtle px-2 py-0.5 text-[10px] font-medium text-ink-2 ">
                           {styleOf(r.style)}
                         </span>
                       )}
-                      <FiCheck className={`w-4 h-4 shrink-0 text-[#004f35] dark:text-emerald-400 ${selected ? '' : 'invisible'}`} />
+                      <FiCheck className={`w-4 h-4 shrink-0 text-brand-ink  ${selected ? '' : 'invisible'}`} />
                     </div>
                   );
                 })}
@@ -305,7 +305,7 @@ export default function ReciterPicker({ value, onChange, isArabic }) {
             ))}
           </div>
 
-          <p className="px-3 py-2 border-t border-[#dce2f3] dark:border-gray-700 text-[11px] text-[#707974] dark:text-gray-400">
+          <p className="px-3 py-2 border-t border-line text-[11px] text-muted ">
             {t('library.reciters.hafsNote')}
           </p>
         </div>,

@@ -1,12 +1,12 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, screen, cleanup, fireEvent, act } from '@testing-library/react';
 
-vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key) => key }) }));
+vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key, o) => (o?.topic ? `${key} ${o.topic}` : key) }) }));
 
 const { default: InfoHint } = await import('./InfoHint');
 const { default: Tooltip } = await import('./Tooltip');
 
-const button = () => screen.getByRole('button', { name: 'Daily target' });
+const button = () => screen.getByRole('button', { name: 'hints.about Daily target' });
 const renderHint = () => render(<InfoHint text="Pages to memorize per day." label="Daily target" />);
 
 describe('InfoHint — one hint, reachable by hover, tap and keyboard', () => {

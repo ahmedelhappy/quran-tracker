@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FiWifiOff, FiCloudOff, FiRefreshCw } from 'react-icons/fi';
 import { useAuth } from '../hooks/useAuth';
+import Button from './ui/Button';
 
 // Shown in place of a page while a stored session could not be CHECKED (no
 // network, a 5xx, a timeout — see checkAuth in AuthContext). The reader is
@@ -21,34 +22,22 @@ const SessionUnavailable = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#FAF9F6] dark:bg-gray-900 flex items-center justify-center px-4">
-      <div role="alert" className="w-full max-w-md bg-white dark:bg-gray-800 rounded-2xl sacred-shadow border border-[#dce2f3] dark:border-gray-700 p-8 text-center">
-        <div className="w-12 h-12 mx-auto mb-4 rounded-full bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center">
-          <Icon className="w-6 h-6 text-amber-700 dark:text-amber-400" aria-hidden="true" />
-        </div>
-        <h1 className="text-lg font-semibold text-[#151c27] dark:text-gray-100 mb-2">
+    <div className="min-h-screen bg-canvas flex items-center justify-center px-4">
+      <div role="alert" className="w-full max-w-md bg-surface rounded-2xl border border-line p-6 sm:p-8 text-center">
+        <span className="mx-auto mb-4 w-12 h-12 rounded-full bg-review-soft text-review-ink inline-flex items-center justify-center">
+          <Icon className="w-6 h-6" aria-hidden="true" />
+        </span>
+        <h1 className="text-xl font-semibold text-ink mb-1">
           {t(offline ? 'session.offlineTitle' : 'session.serverTitle')}
         </h1>
-        <p className="text-sm text-[#404944] dark:text-gray-400 mb-6 leading-relaxed">
+        <p className="text-[15px] text-ink-2 mb-6 leading-relaxed">
           {t(offline ? 'session.offlineBody' : 'session.serverBody')}
         </p>
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-          <button
-            type="button"
-            onClick={retry}
-            disabled={retrying}
-            className="inline-flex items-center justify-center gap-2 text-sm font-semibold text-white bg-[#004f35] hover:bg-[#003527] dark:bg-emerald-700 dark:hover:bg-emerald-600 px-5 py-2.5 rounded-lg transition-colors disabled:opacity-60"
-          >
-            <FiRefreshCw className={`w-4 h-4 ${retrying ? 'animate-spin' : ''}`} aria-hidden="true" />
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-2">
+          <Button onClick={retry} loading={retrying} icon={FiRefreshCw}>
             {retrying ? t('session.retrying') : t('common.retry')}
-          </button>
-          <button
-            type="button"
-            onClick={logout}
-            className="text-sm text-[#707974] dark:text-gray-400 hover:text-[#003527] dark:hover:text-gray-200 underline underline-offset-2 transition-colors"
-          >
-            {t('session.signOut')}
-          </button>
+          </Button>
+          <Button variant="secondary" onClick={logout}>{t('session.signOut')}</Button>
         </div>
       </div>
     </div>
@@ -73,15 +62,15 @@ export const SessionNotice = () => {
   };
 
   return (
-    <div role="status" className="bg-amber-50 dark:bg-amber-900/25 border-b border-amber-200 dark:border-amber-800/50 px-4 py-2">
-      <div className="max-w-5xl mx-auto flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-sm text-amber-900 dark:text-amber-200">
+    <div role="status" className="bg-review-soft border-b border-review-line px-4 py-2">
+      <div className="max-w-5xl mx-auto flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-sm text-review-ink ">
         <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
         <span>{t(offline ? 'session.noticeOffline' : 'session.noticeServer')}</span>
         <button
           type="button"
           onClick={retry}
           disabled={retrying}
-          className="inline-flex items-center gap-1.5 font-semibold underline underline-offset-2 hover:text-amber-950 dark:hover:text-amber-100 disabled:opacity-60"
+          className="inline-flex items-center gap-1.5 min-h-8 pointer-coarse:min-h-11 font-semibold underline underline-offset-2 disabled:opacity-60"
         >
           <FiRefreshCw className={`w-3.5 h-3.5 ${retrying ? 'animate-spin' : ''}`} aria-hidden="true" />
           {retrying ? t('session.retrying') : t('common.retry')}

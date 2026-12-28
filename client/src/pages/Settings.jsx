@@ -151,11 +151,11 @@ export function EditProgressModal({ isOpen, onClose, onSave, onRetryLoad, progre
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div data-dialog-keep className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={onClose} />
-      <div {...dialogProps} className="relative bg-white dark:bg-gray-800 rounded-2xl sacred-shadow border border-[#dce2f3] dark:border-gray-700 w-full max-w-lg max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-white dark:bg-gray-800 border-b border-[#dce2f3] dark:border-gray-700 px-6 py-4 flex items-center justify-between rounded-t-2xl z-10">
-          <h3 id={titleId} className="text-lg font-semibold text-[#003527] dark:text-gray-100">{t('settings.editProgressTitle')}</h3>
+      <div {...dialogProps} className="relative bg-surface rounded-2xl sacred-shadow border border-line w-full max-w-lg max-h-[90vh] overflow-y-auto">
+        <div className="sticky top-0 bg-surface border-b border-line px-6 py-4 flex items-center justify-between rounded-t-2xl z-10">
+          <h3 id={titleId} className="text-lg font-semibold text-ink ">{t('settings.editProgressTitle')}</h3>
           <Tooltip label={t('tooltips.close')}>
-            <button onClick={onClose} className="text-[#707974] dark:text-gray-400 hover:text-[#003527] dark:hover:text-gray-200 transition-colors">
+            <button onClick={onClose} className="text-muted hover:text-ink transition-colors">
               <FiX className="w-5 h-5" aria-hidden="true" />
             </button>
           </Tooltip>
@@ -172,7 +172,7 @@ export function EditProgressModal({ isOpen, onClose, onSave, onRetryLoad, progre
             tabsExtra={(
               <button
                 onClick={restoreOriginal}
-                className="ms-auto text-xs text-[#003527] dark:text-emerald-400 hover:underline transition-colors font-medium"
+                className="ms-auto text-xs text-brand-ink hover:underline transition-colors font-medium"
               >
                 {t('settings.restore')}
               </button>
@@ -180,19 +180,19 @@ export function EditProgressModal({ isOpen, onClose, onSave, onRetryLoad, progre
           />
 
           {selectedCount > 0 && (
-            <div className="bg-[#f0fdf4] dark:bg-emerald-900/20 rounded-lg px-4 py-2 border border-green-100 dark:border-emerald-800/30">
-              <p className="text-xs text-[#004f35] dark:text-emerald-400 font-medium">
+            <div className="bg-brand-soft rounded-lg px-4 py-2 border border-brand-line ">
+              <p className="text-xs text-brand-ink font-medium">
                 {t('settings.pagesSelected', { count: selectedCount })}
               </p>
             </div>
           )}
         </div>
 
-        <div className="sticky bottom-0 bg-white dark:bg-gray-800 border-t border-[#dce2f3] dark:border-gray-700 px-6 py-4 flex flex-wrap items-center justify-end gap-3 rounded-b-2xl">
+        <div className="sticky bottom-0 bg-surface border-t border-line px-6 py-4 flex flex-wrap items-center justify-end gap-3 rounded-b-2xl">
           {/* The editor saves a delta of what it loaded, so it cannot save while
               that is being reloaded or the reload failed. */}
           {progressLoad !== 'ready' && (
-            <p role={progressLoad === 'error' ? 'alert' : 'status'} className={`me-auto text-xs ${progressLoad === 'error' ? 'text-red-700 dark:text-red-300' : 'text-[#707974] dark:text-gray-400'}`}>
+            <p role={progressLoad === 'error' ? 'alert' : 'status'} className={`me-auto text-xs ${progressLoad === 'error' ? 'text-danger-ink ' : 'text-muted '}`}>
               {progressLoad === 'error' ? t('settings.progressLoadFailed') : t('settings.progressReloading')}
               {progressLoad === 'error' && (
                 <button type="button" onClick={onRetryLoad} className="ms-2 font-semibold underline underline-offset-2">
@@ -201,13 +201,13 @@ export function EditProgressModal({ isOpen, onClose, onSave, onRetryLoad, progre
               )}
             </p>
           )}
-          <button onClick={onClose} className="px-4 py-2 text-sm text-[#404944] dark:text-gray-300 border border-[#bfc9c3] dark:border-gray-600 rounded-lg hover:bg-[#f9f9ff] dark:hover:bg-gray-700 transition-colors">
+          <button onClick={onClose} className="px-4 py-2 text-sm text-ink-2 border border-line-strong rounded-lg hover:bg-subtle transition-colors">
             {t('settings.cancel')}
           </button>
           <button
             onClick={handleSave}
             disabled={saving || hasRangeErrors || progressLoad !== 'ready'}
-            className="px-5 py-2 text-sm font-medium bg-[#003527] text-white rounded-lg hover:bg-[#064e3b] transition-colors disabled:opacity-60 flex items-center gap-2"
+            className="px-5 py-2 text-sm font-medium bg-brand text-white rounded-lg hover:bg-brand-hover transition-colors disabled:opacity-60 flex items-center gap-2"
           >
             {saving ? t('settings.saving') : <><FiSave className="w-4 h-4" /> {t('settings.saveProgress')}</>}
           </button>
@@ -286,15 +286,15 @@ export function ChangePasswordCard() {
   ];
 
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-2xl border border-[#dce2f3] dark:border-gray-700 p-6 sacred-shadow">
+    <div className="bg-surface rounded-2xl border border-line p-6 sacred-shadow">
       <div className="flex items-center gap-3 mb-5">
-        <FiLock className="w-5 h-5 text-[#003527] dark:text-emerald-400" />
-        <h3 className="text-lg font-semibold text-[#003527] dark:text-gray-100">{t('settings.password.title')}</h3>
+        <FiLock className="w-5 h-5 text-brand-ink " />
+        <h3 className="text-lg font-semibold text-ink ">{t('settings.password.title')}</h3>
       </div>
       <form onSubmit={handleSubmit} className="space-y-4 max-w-sm">
         {fields.map(({ key, label }) => (
           <div key={key}>
-            <label htmlFor={`settings-pw-${key}`} className="block text-xs font-medium text-[#404944] dark:text-gray-400 uppercase tracking-wider mb-1.5">
+            <label htmlFor={`settings-pw-${key}`} className="block text-xs font-medium text-ink-2 uppercase tracking-wider mb-1.5">
               {label}
             </label>
             <div className="relative">
@@ -306,32 +306,32 @@ export function ChangePasswordCard() {
                 aria-describedby={pwError?.field === key ? `settings-pw-${key}-error` : undefined}
                 value={pwForm[key]}
                 onChange={e => { setPwForm(prev => ({ ...prev, [key]: e.target.value })); if (pwError?.field === key) setPwError(null); }}
-                className="w-full border border-[#bfc9c3] dark:border-gray-600 rounded-lg px-4 py-2.5 pe-10 text-sm bg-[#f0f3ff] dark:bg-gray-700 text-[#151c27] dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-[#003527] focus:border-transparent dark:placeholder:text-gray-500"
+                className="w-full border border-line-strong rounded-lg px-4 py-2.5 pe-10 text-sm bg-subtle text-ink focus:outline-none focus:ring-2 focus:ring-brand focus:border-transparent dark:placeholder:text-gray-500"
               />
               <Tooltip label={pwShow[key] ? t('tooltips.hidePassword') : t('tooltips.showPassword')} className="absolute inset-y-0 end-0">
                 <button
                   type="button"
                   onClick={() => setPwShow(prev => ({ ...prev, [key]: !prev[key] }))}
-                  className="h-full px-3 flex items-center text-[#707974] dark:text-gray-400 hover:text-[#003527] dark:hover:text-gray-200"
+                  className="h-full px-3 flex items-center text-muted hover:text-ink "
                 >
                   {pwShow[key] ? <FiEyeOff className="w-4 h-4" aria-hidden="true" /> : <FiEye className="w-4 h-4" aria-hidden="true" />}
                 </button>
               </Tooltip>
             </div>
             {pwError?.field === key && (
-              <p id={`settings-pw-${key}-error`} className="text-xs text-[#ba1a1a] dark:text-red-400 mt-1">{pwError.message}</p>
+              <p id={`settings-pw-${key}-error`} className="text-xs text-danger-ink mt-1">{pwError.message}</p>
             )}
           </div>
         ))}
         <button
           type="submit"
           disabled={pwLoading}
-          className="bg-[#003527] text-white text-sm font-medium px-6 py-2.5 rounded-xl hover:bg-[#064e3b] transition-colors shadow-sm disabled:opacity-60 flex items-center gap-2"
+          className="bg-brand text-white text-sm font-medium px-6 py-2.5 rounded-xl hover:bg-brand-hover transition-colors shadow-sm disabled:opacity-60 flex items-center gap-2"
         >
           {pwLoading ? t('settings.password.saving') : <><FiSave className="w-4 h-4" /> {t('settings.password.update')}</>}
         </button>
         {pwError?.field === 'form' && (
-          <p className="text-xs text-[#ba1a1a] dark:text-red-400">{pwError.message}</p>
+          <p className="text-xs text-danger-ink ">{pwError.message}</p>
         )}
       </form>
     </div>
@@ -353,10 +353,10 @@ function SingleKeyShortcutsRow() {
     setOn(!on);
   };
   return (
-    <div className="flex items-center justify-between gap-4 mt-6 pt-6 border-t border-[#dce2f3] dark:border-gray-700">
+    <div className="flex items-center justify-between gap-4 mt-6 pt-6 border-t border-line ">
       <div className="min-w-0">
         <div className="flex items-center gap-1.5">
-          <p id="settings-single-keys-label" className="text-lg font-medium text-[#151c27] dark:text-gray-200">{t('settings.singleKeys')}</p>
+          <p id="settings-single-keys-label" className="text-lg font-medium text-ink ">{t('settings.singleKeys')}</p>
           <InfoHint text={t('settings.singleKeysDesc')} label={t('settings.singleKeys')} />
         </div>
         {/* Still describes the switch for screen readers; sighted users get it from the hint. */}
@@ -369,9 +369,9 @@ function SingleKeyShortcutsRow() {
         aria-labelledby="settings-single-keys-label"
         aria-describedby="settings-single-keys-hint"
         onClick={flip}
-        className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${on ? 'bg-[#1B4332]' : 'bg-gray-300 dark:bg-gray-600'}`}
+        className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${on ? 'bg-brand' : 'bg-sunken '}`}
       >
-        <span className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${on ? 'ltr:translate-x-6 rtl:-translate-x-6' : 'ltr:translate-x-1 rtl:-translate-x-1'}`} />
+        <span className={`inline-block h-4 w-4 transform rounded-full bg-surface transition-transform ${on ? 'ltr:translate-x-6 rtl:-translate-x-6' : 'ltr:translate-x-1 rtl:-translate-x-1'}`} />
       </button>
     </div>
   );
@@ -438,17 +438,17 @@ export function CommunityCard() {
   };
 
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-2xl border border-[#dce2f3] dark:border-gray-700 p-6 sacred-shadow">
+    <div className="bg-surface rounded-2xl border border-line p-6 sacred-shadow">
       <div className="flex items-center gap-3 mb-2">
-        <FiAward className="w-5 h-5 text-[#003527] dark:text-emerald-400" />
-        <h3 className="text-lg font-semibold text-[#003527] dark:text-gray-100">{t('settings.community.title')}</h3>
+        <FiAward className="w-5 h-5 text-brand-ink " />
+        <h3 className="text-lg font-semibold text-ink ">{t('settings.community.title')}</h3>
         <InfoHint text={t('settings.community.desc')} label={t('settings.community.title')} />
       </div>
       <div className="mb-3" />
 
       <div className="mb-5 max-w-sm">
         <div className="flex items-center gap-1 mb-1.5">
-          <label htmlFor="settings-public-name" className="block text-xs font-medium text-[#404944] dark:text-gray-400 uppercase tracking-wider">
+          <label htmlFor="settings-public-name" className="block text-xs font-medium text-ink-2 uppercase tracking-wider">
             {t('settings.community.displayName')}
           </label>
           <InfoHint text={t('settings.community.displayNameHint')} label={t('settings.community.displayName')} size="xs" />
@@ -463,27 +463,27 @@ export function CommunityCard() {
             onChange={e => { setDisplayName(e.target.value); setNameError(null); }}
             maxLength={30}
             placeholder={t('settings.community.displayNamePlaceholder')}
-            className="flex-1 border border-[#bfc9c3] dark:border-gray-600 rounded-lg px-4 py-2.5 text-sm bg-[#f0f3ff] dark:bg-gray-700 text-[#151c27] dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-[#003527] focus:border-transparent dark:placeholder:text-gray-500"
+            className="flex-1 border border-line-strong rounded-lg px-4 py-2.5 text-sm bg-subtle text-ink focus:outline-none focus:ring-2 focus:ring-brand focus:border-transparent dark:placeholder:text-gray-500"
           />
           <button
             type="button"
             onClick={saveName}
             disabled={saving}
-            className="bg-[#003527] text-white text-sm font-medium px-4 py-2.5 rounded-lg hover:bg-[#064e3b] transition-colors disabled:opacity-60 flex items-center gap-2 shrink-0"
+            className="bg-brand text-white text-sm font-medium px-4 py-2.5 rounded-lg hover:bg-brand-hover transition-colors disabled:opacity-60 flex items-center gap-2 shrink-0"
           >
             <FiSave className="w-4 h-4" /> {t('settings.community.save')}
           </button>
         </div>
         {nameError && (
-          <p id="settings-public-name-error" className="text-xs text-[#ba1a1a] dark:text-red-400 mt-1.5">{nameError}</p>
+          <p id="settings-public-name-error" className="text-xs text-danger-ink mt-1.5">{nameError}</p>
         )}
         <p id="settings-public-name-hint" className="sr-only">{t('settings.community.displayNameHint')}</p>
       </div>
 
-      <div className="flex items-center justify-between gap-4 pt-4 border-t border-[#dce2f3] dark:border-gray-700">
+      <div className="flex items-center justify-between gap-4 pt-4 border-t border-line ">
         <div>
           <div className="flex items-center gap-1.5">
-            <p id="settings-optin-label" className="font-medium text-[#151c27] dark:text-gray-200">{t('settings.community.optInLabel')}</p>
+            <p id="settings-optin-label" className="font-medium text-ink ">{t('settings.community.optInLabel')}</p>
             <InfoHint text={t('settings.community.optInHint')} label={t('settings.community.optInLabel')} />
           </div>
           <p id="settings-optin-hint" className="sr-only">{t('settings.community.optInHint')}</p>
@@ -496,9 +496,9 @@ export function CommunityCard() {
           aria-describedby="settings-optin-hint"
           onClick={toggleOptIn}
           disabled={saving}
-          className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors disabled:opacity-60 ${optIn ? 'bg-[#1B4332]' : 'bg-gray-300 dark:bg-gray-600'}`}
+          className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors disabled:opacity-60 ${optIn ? 'bg-brand' : 'bg-sunken '}`}
         >
-          <span className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${optIn ? 'ltr:translate-x-6 rtl:-translate-x-6' : 'ltr:translate-x-1 rtl:-translate-x-1'}`} />
+          <span className={`inline-block h-4 w-4 transform rounded-full bg-surface transition-transform ${optIn ? 'ltr:translate-x-6 rtl:-translate-x-6' : 'ltr:translate-x-1 rtl:-translate-x-1'}`} />
         </button>
       </div>
     </div>
@@ -837,13 +837,13 @@ export default function Settings() {
     (isNaN(parseFloat(customInputText)) || parseFloat(customInputText) < 0.5 || parseFloat(customInputText) > 10);
 
   return (
-    <div className="min-h-screen bg-[#f9f9ff] dark:bg-gray-900 sacred-pattern flex flex-col">
+    <div className="min-h-screen bg-canvas sacred-pattern flex flex-col">
       <Navbar />
 
       <main id="main-content" className={`flex-grow pt-[100px] ${isDirty ? 'pb-36' : 'pb-24'} px-6 max-w-[1280px] w-full mx-auto`}>
         <div className="mb-8">
           <div className="flex items-center gap-2">
-            <h1 className="text-3xl font-semibold text-[#003527] dark:text-gray-100">{t('settings.title')}</h1>
+            <h1 className="text-3xl font-semibold text-ink ">{t('settings.title')}</h1>
             <InfoHint text={t('settings.subtitle')} label={t('hints.aboutPage')} />
           </div>
         </div>
@@ -862,8 +862,8 @@ export default function Settings() {
                   onClick={() => setActiveSection(id)}
                   className={`px-4 py-3 rounded-lg font-medium flex items-center gap-3 text-left rtl:text-right transition-colors ${
                     activeSection === id
-                      ? 'bg-[#e2e8f8] dark:bg-gray-700 text-[#003527] dark:text-gray-100'
-                      : 'text-[#404944] dark:text-gray-400 hover:bg-[#e7eefe] dark:hover:bg-gray-800 hover:text-[#003527] dark:hover:text-gray-200'
+                      ? 'bg-sunken text-ink '
+                      : 'text-ink-2 hover:bg-subtle hover:text-ink '
                   }`}
                 >
                   {icon} {label}
@@ -873,7 +873,7 @@ export default function Settings() {
           </div>
 
           {/* Mobile tab row */}
-          <nav aria-label={t('settings.title')} className="lg:hidden flex gap-1 bg-[#f0f3ff] dark:bg-gray-800 p-1 rounded-xl border border-[#dce2f3] dark:border-gray-700">
+          <nav aria-label={t('settings.title')} className="lg:hidden flex gap-1 bg-subtle p-1 rounded-xl border border-line ">
             {sidebarItems.map(({ id, label }) => (
               <button
                 key={id}
@@ -881,8 +881,8 @@ export default function Settings() {
                 onClick={() => setActiveSection(id)}
                 className={`flex-1 py-2 px-2 rounded-lg text-xs font-medium transition-colors ${
                   activeSection === id
-                    ? 'bg-white dark:bg-gray-700 text-[#003527] dark:text-gray-100 shadow-sm'
-                    : 'text-[#404944] dark:text-gray-400'
+                    ? 'bg-surface text-ink shadow-sm'
+                    : 'text-ink-2 '
                 }`}
               >
                 {label}
@@ -896,27 +896,27 @@ export default function Settings() {
             {/* ── Profile ──────────────────────────────────── */}
             {activeSection === 'profile' && (
               <>
-                <section className="bg-white dark:bg-gray-800 rounded-xl p-6 sacred-shadow">
-                  <div className="flex items-center gap-3 mb-6 border-b border-[#dce2f3] dark:border-gray-700 pb-4">
-                    <FiUser className="w-6 h-6 text-[#003527] dark:text-emerald-400" />
-                    <h2 className="text-2xl font-semibold text-[#003527] dark:text-gray-100">{t('settings.profile')}</h2>
+                <section className="bg-surface rounded-xl p-6 sacred-shadow">
+                  <div className="flex items-center gap-3 mb-6 border-b border-line pb-4">
+                    <FiUser className="w-6 h-6 text-brand-ink " />
+                    <h2 className="text-2xl font-semibold text-ink ">{t('settings.profile')}</h2>
                   </div>
 
                   <div className="flex items-center gap-4 mb-6">
-                    <div className="w-16 h-16 rounded-full bg-[#064e3b] text-white flex items-center justify-center text-2xl font-bold flex-shrink-0 border-2 border-amber-400">
+                    <div className="w-16 h-16 rounded-full bg-brand text-white flex items-center justify-center text-2xl font-bold flex-shrink-0 border-2 border-review">
                       {user?.name?.[0]?.toUpperCase() ?? 'U'}
                     </div>
                     <div>
-                      <p className="text-sm font-medium text-[#151c27] dark:text-gray-200 flex items-center gap-1">
+                      <p className="text-sm font-medium text-ink flex items-center gap-1">
                         {user?.name}
                         <InfoHint text={t('settings.avatarHint')} label={t('hints.moreInfo')} size="xs" />
                       </p>
-                      <p className="text-xs text-[#707974] dark:text-gray-400">{user?.email}</p>
+                      <p className="text-xs text-muted ">{user?.email}</p>
                     </div>
                   </div>
 
                   <div className="mb-6">
-                    <label htmlFor="settings-display-name" className="block text-xs font-medium text-[#404944] dark:text-gray-400 uppercase tracking-wider mb-1.5">
+                    <label htmlFor="settings-display-name" className="block text-xs font-medium text-ink-2 uppercase tracking-wider mb-1.5">
                       {t('settings.displayName')}
                     </label>
                     <input
@@ -925,13 +925,13 @@ export default function Settings() {
                       value={profileName}
                       onChange={e => setProfileName(e.target.value)}
                       placeholder={t('settings.namePlaceholder')}
-                      className="w-full max-w-sm border border-[#bfc9c3] dark:border-gray-600 rounded-lg px-4 py-2.5 text-sm bg-[#f0f3ff] dark:bg-gray-700 text-[#151c27] dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-[#003527] focus:border-transparent dark:placeholder:text-gray-500"
+                      className="w-full max-w-sm border border-line-strong rounded-lg px-4 py-2.5 text-sm bg-subtle text-ink focus:outline-none focus:ring-2 focus:ring-brand focus:border-transparent dark:placeholder:text-gray-500"
                     />
                   </div>
 
                   <div className="mb-6">
                     <div className="flex items-center gap-1 mb-1.5">
-                      <label htmlFor="settings-email" className="block text-xs font-medium text-[#404944] dark:text-gray-400 uppercase tracking-wider">
+                      <label htmlFor="settings-email" className="block text-xs font-medium text-ink-2 uppercase tracking-wider">
                         {t('auth.email')}
                       </label>
                       <InfoHint text={t('settings.emailHint')} label={t('auth.email')} size="xs" />
@@ -942,19 +942,19 @@ export default function Settings() {
                       value={user?.email ?? ''}
                       readOnly
                       aria-describedby="settings-email-hint"
-                      className="w-full max-w-sm border border-[#bfc9c3] dark:border-gray-600 rounded-lg px-4 py-2.5 text-sm bg-[#e7eefe] dark:bg-gray-700/50 text-[#707974] dark:text-gray-500 cursor-not-allowed"
+                      className="w-full max-w-sm border border-line-strong rounded-lg px-4 py-2.5 text-sm bg-subtle text-muted cursor-not-allowed"
                     />
                     <p id="settings-email-hint" className="sr-only">{t('settings.emailHint')}</p>
                   </div>
 
                   {/* Language row */}
                   <div>
-                    <label className="block text-xs font-medium text-[#404944] dark:text-gray-400 uppercase tracking-wider mb-1.5">
+                    <label className="block text-xs font-medium text-ink-2 uppercase tracking-wider mb-1.5">
                       {t('settings.languageLabel')}
                     </label>
                     <button
                       onClick={changeLanguage}
-                      className="px-5 py-2.5 rounded-lg border border-[#bfc9c3] dark:border-gray-600 text-sm font-medium text-[#003527] dark:text-gray-200 bg-[#f0f3ff] dark:bg-gray-700 hover:bg-[#e7eefe] dark:hover:bg-gray-600 transition-colors"
+                      className="px-5 py-2.5 rounded-lg border border-line-strong text-sm font-medium text-ink bg-subtle hover:bg-subtle transition-colors"
                     >
                       {i18n.language === 'en' ? t('settings.arabic') : t('settings.english')}
                     </button>
@@ -965,27 +965,27 @@ export default function Settings() {
 
                 <ChangePasswordCard />
 
-                <section className="bg-white dark:bg-gray-800 rounded-xl p-6 sacred-shadow border-2 border-red-100 dark:border-red-900/30">
-                  <h2 className="text-xl font-semibold text-[#ba1a1a] mb-4">{t('settings.danger')}</h2>
-                  <div className="flex flex-col items-start sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4 py-3 border-b border-[#dce2f3] dark:border-gray-700">
+                <section className="bg-surface rounded-xl p-6 sacred-shadow border-2 border-danger-line ">
+                  <h2 className="text-xl font-semibold text-danger-ink mb-4">{t('settings.danger')}</h2>
+                  <div className="flex flex-col items-start sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4 py-3 border-b border-line ">
                     <div>
-                      <p className="font-medium text-[#151c27] dark:text-gray-200 flex items-center gap-1.5">
+                      <p className="font-medium text-ink flex items-center gap-1.5">
                         {t('settings.resetProgress')}
                         <InfoHint text={t('settings.resetProgressDesc')} label={t('hints.moreInfo')} />
                       </p>
                     </div>
-                    <button onClick={() => setResetModal(true)} className="flex-shrink-0 border-2 border-[#ba1a1a] text-[#ba1a1a] text-sm font-semibold px-4 py-2 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors">
+                    <button onClick={() => setResetModal(true)} className="flex-shrink-0 border-2 border-danger text-danger-ink text-sm font-semibold px-4 py-2 rounded-lg hover:bg-danger-soft transition-colors">
                       {t('settings.resetData')}
                     </button>
                   </div>
                   <div className="flex flex-col items-start sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4 pt-3">
                     <div>
-                      <p className="font-medium text-[#151c27] dark:text-gray-200 flex items-center gap-1.5">
+                      <p className="font-medium text-ink flex items-center gap-1.5">
                         {t('settings.deleteAccount')}
                         <InfoHint text={t('settings.deleteAccountDesc')} label={t('hints.moreInfo')} />
                       </p>
                     </div>
-                    <button onClick={() => setDeleteModal(true)} className="flex-shrink-0 bg-[#ba1a1a] text-white text-sm font-semibold px-4 py-2 rounded-lg hover:bg-red-800 transition-colors">
+                    <button onClick={() => setDeleteModal(true)} className="flex-shrink-0 bg-danger text-white text-sm font-semibold px-4 py-2 rounded-lg hover:bg-danger-hover transition-colors">
                       {t('settings.deleteAccount')}
                     </button>
                   </div>
@@ -995,22 +995,22 @@ export default function Settings() {
 
             {/* ── Memorization Plan ────────────────────────── */}
             {activeSection === 'memorization' && (
-              <section className="bg-white dark:bg-gray-800 rounded-xl sacred-shadow divide-y divide-[#dce2f3] dark:divide-gray-700 overflow-hidden">
+              <section className="bg-surface rounded-xl sacred-shadow divide-y divide-line overflow-hidden">
 
                 {/* ── Group: Prior Memorization ─────────────────── */}
                 <div className="p-6">
                   <div className="flex items-center gap-2 mb-4">
-                    <div className="w-6 h-6 rounded-md bg-[#003527]/10 dark:bg-emerald-900/30 flex items-center justify-center shrink-0">
-                      <FiList className="w-3.5 h-3.5 text-[#003527] dark:text-emerald-400" />
+                    <div className="w-6 h-6 rounded-md bg-brand-soft flex items-center justify-center shrink-0">
+                      <FiList className="w-3.5 h-3.5 text-brand-ink " />
                     </div>
-                    <p className="text-xs font-bold uppercase tracking-widest text-[#707974] dark:text-gray-400">{t('settings.priorMem')}</p>
+                    <p className="text-xs font-bold uppercase tracking-widest text-muted ">{t('settings.priorMem')}</p>
                   </div>
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-3">
-                    <p className="text-sm text-[#404944] dark:text-gray-400">{t('settings.priorMemDesc')}</p>
+                    <p className="text-sm text-ink-2 ">{t('settings.priorMemDesc')}</p>
                     <button
                       onClick={() => setEditProgressOpen(true)}
                       disabled={progressLoad !== 'ready'}
-                      className="px-4 py-2 rounded-lg border border-[#bfc9c3] dark:border-gray-600 text-[#003527] dark:text-gray-200 font-medium hover:bg-[#e7eefe] dark:hover:bg-gray-700 transition-colors flex items-center gap-2 shrink-0 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent"
+                      className="px-4 py-2 rounded-lg border border-line-strong text-ink font-medium hover:bg-subtle transition-colors flex items-center gap-2 shrink-0 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent"
                     >
                       {progressLoad === 'loading'
                         ? <span className="w-4 h-4 rounded-full border-2 border-current/30 border-t-current animate-spin" aria-hidden="true" />
@@ -1019,27 +1019,27 @@ export default function Settings() {
                     </button>
                   </div>
                   {progressLoad === 'error' && (
-                    <div role="alert" className="mb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-700/40 rounded-xl px-4 py-3">
-                      <p className="text-sm font-medium text-red-700 dark:text-red-300">{t('settings.progressLoadFailed')}</p>
+                    <div role="alert" className="mb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-danger-soft border border-danger-line rounded-xl px-4 py-3">
+                      <p className="text-sm font-medium text-danger-ink ">{t('settings.progressLoadFailed')}</p>
                       <button
                         onClick={loadProgress}
-                        className="self-start sm:self-auto inline-flex items-center gap-1.5 text-sm font-semibold text-white bg-[#004f35] hover:bg-[#003527] px-4 py-2 rounded-lg transition-colors"
+                        className="self-start sm:self-auto inline-flex items-center gap-1.5 text-sm font-semibold text-white bg-brand hover:bg-brand-hover px-4 py-2 rounded-lg transition-colors"
                       >
                         <FiRefreshCw className="w-4 h-4" aria-hidden="true" /> {t('common.retry')}
                       </button>
                     </div>
                   )}
-                  <div className="bg-[#f9f9ff] dark:bg-gray-700/50 rounded-xl p-4 border border-[#bfc9c3] dark:border-gray-600">
-                    <p className="text-xs text-[#707974] dark:text-gray-400 mb-2 uppercase tracking-wide font-medium">{t('settings.currentlyTracking')}</p>
+                  <div className="bg-subtle rounded-xl p-4 border border-line-strong ">
+                    <p className="text-xs text-muted mb-2 uppercase tracking-wide font-medium">{t('settings.currentlyTracking')}</p>
                     <div className="flex flex-wrap gap-2">
                       {memorizedJuz.filter(j => j.isComplete).length > 0 ? (
                         memorizedJuz.filter(j => j.isComplete).map(j => (
-                          <span key={j.juzNumber} className="px-3 py-1 bg-[#003527]/10 dark:bg-emerald-900/30 text-[#003527] dark:text-emerald-400 rounded-lg text-sm font-medium">
+                          <span key={j.juzNumber} className="px-3 py-1 bg-brand-soft text-brand-ink rounded-lg text-sm font-medium">
                             {t('progress.juz')} {j.juzNumber}
                           </span>
                         ))
                       ) : (
-                        <span className="text-sm text-[#707974] dark:text-gray-500 italic">{t('settings.noJuzYet')}</span>
+                        <span className="text-sm text-muted italic">{t('settings.noJuzYet')}</span>
                       )}
                     </div>
                   </div>
@@ -1048,10 +1048,10 @@ export default function Settings() {
                 {/* ── Group: New Memorization ───────────────────── */}
                 <div className="p-6">
                   <div className="flex items-center gap-2 mb-4">
-                    <div className="w-6 h-6 rounded-md bg-[#003527]/10 dark:bg-emerald-900/30 flex items-center justify-center shrink-0">
-                      <FiBook className="w-3.5 h-3.5 text-[#003527] dark:text-emerald-400" />
+                    <div className="w-6 h-6 rounded-md bg-brand-soft flex items-center justify-center shrink-0">
+                      <FiBook className="w-3.5 h-3.5 text-brand-ink " />
                     </div>
-                    <p className="text-xs font-bold uppercase tracking-widest text-[#707974] dark:text-gray-400">{t('settings.dailyTarget')}</p>
+                    <p className="text-xs font-bold uppercase tracking-widest text-muted ">{t('settings.dailyTarget')}</p>
                     <InfoHint text={t('settings.dailyTargetDesc')} label={t('settings.dailyTarget')} size="xs" />
                   </div>
 
@@ -1064,8 +1064,8 @@ export default function Settings() {
                           aria-pressed={dailyMode === 'fixed' && dailyPages === v}
                           className={`px-6 py-3 rounded-xl border font-medium transition-colors ${
                             dailyMode === 'fixed' && dailyPages === v
-                              ? 'border-2 border-[#003527] bg-[#003527] text-white shadow-sm'
-                              : 'border-[#bfc9c3] dark:border-gray-600 text-[#404944] dark:text-gray-300 hover:border-[#003527] hover:text-[#003527] dark:hover:text-emerald-400 dark:hover:border-emerald-500 bg-[#f9f9ff] dark:bg-gray-700/50'
+                              ? 'border-2 border-brand bg-brand text-white shadow-sm'
+                              : 'border-line-strong text-ink-2 hover:border-brand hover:text-brand-ink bg-subtle '
                           }`}
                         >
                           {v}
@@ -1082,8 +1082,8 @@ export default function Settings() {
                         }}
                         className={`px-4 py-3 rounded-xl border font-medium transition-colors cursor-pointer flex items-center gap-2 ${
                           dailyMode === 'custom'
-                            ? 'border-2 border-[#003527] bg-[#003527] text-white shadow-sm'
-                            : 'border-[#bfc9c3] dark:border-gray-600 text-[#404944] dark:text-gray-300 hover:border-[#003527] hover:text-[#003527] dark:hover:text-emerald-400 dark:hover:border-emerald-500 bg-[#f9f9ff] dark:bg-gray-700/50'
+                            ? 'border-2 border-brand bg-brand text-white shadow-sm'
+                            : 'border-line-strong text-ink-2 hover:border-brand hover:text-brand-ink bg-subtle '
                         }`}
                       >
                         <span className="text-sm">{t('settings.customPages')}</span>
@@ -1116,19 +1116,19 @@ export default function Settings() {
                           onBlur={() => { if (dailyMode === 'custom') setCustomInputText(String(customDailyValue)); }}
                           className={`w-12 bg-transparent text-center text-sm focus:outline-none rounded ${
                             dailyMode === 'custom' ? 'text-white placeholder-white/60' : ''
-                          } ${isCustomInvalid ? 'ring-2 ring-red-400' : ''}`}
+                          } ${isCustomInvalid ? 'ring-2 ring-danger-line' : ''}`}
                         />
                       </div>
                     </div>
                     {isCustomInvalid && (
-                      <p className="text-xs text-red-500 mt-2">{t('settings.dailyTargetRangeError')}</p>
+                      <p className="text-xs text-danger-ink mt-2">{t('settings.dailyTargetRangeError')}</p>
                     )}
                   </div>
 
                   {/* Where new memorization starts */}
                   <div>
                     <div className="flex items-center gap-1.5 mb-3">
-                      <p className="text-sm font-medium text-[#151c27] dark:text-gray-200">{t('settings.memDirectionTitle')}</p>
+                      <p className="text-sm font-medium text-ink ">{t('settings.memDirectionTitle')}</p>
                       <InfoHint
                         text={memDirChoice === 'fromEnd' ? `${t('settings.memDirectionDesc')} ${t('settings.memDirectionEndHint')}`
                           : memDirChoice === 'custom' ? `${t('settings.memDirectionDesc')} ${t('settings.memStartWrapHint')}`
@@ -1151,25 +1151,25 @@ export default function Settings() {
                             onClick={() => selectMemDirection(value)}
                             className={`p-4 rounded-xl border-2 text-start transition-all h-full ${
                               selected
-                                ? 'border-[#003527] bg-[#f0fdf4] dark:bg-emerald-900/20 shadow-sm'
-                                : 'border-[#bfc9c3] dark:border-gray-600 bg-[#f9f9ff] dark:bg-gray-700/30 hover:border-[#003527] dark:hover:border-emerald-500'
+                                ? 'border-brand bg-brand-soft shadow-sm'
+                                : 'border-line-strong bg-subtle hover:border-brand '
                             }`}
                           >
                             <div className="flex justify-between items-center mb-1">
-                              <span className={`font-medium ${selected ? 'text-[#003527] dark:text-emerald-300' : 'text-[#151c27] dark:text-gray-200'}`}>{t(labelKey)}</span>
-                              <span className={selected ? 'text-[#003527] dark:text-emerald-400' : 'text-[#bfc9c3] dark:text-gray-500'}>{selected ? '●' : '○'}</span>
+                              <span className={`font-medium ${selected ? 'text-brand-ink ' : 'text-ink '}`}>{t(labelKey)}</span>
+                              <span className={selected ? 'text-brand-ink ' : 'text-muted '}>{selected ? '●' : '○'}</span>
                             </div>
-                            <p className="text-xs text-[#404944] dark:text-gray-400 leading-relaxed">{t(descKey)}</p>
+                            <p className="text-xs text-ink-2 leading-relaxed">{t(descKey)}</p>
                           </button>
                         );
                       })}
                     </div>
 
                     {memDirChoice === 'custom' && (
-                      <div className="mt-3 p-4 bg-[#f9f9ff] dark:bg-gray-700/30 rounded-xl border border-[#bfc9c3] dark:border-gray-600 flex flex-col gap-3">
+                      <div className="mt-3 p-4 bg-subtle rounded-xl border border-line-strong flex flex-col gap-3">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <FiMapPin className="w-4 h-4 text-[#003527] dark:text-emerald-400 shrink-0" />
-                          <p className="text-xs text-[#003527] dark:text-emerald-300 font-medium">
+                          <FiMapPin className="w-4 h-4 text-brand-ink shrink-0" />
+                          <p className="text-xs text-brand-ink font-medium">
                             {memStartPage
                               ? `${t('settings.memStartCurrent')}: ${(() => {
                                   const juzInfo = JUZ_RANGES.find(j => memStartPage >= j.start && memStartPage <= j.end);
@@ -1192,8 +1192,8 @@ export default function Settings() {
                               aria-pressed={memStartMode === mode}
                               className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
                                 memStartMode === mode
-                                  ? 'bg-[#003527] text-white border-[#003527]'
-                                  : 'bg-[#f9f9ff] dark:bg-gray-700 border-[#bfc9c3] dark:border-gray-600 text-[#404944] dark:text-gray-300 hover:border-[#003527] hover:text-[#003527] dark:hover:border-emerald-500 dark:hover:text-emerald-400'
+                                  ? 'bg-brand text-white border-brand'
+                                  : 'bg-subtle border-line-strong text-ink-2 hover:border-brand hover:text-brand-ink  '
                               }`}
                             >
                               {t(labelKey)}
@@ -1213,8 +1213,8 @@ export default function Settings() {
                                   aria-pressed={isSelected}
                                   className={`aspect-square rounded-lg flex items-center justify-center text-xs font-bold transition-colors border ${
                                     isSelected
-                                      ? 'bg-[#003527] text-white border-[#003527]'
-                                      : 'bg-[#f9f9ff] dark:bg-gray-700 border-[#bfc9c3] dark:border-gray-600 text-[#404944] dark:text-gray-300 hover:border-[#003527] hover:text-[#003527] dark:hover:border-emerald-500 dark:hover:text-emerald-400'
+                                      ? 'bg-brand text-white border-brand'
+                                      : 'bg-subtle border-line-strong text-ink-2 hover:border-brand hover:text-brand-ink  '
                                   }`}
                                 >
                                   {juz}
@@ -1225,7 +1225,7 @@ export default function Settings() {
                         )}
 
                         {memStartMode === 'surah' && (
-                          <div className="max-h-56 overflow-y-auto rounded-xl border border-[#dce2f3] dark:border-gray-700 divide-y divide-[#dce2f3] dark:divide-gray-700 bg-white dark:bg-gray-800">
+                          <div className="max-h-56 overflow-y-auto rounded-xl border border-line divide-y divide-line bg-surface ">
                             {SURAH_PAGES.map(s => {
                               const isSelected = memStartPage === s.start;
                               return (
@@ -1235,11 +1235,11 @@ export default function Settings() {
                                   onClick={() => setMemStartPage(s.start)}
                                   aria-pressed={isSelected}
                                   className={`w-full flex items-center justify-between px-4 py-2.5 text-start transition-colors ${
-                                    isSelected ? 'bg-[#003527] text-white' : 'hover:bg-[#f0fdf4] dark:hover:bg-emerald-900/20 text-[#151c27] dark:text-gray-200'
+                                    isSelected ? 'bg-brand text-white' : 'hover:bg-brand-soft text-ink '
                                   }`}
                                 >
                                   <span className="text-sm font-medium">{s.number}. {isArabic ? s.arabic : s.name}</span>
-                                  <span className={`text-xs shrink-0 ${isSelected ? 'text-white/70' : 'text-[#707974] dark:text-gray-400'}`}>
+                                  <span className={`text-xs shrink-0 ${isSelected ? 'text-white/70' : 'text-muted '}`}>
                                     {t('settings.cycleStartPage', { page: s.start })}
                                   </span>
                                 </button>
@@ -1257,10 +1257,10 @@ export default function Settings() {
                 {/* ── Group: Review ─────────────────────────────── */}
                 <div className="p-6">
                   <div className="flex items-center gap-2 mb-4">
-                    <div className="w-6 h-6 rounded-md bg-[#fe932c]/15 dark:bg-amber-900/30 flex items-center justify-center shrink-0">
-                      <FiRefreshCw className="w-3.5 h-3.5 text-[#904d00] dark:text-amber-400" />
+                    <div className="w-6 h-6 rounded-md bg-review-soft flex items-center justify-center shrink-0">
+                      <FiRefreshCw className="w-3.5 h-3.5 text-review-ink " />
                     </div>
-                    <p className="text-xs font-bold uppercase tracking-widest text-[#707974] dark:text-gray-400">{t('settings.reviewSettings')}</p>
+                    <p className="text-xs font-bold uppercase tracking-widest text-muted ">{t('settings.reviewSettings')}</p>
                     <InfoHint
                       text={`${t('hints.review')} ${t('settings.reviewSettingsDesc')} ${t('settings.modeIntensityDesc')}`}
                       label={t('settings.reviewSettings')}
@@ -1281,18 +1281,18 @@ export default function Settings() {
                           aria-pressed={selected}
                           className={`p-4 rounded-xl border-2 text-start transition-all h-full ${
                             selected
-                              ? 'border-[#fe932c] bg-[#f9f9ff] dark:bg-gray-700/50 shadow-sm'
-                              : 'border-[#bfc9c3] dark:border-gray-600 bg-[#f9f9ff] dark:bg-gray-700/30 hover:border-[#003527] dark:hover:border-emerald-500'
+                              ? 'border-review bg-subtle shadow-sm'
+                              : 'border-line-strong bg-subtle hover:border-brand '
                           }`}
                         >
                           <div className="flex justify-between items-center mb-2">
-                            <span className={`font-medium ${selected ? 'text-[#904d00]' : 'text-[#151c27] dark:text-gray-200'}`}>{t(labelKey)}</span>
-                            <span aria-hidden="true" className={selected ? 'text-[#fe932c]' : 'text-[#bfc9c3] dark:text-gray-500'}>{selected ? '●' : '○'}</span>
+                            <span className={`font-medium ${selected ? 'text-review-ink' : 'text-ink '}`}>{t(labelKey)}</span>
+                            <span aria-hidden="true" className={selected ? 'text-review' : 'text-muted '}>{selected ? '●' : '○'}</span>
                           </div>
                           {estimate != null && (
-                            <p className="text-xs font-semibold text-[#904d00] dark:text-amber-400 mb-1">{t('settings.intensityEstimate', { count: estimate })}</p>
+                            <p className="text-xs font-semibold text-review-ink mb-1">{t('settings.intensityEstimate', { count: estimate })}</p>
                           )}
-                          <p className="text-xs text-[#404944] dark:text-gray-400 leading-relaxed">{t(descKey)}</p>
+                          <p className="text-xs text-ink-2 leading-relaxed">{t(descKey)}</p>
                         </button>
                       );
                     })}
@@ -1310,15 +1310,15 @@ export default function Settings() {
                       aria-pressed={reviewMode === 'fixed'}
                       className={`p-4 rounded-xl border-2 text-start transition-all h-full ${
                         reviewMode === 'fixed'
-                          ? 'border-[#fe932c] bg-[#f9f9ff] dark:bg-gray-700/50 shadow-sm'
-                          : 'border-[#bfc9c3] dark:border-gray-600 bg-[#f9f9ff] dark:bg-gray-700/30 hover:border-[#003527] dark:hover:border-emerald-500'
+                          ? 'border-review bg-subtle shadow-sm'
+                          : 'border-line-strong bg-subtle hover:border-brand '
                       }`}
                     >
                       <div className="flex justify-between items-center mb-2">
-                        <span className={`font-medium ${reviewMode === 'fixed' ? 'text-[#904d00]' : 'text-[#151c27] dark:text-gray-200'}`}>{t('settings.modeFixed')}</span>
-                        <span aria-hidden="true" className={reviewMode === 'fixed' ? 'text-[#fe932c]' : 'text-[#bfc9c3] dark:text-gray-500'}>{reviewMode === 'fixed' ? '●' : '○'}</span>
+                        <span className={`font-medium ${reviewMode === 'fixed' ? 'text-review-ink' : 'text-ink '}`}>{t('settings.modeFixed')}</span>
+                        <span aria-hidden="true" className={reviewMode === 'fixed' ? 'text-review' : 'text-muted '}>{reviewMode === 'fixed' ? '●' : '○'}</span>
                       </div>
-                      <p className="text-xs text-[#404944] dark:text-gray-400 leading-relaxed">{t('settings.modeFixedDesc')}</p>
+                      <p className="text-xs text-ink-2 leading-relaxed">{t('settings.modeFixedDesc')}</p>
                     </button>
                   </div>
 
@@ -1326,21 +1326,21 @@ export default function Settings() {
 
                   {/* Fixed number reveals a single page-count input; recent-pages lives in Advanced */}
                   {reviewMode === 'fixed' && (
-                    <div className="flex items-center justify-between gap-4 p-4 mb-6 bg-[#f9f9ff] dark:bg-gray-700/30 rounded-xl border border-[#bfc9c3] dark:border-gray-600">
+                    <div className="flex items-center justify-between gap-4 p-4 mb-6 bg-subtle rounded-xl border border-line-strong ">
                       <div className="min-w-0">
-                        <p id="settings-cycle-review-label" className="text-sm font-medium text-[#151c27] dark:text-gray-200">{t('settings.cycleReviewLabel')}</p>
-                        <p id="settings-cycle-review-hint" className="text-xs text-[#707974] dark:text-gray-400">{t('settings.cycleReviewHint')}</p>
+                        <p id="settings-cycle-review-label" className="text-sm font-medium text-ink ">{t('settings.cycleReviewLabel')}</p>
+                        <p id="settings-cycle-review-hint" className="text-xs text-muted ">{t('settings.cycleReviewHint')}</p>
                       </div>
                       <input type="number" min="0" max="40" value={cycleReviewValue}
                         aria-labelledby="settings-cycle-review-label" aria-describedby="settings-cycle-review-hint"
                         onChange={e => { const n = parseInt(e.target.value, 10); if (!isNaN(n) && n >= 0 && n <= 40) setCycleReviewValue(n); }}
-                        className="w-16 shrink-0 border border-[#bfc9c3] dark:border-gray-600 rounded-lg px-2 py-1.5 text-sm text-center bg-[#f0f3ff] dark:bg-gray-700 text-[#151c27] dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-[#003527]" />
+                        className="w-16 shrink-0 border border-line-strong rounded-lg px-2 py-1.5 text-sm text-center bg-subtle text-ink focus:outline-none focus:ring-2 focus:ring-brand" />
                     </div>
                   )}
 
                   <div>
                     <div className="flex items-center gap-1.5 mb-3">
-                      <p className="text-sm font-medium text-[#151c27] dark:text-gray-200">{t('settings.restDays')}</p>
+                      <p className="text-sm font-medium text-ink ">{t('settings.restDays')}</p>
                       <InfoHint text={t('settings.restDaysDesc')} label={t('settings.restDays')} size="xs" />
                     </div>
                     <div className="flex flex-wrap gap-5">
@@ -1349,13 +1349,13 @@ export default function Settings() {
                         return (
                           <label key={labelKey} className="flex items-center gap-2 cursor-pointer">
                             <input type="checkbox" checked={!offDays.includes(jsDay)} onChange={() => toggleOffDay(jsDay)}
-                              className="w-5 h-5 rounded border-[#707974] accent-[#003527] cursor-pointer" />
-                            <span className="font-medium text-[#151c27] dark:text-gray-200">{t(labelKey)}</span>
+                              className="w-5 h-5 rounded border-line-strong accent-brand cursor-pointer" />
+                            <span className="font-medium text-ink ">{t(labelKey)}</span>
                           </label>
                         );
                       })}
                     </div>
-                    <p className="text-xs text-[#707974] dark:text-gray-400 mt-2">
+                    <p className="text-xs text-muted mt-2">
                       {t('onboarding.availableDaysHint', { count: 7 - offDays.length })}
                     </p>
                   </div>
@@ -1369,14 +1369,14 @@ export default function Settings() {
                     className="flex items-center justify-between w-full gap-2 text-start"
                   >
                     <span className="flex items-center gap-2">
-                      <span className="w-6 h-6 rounded-md bg-[#003527]/10 dark:bg-emerald-900/30 flex items-center justify-center shrink-0">
-                        <FiMapPin className="w-3.5 h-3.5 text-[#003527] dark:text-emerald-400" />
+                      <span className="w-6 h-6 rounded-md bg-brand-soft flex items-center justify-center shrink-0">
+                        <FiMapPin className="w-3.5 h-3.5 text-brand-ink " />
                       </span>
-                      <span className="text-xs font-bold uppercase tracking-widest text-[#707974] dark:text-gray-400">{t('settings.advanced')}</span>
+                      <span className="text-xs font-bold uppercase tracking-widest text-muted ">{t('settings.advanced')}</span>
                     </span>
                     {showAdvanced
-                      ? <FiChevronUp className="w-4 h-4 text-[#707974] dark:text-gray-500 shrink-0" />
-                      : <FiChevronDown className="w-4 h-4 text-[#707974] dark:text-gray-500 shrink-0" />}
+                      ? <FiChevronUp className="w-4 h-4 text-muted shrink-0" />
+                      : <FiChevronDown className="w-4 h-4 text-muted shrink-0" />}
                   </button>
 
                   {showAdvanced && (
@@ -1385,17 +1385,17 @@ export default function Settings() {
                   {/* Review-only mode (moved into Advanced) */}
                   <div>
                     <div className="flex items-center gap-2 mb-3">
-                      <div className="w-6 h-6 rounded-md bg-[#003527]/10 dark:bg-emerald-900/30 flex items-center justify-center shrink-0">
-                        <FiPause className="w-3.5 h-3.5 text-[#003527] dark:text-emerald-400" />
+                      <div className="w-6 h-6 rounded-md bg-brand-soft flex items-center justify-center shrink-0">
+                        <FiPause className="w-3.5 h-3.5 text-brand-ink " />
                       </div>
-                      <p className="text-xs font-bold uppercase tracking-widest text-[#707974] dark:text-gray-400">{t('settings.pauseMemTitle')}</p>
+                      <p className="text-xs font-bold uppercase tracking-widest text-muted ">{t('settings.pauseMemTitle')}</p>
                       <InfoHint text={`${t('settings.pauseMemDesc')} ${t('settings.pauseMemSwitchBack')}`} label={t('settings.pauseMemTitle')} size="xs" />
                     </div>
-                    <div className="flex items-center justify-between gap-4 p-4 bg-[#f9f9ff] dark:bg-gray-700/30 rounded-xl border border-[#bfc9c3] dark:border-gray-600">
+                    <div className="flex items-center justify-between gap-4 p-4 bg-subtle rounded-xl border border-line-strong ">
                       <div className="min-w-0">
                         {/* The state stays visible; the explanation is in the hint above. */}
                         {isPaused && (
-                          <p className="text-sm text-[#151c27] dark:text-gray-200 leading-relaxed">
+                          <p className="text-sm text-ink leading-relaxed">
                             {t('settings.pauseMemActive', { count: dailyPages })}
                           </p>
                         )}
@@ -1406,10 +1406,10 @@ export default function Settings() {
                           disabled={pauseSaving}
                           aria-label={t('settings.pauseMemTitle')}
                           className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none disabled:opacity-50 ${
-                            isPaused ? 'bg-[#003527]' : 'bg-[#bfc9c3] dark:bg-gray-500'
+                            isPaused ? 'bg-brand' : 'bg-[#bfc9c3] dark:bg-gray-500'
                           }`}
                         >
-                          <span className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow transition duration-200 ${
+                          <span className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-surface shadow transition duration-200 ${
                             isPaused ? 'translate-x-5 rtl:-translate-x-5' : 'translate-x-0'
                           }`} />
                         </button>
@@ -1420,38 +1420,38 @@ export default function Settings() {
                   {/* Recent review pages per day — applies to every review mode */}
                   <div>
                     <div className="flex items-center gap-2 mb-3">
-                      <div className="w-6 h-6 rounded-md bg-[#fe932c]/15 dark:bg-amber-900/30 flex items-center justify-center shrink-0">
-                        <FiRefreshCw className="w-3.5 h-3.5 text-[#904d00] dark:text-amber-400" />
+                      <div className="w-6 h-6 rounded-md bg-review-soft flex items-center justify-center shrink-0">
+                        <FiRefreshCw className="w-3.5 h-3.5 text-review-ink " />
                       </div>
-                      <p className="text-xs font-bold uppercase tracking-widest text-[#707974] dark:text-gray-400">{t('settings.recentReviewLabel')}</p>
+                      <p className="text-xs font-bold uppercase tracking-widest text-muted ">{t('settings.recentReviewLabel')}</p>
                     </div>
-                    <div className="flex items-center justify-between gap-4 p-4 bg-[#f9f9ff] dark:bg-gray-700/30 rounded-xl border border-[#bfc9c3] dark:border-gray-600">
+                    <div className="flex items-center justify-between gap-4 p-4 bg-subtle rounded-xl border border-line-strong ">
                       <div className="min-w-0">
-                        <p id="settings-recent-review-label" className="text-sm font-medium text-[#151c27] dark:text-gray-200">{t('settings.recentReviewLabel')}</p>
-                        <p id="settings-recent-review-hint" className="text-xs text-[#707974] dark:text-gray-400">{t('settings.recentReviewHint')}</p>
+                        <p id="settings-recent-review-label" className="text-sm font-medium text-ink ">{t('settings.recentReviewLabel')}</p>
+                        <p id="settings-recent-review-hint" className="text-xs text-muted ">{t('settings.recentReviewHint')}</p>
                       </div>
                       <input type="number" min="0" max="20" value={recentReviewValue}
                         aria-labelledby="settings-recent-review-label" aria-describedby="settings-recent-review-hint"
                         onChange={e => { const n = parseInt(e.target.value, 10); if (!isNaN(n) && n >= 0 && n <= 20) setRecentReviewValue(n); }}
-                        className="w-16 shrink-0 border border-[#bfc9c3] dark:border-gray-600 rounded-lg px-2 py-1.5 text-sm text-center bg-[#f0f3ff] dark:bg-gray-700 text-[#151c27] dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-[#003527]" />
+                        className="w-16 shrink-0 border border-line-strong rounded-lg px-2 py-1.5 text-sm text-center bg-subtle text-ink focus:outline-none focus:ring-2 focus:ring-brand" />
                     </div>
                   </div>
 
                   {/* Review Cycle Start Point */}
                   <div>
                   <div className="flex items-center gap-2 mb-1">
-                    <div className="w-6 h-6 rounded-md bg-[#003527]/10 dark:bg-emerald-900/30 flex items-center justify-center shrink-0">
-                      <FiMapPin className="w-3.5 h-3.5 text-[#003527] dark:text-emerald-400" />
+                    <div className="w-6 h-6 rounded-md bg-brand-soft flex items-center justify-center shrink-0">
+                      <FiMapPin className="w-3.5 h-3.5 text-brand-ink " />
                     </div>
-                    <p className="text-xs font-bold uppercase tracking-widest text-[#707974] dark:text-gray-400">{t('settings.cycleStartTitle')}</p>
+                    <p className="text-xs font-bold uppercase tracking-widest text-muted ">{t('settings.cycleStartTitle')}</p>
                     <InfoHint text={t('settings.cycleStartDesc')} label={t('settings.cycleStartTitle')} size="xs" />
                   </div>
                   <div className="mb-4" />
 
                   {/* Current start indicator */}
-                  <div className="flex items-center gap-3 mb-4 p-3 bg-[#f0fdf4] dark:bg-emerald-900/20 rounded-xl border border-green-100 dark:border-emerald-800/30">
-                    <FiMapPin className="w-4 h-4 text-[#003527] dark:text-emerald-400 shrink-0" />
-                    <p className="text-xs text-[#003527] dark:text-emerald-300 font-medium flex-1">
+                  <div className="flex items-center gap-3 mb-4 p-3 bg-brand-soft rounded-xl border border-brand-line ">
+                    <FiMapPin className="w-4 h-4 text-brand-ink shrink-0" />
+                    <p className="text-xs text-brand-ink font-medium flex-1">
                       {cycleStartPage
                         ? `${t('settings.cycleStartCurrent')}: ${(() => {
                             const juzInfo = JUZ_RANGES.find(j => cycleStartPage >= j.start && cycleStartPage <= j.end);
@@ -1463,7 +1463,7 @@ export default function Settings() {
                     </p>
                     {cycleStartPage && (
                       <button onClick={clearCycleStart} disabled={cycleStartSaving}
-                        className="text-xs text-[#ba1a1a] hover:text-red-800 dark:hover:text-red-300 font-medium flex items-center gap-1 shrink-0 disabled:opacity-50">
+                        className="text-xs text-danger-ink hover:text-danger-ink font-medium flex items-center gap-1 shrink-0 disabled:opacity-50">
                         <FiRotateCcw className="w-3 h-3" /> {t('settings.cycleStartClear')}
                       </button>
                     )}
@@ -1480,8 +1480,8 @@ export default function Settings() {
                         aria-pressed={cycleStartMode === mode}
                         className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
                           cycleStartMode === mode
-                            ? 'bg-[#003527] text-white border-[#003527]'
-                            : 'bg-[#f9f9ff] dark:bg-gray-700 border-[#bfc9c3] dark:border-gray-600 text-[#404944] dark:text-gray-300 hover:border-[#003527] hover:text-[#003527] dark:hover:border-emerald-500 dark:hover:text-emerald-400'
+                            ? 'bg-brand text-white border-brand'
+                            : 'bg-subtle border-line-strong text-ink-2 hover:border-brand hover:text-brand-ink  '
                         }`}>
                         {t(labelKey)}
                       </button>
@@ -1510,8 +1510,8 @@ export default function Settings() {
                             disabled={cycleStartSaving}
                             className={`aspect-square rounded-lg flex items-center justify-center text-xs font-bold transition-colors border ${
                               isSelected
-                                ? 'bg-[#003527] text-white border-[#003527]'
-                                : 'bg-[#f9f9ff] dark:bg-gray-700 border-[#bfc9c3] dark:border-gray-600 text-[#404944] dark:text-gray-300 hover:border-[#003527] hover:text-[#003527] dark:hover:border-emerald-500 dark:hover:text-emerald-400'
+                                ? 'bg-brand text-white border-brand'
+                                : 'bg-subtle border-line-strong text-ink-2 hover:border-brand hover:text-brand-ink  '
                             } disabled:opacity-60`}
                           >
                             <span>{juz.juzNumber}</span>
@@ -1522,7 +1522,7 @@ export default function Settings() {
                   )}
 
                   {cycleStartMode === 'surah' && (
-                    <div className="max-h-56 overflow-y-auto rounded-xl border border-[#dce2f3] dark:border-gray-700 divide-y divide-[#dce2f3] dark:divide-gray-700">
+                    <div className="max-h-56 overflow-y-auto rounded-xl border border-line divide-y divide-line ">
                       {(() => {
                         const memSet = new Set(memorizedPageNums);
                         return SURAH_PAGES
@@ -1539,11 +1539,11 @@ export default function Settings() {
                             aria-pressed={isSelected}
                             disabled={cycleStartSaving}
                             className={`w-full flex items-center justify-between px-4 py-2.5 text-start transition-colors disabled:opacity-60 ${
-                              isSelected ? 'bg-[#003527] text-white' : 'hover:bg-[#f0fdf4] dark:hover:bg-emerald-900/20 text-[#151c27] dark:text-gray-200'
+                              isSelected ? 'bg-brand text-white' : 'hover:bg-brand-soft text-ink '
                             }`}
                           >
                             <span className="text-sm font-medium">{s.number}. {isArabic ? s.arabic : s.name}</span>
-                            <span className={`text-xs shrink-0 ${isSelected ? 'text-white/70' : 'text-[#707974] dark:text-gray-400'}`}>
+                            <span className={`text-xs shrink-0 ${isSelected ? 'text-white/70' : 'text-muted '}`}>
                               {t('settings.cycleStartPage', { page: s.firstMemPage })}
                             </span>
                           </button>
@@ -1557,7 +1557,7 @@ export default function Settings() {
                       <input type="number" min="1" max="604" value={cycleStartInput}
                         aria-label={t('settings.cycleStartPageHint')}
                         onChange={e => setCycleStartInput(e.target.value)} placeholder="1–604"
-                        className="w-28 border border-[#bfc9c3] dark:border-gray-600 rounded-lg px-3 py-2 text-sm bg-[#f0f3ff] dark:bg-gray-700 text-[#151c27] dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-[#003527]" />
+                        className="w-28 border border-line-strong rounded-lg px-3 py-2 text-sm bg-subtle text-ink focus:outline-none focus:ring-2 focus:ring-brand" />
                       <button
                         onClick={() => {
                           const n = parseInt(cycleStartInput, 10);
@@ -1568,10 +1568,10 @@ export default function Settings() {
                           saveCycleStart(n);
                         }}
                         disabled={cycleStartSaving || !cycleStartInput}
-                        className="bg-[#003527] text-white text-xs font-semibold px-4 py-2 rounded-lg hover:bg-[#064e3b] transition-colors disabled:opacity-60">
+                        className="bg-brand text-white text-xs font-semibold px-4 py-2 rounded-lg hover:bg-brand-hover transition-colors disabled:opacity-60">
                         {t('settings.cycleStartSet')}
                       </button>
-                      <p className="text-xs text-[#707974] dark:text-gray-400">{t('settings.cycleStartPageHint')}</p>
+                      <p className="text-xs text-muted ">{t('settings.cycleStartPageHint')}</p>
                     </div>
                   )}
                   </div>
@@ -1583,17 +1583,17 @@ export default function Settings() {
 
             {/* ── Appearance ──────────────────────────────── */}
             {activeSection === 'appearance' && (
-              <section className="bg-white dark:bg-gray-800 rounded-xl p-6 sacred-shadow">
-                <div className="flex items-center gap-3 mb-6 border-b border-[#dce2f3] dark:border-gray-700 pb-4">
-                  <FiMonitor className="w-6 h-6 text-[#003527] dark:text-emerald-400" />
-                  <h2 className="text-2xl font-semibold text-[#003527] dark:text-gray-100">{t('settings.theme')}</h2>
+              <section className="bg-surface rounded-xl p-6 sacred-shadow">
+                <div className="flex items-center gap-3 mb-6 border-b border-line pb-4">
+                  <FiMonitor className="w-6 h-6 text-brand-ink " />
+                  <h2 className="text-2xl font-semibold text-ink ">{t('settings.theme')}</h2>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   {/* Theme */}
                   <div>
-                    <p className="text-lg font-medium text-[#151c27] dark:text-gray-200 mb-3">{t('settings.theme')}</p>
-                    <div className="bg-[#f9f9ff] dark:bg-gray-700/50 rounded-xl p-2 flex gap-1 border border-[#bfc9c3] dark:border-gray-600">
+                    <p className="text-lg font-medium text-ink mb-3">{t('settings.theme')}</p>
+                    <div className="bg-subtle rounded-xl p-2 flex gap-1 border border-line-strong ">
                       {[
                         { id: 'light', labelKey: 'settings.lightTheme', icon: <FiSun className="w-4 h-4" /> },
                         { id: 'dark',  labelKey: 'settings.darkTheme',  icon: <FiMoon className="w-4 h-4" /> },
@@ -1604,8 +1604,8 @@ export default function Settings() {
                           onClick={() => setTheme(id)}
                           className={`flex-1 py-2 px-4 rounded-lg font-medium text-sm flex items-center justify-center gap-1.5 transition-colors ${
                             theme === id
-                              ? 'bg-white dark:bg-gray-600 shadow-sm border border-[#bfc9c3] dark:border-gray-500 text-[#003527] dark:text-gray-100'
-                              : 'text-[#404944] dark:text-gray-400 hover:bg-[#e7eefe] dark:hover:bg-gray-700'
+                              ? 'bg-surface shadow-sm border border-line-strong text-ink '
+                              : 'text-ink-2 hover:bg-subtle '
                           }`}
                         >
                           {icon} {t(labelKey)}
@@ -1616,10 +1616,10 @@ export default function Settings() {
 
                   {/* Language */}
                   <div>
-                    <p className="text-lg font-medium text-[#151c27] dark:text-gray-200 mb-3">{t('settings.language')}</p>
+                    <p className="text-lg font-medium text-ink mb-3">{t('settings.language')}</p>
                     <button
                       onClick={changeLanguage}
-                      className="w-full py-3 px-4 rounded-xl border border-[#bfc9c3] dark:border-gray-600 text-[#151c27] dark:text-gray-200 bg-[#f9f9ff] dark:bg-gray-700 font-medium hover:bg-[#e7eefe] dark:hover:bg-gray-600 transition-colors text-start"
+                      className="w-full py-3 px-4 rounded-xl border border-line-strong text-ink bg-subtle font-medium hover:bg-subtle transition-colors text-start"
                     >
                       {i18n.language === 'en' ? t('settings.arabic') : t('settings.english')}
                     </button>
@@ -1632,58 +1632,58 @@ export default function Settings() {
 
             {/* ── Help & Guides ───────────────────────────── */}
             {activeSection === 'help' && (
-              <section className="bg-white dark:bg-gray-800 rounded-xl p-6 sacred-shadow">
-                <div className="flex items-center gap-3 mb-2 border-b border-[#dce2f3] dark:border-gray-700 pb-4">
-                  <FiHelpCircle className="w-6 h-6 text-[#003527] dark:text-emerald-400" />
-                  <h2 className="text-2xl font-semibold text-[#003527] dark:text-gray-100">{t('settings.helpTitle')}</h2>
+              <section className="bg-surface rounded-xl p-6 sacred-shadow">
+                <div className="flex items-center gap-3 mb-2 border-b border-line pb-4">
+                  <FiHelpCircle className="w-6 h-6 text-brand-ink " />
+                  <h2 className="text-2xl font-semibold text-ink ">{t('settings.helpTitle')}</h2>
                   <InfoHint text={t('settings.helpDesc')} label={t('settings.helpTitle')} />
                 </div>
                 <div className="mb-6" />
 
                 <div className="flex flex-col gap-3">
                   {/* How to memorize a page */}
-                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4 p-4 rounded-xl border border-[#bfc9c3] dark:border-gray-600 bg-[#f9f9ff] dark:bg-gray-700/30">
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4 p-4 rounded-xl border border-line-strong bg-subtle ">
                     <div className="min-w-0">
-                      <p className="text-sm font-medium text-[#151c27] dark:text-gray-200 flex items-center gap-1.5">
+                      <p className="text-sm font-medium text-ink flex items-center gap-1.5">
                         {t('settings.showGuide')}
                         <InfoHint text={t('settings.showGuideDesc')} label={t('settings.showGuide')} size="xs" />
                       </p>
                     </div>
                     <button
                       onClick={() => setHowToOpen(true)}
-                      className="shrink-0 w-full sm:w-auto inline-flex items-center justify-center sm:justify-start gap-2 px-4 py-2 rounded-lg border border-[#bfc9c3] dark:border-gray-600 text-[#003527] dark:text-gray-200 font-medium text-sm hover:bg-[#e7eefe] dark:hover:bg-gray-700 transition-colors"
+                      className="shrink-0 w-full sm:w-auto inline-flex items-center justify-center sm:justify-start gap-2 px-4 py-2 rounded-lg border border-line-strong text-ink font-medium text-sm hover:bg-subtle transition-colors"
                     >
                       <FiHelpCircle className="w-4 h-4" /> {t('settings.showGuide')}
                     </button>
                   </div>
 
                   {/* Replay the dashboard tour */}
-                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4 p-4 rounded-xl border border-[#bfc9c3] dark:border-gray-600 bg-[#f9f9ff] dark:bg-gray-700/30">
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4 p-4 rounded-xl border border-line-strong bg-subtle ">
                     <div className="min-w-0">
-                      <p className="text-sm font-medium text-[#151c27] dark:text-gray-200 flex items-center gap-1.5">
+                      <p className="text-sm font-medium text-ink flex items-center gap-1.5">
                         {t('settings.replayTour')}
                         <InfoHint text={t('settings.replayTourDesc')} label={t('settings.replayTour')} size="xs" />
                       </p>
                     </div>
                     <button
                       onClick={() => navigate('/dashboard?tour=1')}
-                      className="shrink-0 w-full sm:w-auto inline-flex items-center justify-center sm:justify-start gap-2 px-4 py-2 rounded-lg border border-[#bfc9c3] dark:border-gray-600 text-[#003527] dark:text-gray-200 font-medium text-sm hover:bg-[#e7eefe] dark:hover:bg-gray-700 transition-colors"
+                      className="shrink-0 w-full sm:w-auto inline-flex items-center justify-center sm:justify-start gap-2 px-4 py-2 rounded-lg border border-line-strong text-ink font-medium text-sm hover:bg-subtle transition-colors"
                     >
                       <FiPlay className="w-4 h-4" /> {t('settings.replayTour')}
                     </button>
                   </div>
 
                   {/* Replay the Library tour */}
-                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4 p-4 rounded-xl border border-[#bfc9c3] dark:border-gray-600 bg-[#f9f9ff] dark:bg-gray-700/30">
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4 p-4 rounded-xl border border-line-strong bg-subtle ">
                     <div className="min-w-0">
-                      <p className="text-sm font-medium text-[#151c27] dark:text-gray-200 flex items-center gap-1.5">
+                      <p className="text-sm font-medium text-ink flex items-center gap-1.5">
                         {t('settings.replayLibraryTour')}
                         <InfoHint text={t('settings.replayLibraryTourDesc')} label={t('settings.replayLibraryTour')} size="xs" />
                       </p>
                     </div>
                     <button
                       onClick={() => navigate('/library?tour=1')}
-                      className="shrink-0 w-full sm:w-auto inline-flex items-center justify-center sm:justify-start gap-2 px-4 py-2 rounded-lg border border-[#bfc9c3] dark:border-gray-600 text-[#003527] dark:text-gray-200 font-medium text-sm hover:bg-[#e7eefe] dark:hover:bg-gray-700 transition-colors"
+                      className="shrink-0 w-full sm:w-auto inline-flex items-center justify-center sm:justify-start gap-2 px-4 py-2 rounded-lg border border-line-strong text-ink font-medium text-sm hover:bg-subtle transition-colors"
                     >
                       <FiPlay className="w-4 h-4" /> {t('settings.replayLibraryTour')}
                     </button>
@@ -1698,20 +1698,20 @@ export default function Settings() {
 
       {/* ── Sticky save bar ───────────────────────────────── */}
       {isDirty && (
-        <div className="fixed bottom-0 inset-x-0 z-40 bg-white dark:bg-gray-900 border-t border-[#dce2f3] dark:border-gray-700 shadow-lg px-6 pe-20 py-3 flex items-center justify-between gap-4">
-          <p className="text-sm text-[#404944] dark:text-gray-400">{t('settings.unsavedChanges')}</p>
+        <div className="fixed bottom-0 inset-x-0 z-40 bg-surface border-t border-line shadow-lg px-6 pe-20 py-3 flex items-center justify-between gap-4">
+          <p className="text-sm text-ink-2 ">{t('settings.unsavedChanges')}</p>
           <div className="flex items-center gap-3">
             <button
               onClick={handleDiscard}
               disabled={saving}
-              className="text-sm text-[#404944] dark:text-gray-400 border border-[#bfc9c3] dark:border-gray-600 px-4 py-2.5 rounded-xl hover:bg-[#f0f3ff] dark:hover:bg-gray-800 transition-colors disabled:opacity-60"
+              className="text-sm text-ink-2 border border-line-strong px-4 py-2.5 rounded-xl hover:bg-subtle transition-colors disabled:opacity-60"
             >
               {t('settings.cancel')}
             </button>
             <button
               onClick={handleSave}
               disabled={saving}
-              className="bg-[#003527] text-white text-sm font-medium px-6 py-2.5 rounded-xl hover:bg-[#064e3b] transition-colors shadow-sm disabled:opacity-60 flex items-center gap-2"
+              className="bg-brand text-white text-sm font-medium px-6 py-2.5 rounded-xl hover:bg-brand-hover transition-colors shadow-sm disabled:opacity-60 flex items-center gap-2"
             >
               {saving ? t('settings.saving') : <><FiSave className="w-4 h-4" /> {t('settings.save')}</>}
             </button>

@@ -20,7 +20,7 @@ const verseText = (verse) => verse.textUthmani ?? '';
 const tafsirSkeleton = (
   <div className="flex flex-col gap-2.5 animate-pulse pt-1" dir="rtl">
     {Array(6).fill(0).map((_, i) => (
-      <div key={i} className="h-4 rounded bg-gray-100 dark:bg-gray-700" style={{ width: `${95 - (i % 3) * 8}%` }} />
+      <div key={i} className="h-4 rounded bg-sunken " style={{ width: `${95 - (i % 3) * 8}%` }} />
     ))}
   </div>
 );
@@ -205,12 +205,12 @@ export default function TafsirPanel({
         {...dialog.dialogProps}
         data-testid="tafsir-panel"
         data-keeps-selection
-        className="fixed z-50 bg-white dark:bg-gray-800 shadow-2xl border-[#dce2f3] dark:border-gray-700 flex flex-col
-                   bottom-0 inset-x-0 max-h-[78vh] rounded-t-3xl border-t
-                   md:bottom-0 md:top-0 md:inset-x-auto md:end-0 md:h-full md:max-h-full md:w-[420px] md:rounded-none md:border-s md:border-t-0
-                   lg:sticky lg:top-20 lg:self-start lg:inset-auto lg:z-auto lg:h-auto lg:max-h-[calc(100vh-6rem)]
-                   lg:shrink-0 lg:rounded-2xl lg:rounded-e-none lg:border lg:border-e-0 lg:shadow-xl
-                   reader-panel reader-panel--end"
+        className="fixed z-50 bg-surface shadow-2xl border-line flex flex-col
+ bottom-0 inset-x-0 max-h-[78vh] rounded-t-3xl border-t
+ md:bottom-0 md:top-0 md:inset-x-auto md:end-0 md:h-full md:max-h-full md:w-[420px] md:rounded-none md:border-s md:border-t-0
+ lg:sticky lg:top-20 lg:self-start lg:inset-auto lg:z-auto lg:h-auto lg:max-h-[calc(100vh-6rem)]
+ lg:shrink-0 lg:rounded-2xl lg:rounded-e-none lg:border lg:border-e-0 lg:shadow-xl
+ reader-panel reader-panel--end"
         style={isWide ? { width: shownWidth } : undefined}
       >
         {/* Resize handle on the panel's inner edge — only where the panel is
@@ -230,19 +230,19 @@ export default function TafsirPanel({
             onKeyDown={onResizeKey}
             onDoubleClick={() => onWidthCommit(clampTafsirWidth(TAFSIR_DEFAULT_W))}
             className={`absolute inset-y-0 start-0 w-2 -ms-1 cursor-col-resize z-10 group
-                        flex items-center justify-center touch-none
-                        focus:outline-none focus-visible:ring-2 focus-visible:ring-[#004f35] dark:focus-visible:ring-emerald-400 ${
-              dragWidth != null ? 'bg-[#004f35]/20 dark:bg-emerald-400/20' : ''
+ flex items-center justify-center touch-none
+ focus:outline-none focus-visible:ring-2 focus-visible:ring-brand  ${
+              dragWidth != null ? 'bg-brand-soft ' : ''
             }`}
           >
-            <span className="w-0.5 h-10 rounded-full bg-[#dce2f3] dark:bg-gray-600 group-hover:bg-[#004f35] dark:group-hover:bg-emerald-400 transition-colors" />
+            <span className="w-0.5 h-10 rounded-full bg-sunken group-hover:bg-brand-hover transition-colors" />
           </div>
         )}
         {/* Header */}
-        <div className="px-5 lg:pe-[25px] py-4 border-b border-[#dce2f3] dark:border-gray-700 flex items-center justify-between gap-3">
+        <div className="px-5 lg:pe-[25px] py-4 border-b border-line flex items-center justify-between gap-3">
           <div className="flex items-center gap-1.5 min-w-0">
-            <FiBookOpen className="w-4 h-4 text-[#004f35] dark:text-emerald-400 shrink-0" aria-hidden="true" />
-            <h2 id={dialog.titleId} className="text-sm font-bold text-[#003527] dark:text-gray-100 truncate">
+            <FiBookOpen className="w-4 h-4 text-brand-ink shrink-0" aria-hidden="true" />
+            <h2 id={dialog.titleId} className="text-sm font-bold text-ink truncate">
               {t(ed.kind === 'irab' ? 'library.irabTitle' : 'library.tafsirTitle')}
             </h2>
             <InfoHint text={t('hints.tafsir')} label={t('library.tafsir')} />
@@ -256,7 +256,7 @@ export default function TafsirPanel({
                 onClick={() => onStep(-1)}
                 disabled={stepOrd == null || stepOrd === 1}
                 aria-label={t('tooltips.prevVerse')}
-                className="w-8 h-8 rounded-lg border border-[#dce2f3] dark:border-gray-600 text-[#404944] dark:text-gray-300 flex items-center justify-center hover:bg-[#f0f4ff] dark:hover:bg-gray-700 disabled:opacity-30 transition-colors"
+                className="w-8 h-8 rounded-lg border border-line text-ink-2 flex items-center justify-center hover:bg-subtle disabled:opacity-30 transition-colors"
               >
                 <FiChevronLeft className="w-4 h-4 rtl:rotate-180" />
               </button>
@@ -266,7 +266,7 @@ export default function TafsirPanel({
                 onClick={() => onStep(1)}
                 disabled={stepOrd == null || stepOrd === TOTAL_AYAHS}
                 aria-label={t('tooltips.nextVerse')}
-                className="w-8 h-8 rounded-lg border border-[#dce2f3] dark:border-gray-600 text-[#404944] dark:text-gray-300 flex items-center justify-center hover:bg-[#f0f4ff] dark:hover:bg-gray-700 disabled:opacity-30 transition-colors"
+                className="w-8 h-8 rounded-lg border border-line text-ink-2 flex items-center justify-center hover:bg-subtle disabled:opacity-30 transition-colors"
               >
                 <FiChevronRight className="w-4 h-4 rtl:rotate-180" />
               </button>
@@ -275,7 +275,7 @@ export default function TafsirPanel({
               <button
                 onClick={onClose}
                 aria-label={t('tooltips.close')}
-                className="w-8 h-8 rounded-lg text-[#707974] dark:text-gray-400 flex items-center justify-center hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+                className="w-8 h-8 rounded-lg text-muted flex items-center justify-center hover:bg-sunken transition-colors"
               >
                 <FiX className="w-4 h-4" />
               </button>
@@ -293,17 +293,17 @@ export default function TafsirPanel({
               because that one really IS loading.) */}
           {!verse && !panelVerseKey ? (
             <div data-testid="tafsir-empty" className="flex flex-col items-center gap-3 py-10 text-center">
-              <FiBookOpen className="w-8 h-8 text-[#b0b6bd] dark:text-gray-600" />
-              <p className="text-sm text-[#707974] dark:text-gray-400 max-w-[24ch]">{t('library.tafsirPickVerse')}</p>
+              <FiBookOpen className="w-8 h-8 text-muted " />
+              <p className="text-sm text-muted max-w-[24ch]">{t('library.tafsirPickVerse')}</p>
             </div>
           ) : !verse ? tafsirSkeleton : (
             <>
               {/* The verse, mushaf-styled — only once its text is known, never an empty frame */}
               {verseText(verse) && (
-                <div dir="rtl" data-testid="tafsir-verse-text" className="rounded-xl bg-[#fdf8ec] dark:bg-[#1f1b14] border border-amber-200/70 dark:border-amber-900/40 px-4 py-3">
+                <div dir="rtl" data-testid="tafsir-verse-text" className="rounded-xl bg-[#fdf8ec] dark:bg-[#1f1b14] border border-review-line px-4 py-3">
                   <p className="mushaf-text !text-xl text-[#1f1505] dark:text-[#f3e9d2]">
                     {verseText(verse)}
-                    <span className="text-emerald-700 dark:text-emerald-400 select-none mx-1 text-[0.85em]">
+                    <span className="text-brand-ink select-none mx-1 text-[0.85em]">
                       ﴿{toArabicDigits(verse.ayahNumber)}﴾
                     </span>
                   </p>
@@ -312,7 +312,7 @@ export default function TafsirPanel({
 
               {/* Surah / verse + play (toggles: pauses if this verse is playing) */}
               <div className="flex items-center justify-between gap-3">
-                <p data-testid="tafsir-verse-ref" className="text-xs font-semibold text-[#404944] dark:text-gray-300">{verseRef(verse)}</p>
+                <p data-testid="tafsir-verse-ref" className="text-xs font-semibold text-ink-2 ">{verseRef(verse)}</p>
                 {(() => {
                   const ord = ordOfKey(verse.verseKey);
                   const playing = ord != null && ord === playingOrd && isPlaying;
@@ -321,7 +321,7 @@ export default function TafsirPanel({
                       onClick={() => onToggleVerseAudio(ord)}
                       title={playing ? t('library.pause') : t('library.playThisVerse')}
                       aria-label={playing ? t('library.pause') : t('library.playThisVerse')}
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#004f35] dark:text-emerald-400 border border-[#004f35]/30 dark:border-emerald-500/30 px-3 py-1.5 rounded-full hover:bg-emerald-50 dark:hover:bg-emerald-900/20 transition-colors"
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-ink border border-brand-line px-3 py-1.5 rounded-full hover:bg-brand-soft transition-colors"
                     >
                       {playing
                         ? <><FiPause className="w-3 h-3" /> {t('library.pause')}</>
@@ -333,7 +333,7 @@ export default function TafsirPanel({
 
               {/* Edition select */}
               <div className="flex flex-col gap-1.5">
-                <label className="text-[10px] font-bold uppercase tracking-widest text-[#707974] dark:text-gray-500">
+                <label className="text-[10px] font-bold uppercase tracking-widest text-muted ">
                   {t('library.tafsirEdition')}
                 </label>
                 <Tooltip label={t('tooltips.tafsirEdition')} className="w-full">
@@ -353,11 +353,11 @@ export default function TafsirPanel({
               {/* Tafsir text */}
               {loading ? tafsirSkeleton : error ? (
                 <div className="flex flex-col items-center gap-3 py-6 text-center">
-                  <FiAlertCircle className="w-8 h-8 text-[#707974] dark:text-gray-500" />
-                  <p className="text-sm text-[#404944] dark:text-gray-400">{t('library.tafsirError')}</p>
+                  <FiAlertCircle className="w-8 h-8 text-muted " />
+                  <p className="text-sm text-ink-2 ">{t('library.tafsirError')}</p>
                   <button
                     onClick={() => setReloadKey(k => k + 1)}
-                    className="text-sm font-semibold text-white bg-[#004f35] hover:bg-[#003527] px-4 py-2 rounded-lg transition-colors"
+                    className="text-sm font-semibold text-white bg-brand hover:bg-brand-hover px-4 py-2 rounded-lg transition-colors"
                   >
                     {t('common.retry')}
                   </button>
@@ -371,12 +371,12 @@ export default function TafsirPanel({
                     <p
                       data-testid="tafsir-run"
                       dir={isArabic ? 'rtl' : 'ltr'}
-                      className="rounded-xl border border-amber-300/70 dark:border-amber-800/50 bg-amber-50/80 dark:bg-amber-900/20 px-3 py-2 text-xs leading-relaxed text-amber-900 dark:text-amber-200"
+                      className="rounded-xl border border-review-line bg-review-soft px-3 py-2 text-xs leading-relaxed text-review-ink "
                     >
                       {t('library.tafsirCovers', { from: fmtNum(run.from), to: fmtNum(run.to) })}
                     </p>
                   )}
-                  <div data-testid="tafsir-text" dir="rtl" className="tafsir-prose text-[#1A1A1A] dark:text-gray-200">
+                  <div data-testid="tafsir-text" dir="rtl" className="tafsir-prose text-ink ">
                     {paragraphs}
                   </div>
                 </>

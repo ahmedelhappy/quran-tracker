@@ -31,8 +31,8 @@ export default function ReaderTools({ tools, open, onOpenChange, activeId, onAct
         aria-controls={bodyId}
         className="flex items-center justify-between gap-2 text-start group"
       >
-        <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-[#707974] dark:text-gray-500 group-hover:text-[#404944] dark:group-hover:text-gray-300 transition-colors">
-          <Icon className="w-3 h-3 text-[#004f35] dark:text-emerald-400" aria-hidden="true" />
+        <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-muted group-hover:text-ink-2 transition-colors">
+          <Icon className="w-3 h-3 text-brand-ink " aria-hidden="true" />
           {tools.length > 1 ? t('library.tools.title') : active.label}
         </span>
         <span className="inline-flex items-center gap-2.5 min-w-0">
@@ -40,7 +40,7 @@ export default function ReaderTools({ tools, open, onOpenChange, activeId, onAct
             <span key={tool.id} className="contents">{tool.backgroundSummary}</span>
           ))}
           {active.summary}
-          <FiChevronDown className={`w-4 h-4 shrink-0 text-[#707974] dark:text-gray-500 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
+          <FiChevronDown className={`w-4 h-4 shrink-0 text-muted transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
         </span>
       </button>
       {open && (
@@ -48,7 +48,7 @@ export default function ReaderTools({ tools, open, onOpenChange, activeId, onAct
           {tools.length > 1 && (
             // Plain toggle buttons, not ARIA tabs: the tab pattern promises
             // arrow-key movement between tabs that these never had (M-12).
-            <div role="group" aria-label={t('library.tools.title')} className="grid grid-flow-col auto-cols-fr gap-1 rounded-lg bg-[#f0f4ff] dark:bg-gray-700/50 p-1">
+            <div role="group" aria-label={t('library.tools.title')} className="grid grid-flow-col auto-cols-fr gap-1 rounded-lg bg-subtle p-1">
               {tools.map((tool) => (
                 <button
                   key={tool.id}
@@ -57,8 +57,8 @@ export default function ReaderTools({ tools, open, onOpenChange, activeId, onAct
                   onClick={() => onActiveChange(tool.id)}
                   className={`text-xs font-semibold rounded-md px-2 py-1 transition-colors ${
                     tool.id === active.id
-                      ? 'bg-white dark:bg-gray-800 text-[#003527] dark:text-gray-100 shadow-sm'
-                      : 'text-[#707974] dark:text-gray-400 hover:text-[#404944] dark:hover:text-gray-200'
+                      ? 'bg-surface text-ink shadow-sm'
+                      : 'text-muted hover:text-ink-2 '
                   }`}
                 >
                   {tool.label}

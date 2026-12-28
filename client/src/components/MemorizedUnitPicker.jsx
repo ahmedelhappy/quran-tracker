@@ -21,10 +21,10 @@ const MODES = [
   { mode: 'range', labelKey: 'onboarding.byRange' },
 ];
 
-const TILE_FULL = 'bg-[#003527] text-white border-[#003527]';
-const TILE_REMOVED = 'bg-red-50 dark:bg-red-900/20 border-red-400 text-red-700 dark:text-red-300';
-const TILE_PARTIAL = 'bg-amber-50 dark:bg-amber-900/20 border-amber-400 text-amber-800 dark:text-amber-300';
-const TILE_NONE = 'bg-[#f9f9ff] dark:bg-gray-700 border-[#bfc9c3] dark:border-gray-600 text-[#404944] dark:text-gray-300 hover:border-[#003527] hover:text-[#003527] dark:hover:text-emerald-400 dark:hover:border-emerald-500';
+const TILE_FULL = 'bg-brand text-white border-brand';
+const TILE_REMOVED = 'bg-danger-soft border-danger-line text-danger-ink ';
+const TILE_PARTIAL = 'bg-review-soft border-review text-review-ink ';
+const TILE_NONE = 'bg-subtle border-line-strong text-ink-2 hover:border-brand hover:text-brand-ink  ';
 const tileClass = ({ isFull, isPartial, isRemoved }) =>
   isFull ? TILE_FULL : isRemoved ? TILE_REMOVED : isPartial ? TILE_PARTIAL : TILE_NONE;
 
@@ -197,17 +197,17 @@ export default function MemorizedUnitPicker({
   // The count under a grid. The editor always says something; onboarding only
   // once something is picked.
   const countLine = (count, key) => (editor ? (
-    <p className="text-xs text-[#707974] dark:text-gray-400 mt-2">
+    <p className="text-xs text-muted mt-2">
       {count > 0 ? t(key, { count }) : t('settings.noJuzSelected')}
     </p>
   ) : count > 0 && (
-    <p className="text-xs text-[#004f35] dark:text-emerald-400 font-medium mt-2">{t(key, { count })}</p>
+    <p className="text-xs text-brand-ink font-medium mt-2">{t(key, { count })}</p>
   ));
 
   return (
     <>
       <div className="flex flex-col gap-1">
-        <p className="text-xs font-medium text-[#404944] dark:text-gray-400 flex items-center gap-1">
+        <p className="text-xs font-medium text-ink-2 flex items-center gap-1">
           {t('onboarding.selectMode')}
           {!editor && <InfoHint text={t('hints.juz')} label={t('progress.juz')} size="xs" />}
         </p>
@@ -219,8 +219,8 @@ export default function MemorizedUnitPicker({
               aria-pressed={selectionMode === mode}
               className={`px-4 py-2 rounded-lg text-sm font-medium border transition-colors ${
                 selectionMode === mode
-                  ? 'bg-[#003527] text-white border-[#003527]'
-                  : 'bg-[#f9f9ff] dark:bg-gray-700 border-[#bfc9c3] dark:border-gray-600 text-[#404944] dark:text-gray-300 hover:border-[#003527] hover:text-[#003527] dark:hover:text-emerald-400 dark:hover:border-emerald-500'
+                  ? 'bg-brand text-white border-brand'
+                  : 'bg-subtle border-line-strong text-ink-2 hover:border-brand hover:text-brand-ink  '
               }`}
             >
               {t(labelKey)}
@@ -270,9 +270,9 @@ export default function MemorizedUnitPicker({
           ) : (
             <div className="flex items-center justify-between mt-2">
               {fullJuzCount > 0 && (
-                <p className="text-xs text-[#004f35] dark:text-emerald-400 font-medium">{t('onboarding.juzSelected', { count: fullJuzCount })}</p>
+                <p className="text-xs text-brand-ink font-medium">{t('onboarding.juzSelected', { count: fullJuzCount })}</p>
               )}
-              <button onClick={selectAll} className="ms-auto text-xs font-medium text-[#003527] dark:text-emerald-400 hover:text-[#064e3b] transition-colors flex items-center gap-1">
+              <button onClick={selectAll} className="ms-auto text-xs font-medium text-brand-ink hover:text-brand-ink transition-colors flex items-center gap-1">
                 {allJuzSelected ? t('onboarding.deselectAll') : t('onboarding.selectAll')}
               </button>
             </div>
@@ -340,7 +340,7 @@ export default function MemorizedUnitPicker({
             placeholder={t('onboarding.surahSearchPlaceholder')}
             value={surahSearch}
             onChange={e => setSurahSearch(e.target.value)}
-            className="w-full border border-[#bfc9c3] dark:border-gray-600 rounded-lg px-3 py-2 text-sm bg-[#f0f3ff] dark:bg-gray-700 dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-[#003527] dark:placeholder:text-gray-500 mb-3"
+            className="w-full border border-line-strong rounded-lg px-3 py-2 text-sm bg-subtle dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-brand dark:placeholder:text-gray-500 mb-3"
           />
           <div className={`grid gap-2 grid-cols-2 sm:grid-cols-3 md:grid-cols-4 ${editor ? '' : 'lg:grid-cols-5'}`}>
             {filteredSurahs.map(surah => {
@@ -366,9 +366,9 @@ export default function MemorizedUnitPicker({
                   </span>
                   <span className={`text-[10px] mt-0.5 leading-tight${editor ? ' line-clamp-1 w-full' : ''} ${
                     s.isFull ? 'text-white/70'
-                      : s.isRemoved ? 'text-red-600/70 dark:text-red-300/70'
-                        : s.isPartial ? 'text-amber-700/70 dark:text-amber-300/70'
-                          : 'text-[#404944]/60 dark:text-gray-400'}`}
+                      : s.isRemoved ? 'text-danger-ink '
+                        : s.isPartial ? 'text-review-ink '
+                          : 'text-muted '}`}
                   >
                     {isArabic ? surah.name : surah.arabic}
                   </span>
@@ -377,7 +377,7 @@ export default function MemorizedUnitPicker({
             })}
           </div>
           {fullSurahCount > 0 && (
-            <p className="text-xs text-[#004f35] dark:text-emerald-400 font-medium mt-2">{t('onboarding.surahsSelected', { count: fullSurahCount })}</p>
+            <p className="text-xs text-brand-ink font-medium mt-2">{t('onboarding.surahsSelected', { count: fullSurahCount })}</p>
           )}
         </div>
       )}
@@ -386,14 +386,14 @@ export default function MemorizedUnitPicker({
         <div>
           {editor ? (
             <>
-              <p className="text-sm font-medium text-[#151c27] dark:text-gray-200 mb-3 flex items-center gap-1.5">
+              <p className="text-sm font-medium text-ink mb-3 flex items-center gap-1.5">
                 {t('settings.rangeTabTitle')}
                 <InfoHint text={t('settings.rangeTabHint')} label={t('settings.rangeTabTitle')} size="xs" />
               </p>
             </>
           ) : (
-            <p className="text-sm font-medium text-[#151c27] dark:text-gray-200 mb-3">
-              {t('onboarding.addPageRanges')} <span className="text-xs font-normal text-[#404944] dark:text-gray-400">{t('onboarding.optional')}</span>
+            <p className="text-sm font-medium text-ink mb-3">
+              {t('onboarding.addPageRanges')} <span className="text-xs font-normal text-ink-2 ">{t('onboarding.optional')}</span>
             </p>
           )}
           <div className="space-y-2">
@@ -406,7 +406,7 @@ export default function MemorizedUnitPicker({
                   aria-invalid={!!rangeErrors[i]?.[key]}
                   aria-describedby={rangeErrorShown(i) ? `${errorIdPrefix}-${i}` : undefined}
                   placeholder={t(labelKey)}
-                  className={`${editor ? 'flex-1 ' : 'w-full '}border rounded-lg px-3 py-2 text-sm bg-[#f0f3ff] dark:bg-gray-700 dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-[#003527] dark:placeholder:text-gray-500 ${rangeErrors[i]?.[key] ? 'border-[#ba1a1a]' : 'border-[#bfc9c3] dark:border-gray-600'}`}
+                  className={`${editor ? 'flex-1 ' : 'w-full '}border rounded-lg px-3 py-2 text-sm bg-subtle dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-brand dark:placeholder:text-gray-500 ${rangeErrors[i]?.[key] ? 'border-danger' : 'border-line-strong '}`}
                 />
               );
               const startField = field('start', editor ? 'settings.rangeStart' : 'onboarding.rangeStart');
@@ -415,33 +415,33 @@ export default function MemorizedUnitPicker({
                 <div key={i} className="flex flex-col gap-1">
                   <div className="flex items-center gap-2">
                     {editor ? startField : <div className="flex-1 relative">{startField}</div>}
-                    <span className="text-[#404944] dark:text-gray-400 text-sm shrink-0">{t(editor ? 'settings.to' : 'onboarding.to')}</span>
+                    <span className="text-ink-2 text-sm shrink-0">{t(editor ? 'settings.to' : 'onboarding.to')}</span>
                     {editor ? endField : <div className="flex-1 relative">{endField}</div>}
                     {editor ? (
                       // Removing a row of an existing selection asks first.
                       <Tooltip label={t('tooltips.removeRange')}>
                         <button
                           onClick={() => setPendingDeleteIdx(pendingDeleteIdx === i ? null : i)}
-                          className={`shrink-0 transition-colors ${pendingDeleteIdx === i ? 'text-[#ba1a1a]' : 'text-[#bfc9c3] dark:text-gray-500 hover:text-[#ba1a1a] dark:hover:text-red-400'}`}
+                          className={`shrink-0 transition-colors ${pendingDeleteIdx === i ? 'text-danger-ink' : 'text-muted hover:text-danger-ink '}`}
                         >
                           <FiX className="w-4 h-4" />
                         </button>
                       </Tooltip>
                     ) : pageRanges.length > 1 && (
                       <Tooltip label={t('tooltips.removeRange')} className="flex-shrink-0">
-                        <button onClick={() => removeRange(i)} className="text-[#404944] dark:text-gray-400 hover:text-[#ba1a1a]">
+                        <button onClick={() => removeRange(i)} className="text-ink-2 hover:text-danger-ink">
                           <FiX className="w-4 h-4" />
                         </button>
                       </Tooltip>
                     )}
                   </div>
                   {pendingDeleteIdx === i && (
-                    <div className="flex items-center justify-between gap-3 px-3 py-2 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-700/40 rounded-lg">
-                      <p className="text-xs text-red-700 dark:text-red-300">
+                    <div className="flex items-center justify-between gap-3 px-3 py-2 bg-danger-soft border border-danger-line rounded-lg">
+                      <p className="text-xs text-danger-ink ">
                         {t('settings.rangeDeleteConfirm', { start: r.start || '?', end: r.end || '?' })}
                       </p>
                       <div className="flex items-center gap-3 shrink-0">
-                        <button onClick={() => setPendingDeleteIdx(null)} className="text-xs text-[#707974] dark:text-gray-400 hover:text-[#003527] dark:hover:text-gray-200 transition-colors">
+                        <button onClick={() => setPendingDeleteIdx(null)} className="text-xs text-muted hover:text-ink transition-colors">
                           {t('settings.cancel')}
                         </button>
                         <button
@@ -449,7 +449,7 @@ export default function MemorizedUnitPicker({
                             removeRange(i);
                             setPendingDeleteIdx(null);
                           }}
-                          className="text-xs font-semibold text-[#ba1a1a] hover:text-red-800 dark:hover:text-red-300 transition-colors"
+                          className="text-xs font-semibold text-danger-ink hover:text-danger-ink transition-colors"
                         >
                           {t('settings.rangeDeleteConfirmBtn')}
                         </button>
@@ -457,12 +457,12 @@ export default function MemorizedUnitPicker({
                     </div>
                   )}
                   {rangeErrorShown(i) && (
-                    <p id={`${errorIdPrefix}-${i}`} className="text-xs text-[#ba1a1a]">{t(rangeErrors[i]?.end || rangeErrors[i]?.start)}</p>
+                    <p id={`${errorIdPrefix}-${i}`} className="text-xs text-danger-ink">{t(rangeErrors[i]?.end || rangeErrors[i]?.start)}</p>
                   )}
                 </div>
               );
             })}
-            <button onClick={addRange} className="flex items-center gap-1.5 text-xs text-[#003527] dark:text-emerald-400 font-medium hover:underline mt-1">
+            <button onClick={addRange} className="flex items-center gap-1.5 text-xs text-brand-ink font-medium hover:underline mt-1">
               <FiPlus className="w-3 h-3" /> {t(editor ? 'settings.addRange' : 'onboarding.addRange')}
             </button>
           </div>

@@ -42,7 +42,7 @@ const SearchFindBar = forwardRef(function SearchFindBar(
     onNext();
   };
 
-  const stepCls = 'w-9 h-9 rounded-lg flex items-center justify-center text-[#404944] dark:text-gray-300 hover:bg-[#f0f4ff] dark:hover:bg-gray-700 border border-[#dce2f3] dark:border-gray-600 transition-colors disabled:opacity-30';
+  const stepCls = 'w-9 h-9 rounded-lg flex items-center justify-center text-ink-2 hover:bg-subtle border border-line transition-colors disabled:opacity-30';
 
   return (
     <div
@@ -53,16 +53,16 @@ const SearchFindBar = forwardRef(function SearchFindBar(
       onKeyDown={onKeyDown}
       data-keeps-selection
       data-testid="search-find-bar"
-      className="search-find-bar fixed top-0 inset-x-0 z-55 h-[72px] bg-white dark:bg-gray-900 border-b border-emerald-100/40 dark:border-gray-700/60 sacred-shadow"
+      className="search-find-bar fixed top-0 inset-x-0 z-55 h-[72px] bg-surface border-b border-line sacred-shadow"
     >
       <div className="h-full max-w-[760px] mx-auto px-3 sm:px-6 flex items-center gap-2 sm:gap-3">
         <button
           type="button"
           onClick={onEdit}
           aria-label={t('library.search.bar.edit', { q: query })}
-          className="min-w-0 flex-1 h-9 flex items-center gap-2 px-3 rounded-lg bg-[#f0f4ff] dark:bg-gray-800 text-start text-sm text-[#1A1A1A] dark:text-gray-100 hover:bg-[#e6ecfb] dark:hover:bg-gray-700 transition-colors"
+          className="min-w-0 flex-1 h-9 flex items-center gap-2 px-3 rounded-lg bg-subtle text-start text-sm text-ink hover:bg-[#e6ecfb] dark:hover:bg-gray-700 transition-colors"
         >
-          <FiSearch className="w-4 h-4 shrink-0 text-[#004f35] dark:text-emerald-400" aria-hidden="true" />
+          <FiSearch className="w-4 h-4 shrink-0 text-brand-ink " aria-hidden="true" />
           <span className="truncate" dir="auto">{query}</span>
         </button>
 
@@ -72,7 +72,7 @@ const SearchFindBar = forwardRef(function SearchFindBar(
               <FiChevronLeft className="w-5 h-5" />
             </button>
           </Tooltip>
-          <span className="min-w-18 text-center text-sm font-semibold tabular-nums text-[#003527] dark:text-gray-100" data-testid="search-position">
+          <span className="min-w-18 text-center text-sm font-semibold tabular-nums text-ink " data-testid="search-position">
             {t('library.search.bar.position', { i: fmtNum(index + 1), n: fmtNum(total) })}
           </span>
           <Tooltip label={t('library.search.bar.prev')} placement="bottom">
@@ -87,7 +87,7 @@ const SearchFindBar = forwardRef(function SearchFindBar(
             type="button"
             onClick={onDone}
             data-testid="search-done"
-            className="shrink-0 h-9 inline-flex items-center gap-1.5 px-3 rounded-lg bg-[#004f35] hover:bg-[#003527] text-white text-sm font-semibold transition-colors"
+            className="shrink-0 h-9 inline-flex items-center gap-1.5 px-3 rounded-lg bg-brand hover:bg-brand-hover text-white text-sm font-semibold transition-colors"
           >
             <FiCheck className="w-4 h-4" aria-hidden="true" />
             {t('library.search.bar.done')}

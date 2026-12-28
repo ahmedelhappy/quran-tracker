@@ -34,6 +34,8 @@ const isFocusVisible = (el) => {
 };
 
 export default function InfoHint({ text, label, className = '', size = 'sm' }) {
+  // `label` is what it explains ("Daily goal"); the button is named "About daily
+  // goal", so it never shares its name with the field or heading beside it.
   const { t } = useTranslation();
   const [hover, setHover] = useState(false);
   const [focused, setFocused] = useState(false);
@@ -112,10 +114,12 @@ export default function InfoHint({ text, label, className = '', size = 'sm' }) {
         onPointerLeave={hoverOff}
         onFocus={(e) => { if (!skipFocusOpen.current && isFocusVisible(e.currentTarget)) setFocused(true); }}
         onBlur={() => { setFocused(false); setPinned(false); }}
-        aria-label={label ?? t('hints.moreInfo')}
+        aria-label={label ? t('hints.about', { topic: label }) : t('hints.moreInfo')}
         aria-expanded={open}
         aria-describedby={open ? id : undefined}
-        className={`inline-flex items-center justify-center rounded-full text-[#9aa3a0] dark:text-gray-500 hover:text-[#003527] dark:hover:text-emerald-400 hover:bg-[#003527]/5 dark:hover:bg-emerald-900/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#004f35]/40 transition-colors align-middle shrink-0 ${size === 'xs' ? 'w-4 h-4' : 'w-5 h-5'} ${open ? 'text-[#003527] dark:text-emerald-400' : ''} ${className}`}
+        // 24 px to aim at (WCAG 2.5.8) around a 14 px mark, and 44 px for a
+        // finger through the pseudo-element, which takes no room in the line.
+        className={`relative inline-flex items-center justify-center w-6 h-6 rounded-full hover:text-brand-ink hover:bg-brand-soft transition-colors align-middle shrink-0 pointer-coarse:before:absolute pointer-coarse:before:-inset-2.5 pointer-coarse:before:content-[''] ${open ? 'text-brand-ink' : 'text-muted'} ${className}`}
       >
         <FiInfo className={iconCls} aria-hidden="true" />
       </button>
@@ -132,7 +136,7 @@ export default function InfoHint({ text, label, className = '', size = 'sm' }) {
             onPointerEnter={hoverOn}
             onPointerLeave={hoverOff}
             style={{ position: 'fixed', top: pos?.top ?? -9999, left: pos?.left ?? -9999, width: pos?.width ?? WIDTH, zIndex: 999 }}
-            className={`rounded-xl bg-white dark:bg-gray-800 border border-[#dce2f3] dark:border-gray-700 shadow-xl px-4 py-3 text-xs leading-relaxed text-[#404944] dark:text-gray-300 text-start whitespace-normal normal-case tracking-normal font-normal transition-opacity duration-100 ${
+            className={`rounded-xl bg-surface border border-line shadow-float px-3.5 py-2.5 text-[13px] leading-relaxed text-ink-2 text-start whitespace-normal normal-case tracking-normal font-normal transition-opacity duration-100 ${
               pos ? 'opacity-100' : 'opacity-0'
             }`}
           >

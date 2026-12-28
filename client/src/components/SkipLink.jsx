@@ -21,7 +21,7 @@ export default function SkipLink() {
     <a
       href="#main-content"
       onClick={skip}
-      className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:start-3 focus:z-[200] focus:px-4 focus:py-2 focus:rounded-lg focus:text-sm focus:font-semibold focus:bg-white focus:text-[#003527] focus:shadow-lg dark:focus:bg-gray-800 dark:focus:text-emerald-300"
+      className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:start-3 focus:z-[200] focus:px-4 focus:py-2 focus:rounded-lg focus:text-sm focus:font-semibold focus:bg-surface focus:text-brand-ink focus:shadow-lg  "
     >
       {t('common.skipToContent')}
     </a>

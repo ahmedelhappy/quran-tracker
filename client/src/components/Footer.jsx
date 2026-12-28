@@ -1,26 +1,20 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
+const linkCls = 'inline-flex items-center min-h-6 pointer-coarse:min-h-11 hover:text-ink underline-offset-4 hover:underline transition-colors';
+
+// One quiet line at the end of a page. The room under it belongs to the phone's
+// tab bar (--tabbar, index.css; zero everywhere else).
 const Footer = () => {
   const { t } = useTranslation();
   return (
-    <footer className="bg-white dark:bg-gray-900 border-t border-emerald-100/50 dark:border-gray-700/50 w-full py-12 px-8 flex flex-col md:flex-row justify-between items-center gap-4 mt-auto">
-      <p className="text-sm text-[#064e3b] dark:text-gray-400 opacity-80">
-        {t('landing.footer.copyright', { year: new Date().getFullYear() })}
-      </p>
-      <div className="flex flex-wrap justify-center gap-6">
-        <a
-          href="mailto:ahmedelhappy@gmail.com"
-          className="text-sm text-emerald-700/70 dark:text-gray-500 hover:text-amber-500 dark:hover:text-amber-400 underline underline-offset-4 opacity-80 hover:opacity-100 transition-all"
-        >
-          {t('footer.contactSupport')}
-        </a>
-        <Link
-          to="/about"
-          className="text-sm text-emerald-700/70 dark:text-gray-500 hover:text-amber-500 dark:hover:text-amber-400 underline underline-offset-4 opacity-80 hover:opacity-100 transition-all"
-        >
-          {t('footer.about')}
-        </Link>
+    <footer className="mt-auto border-t border-line pb-(--tabbar)">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-1 text-[13px] text-muted">
+        <p>{t('footer.copyright', { year: new Date().getFullYear() })}</p>
+        <nav aria-label={t('footer.label')} className="flex items-center gap-5">
+          <Link to="/about" className={linkCls}>{t('footer.about')}</Link>
+          <a href="mailto:ahmedelhappy@gmail.com" className={linkCls}>{t('footer.contact')}</a>
+        </nav>
       </div>
     </footer>
   );

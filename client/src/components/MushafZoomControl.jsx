@@ -4,8 +4,8 @@ import { FiZoomIn, FiZoomOut, FiMinimize2 } from 'react-icons/fi';
 import Tooltip from './Tooltip';
 import { ZOOM_MIN, ZOOM_MAX } from '../hooks/useMushafZoom';
 
-const BTN = 'inline-flex items-center justify-center w-8 h-8 rounded-full shrink-0 text-[#404944] dark:text-gray-300 ' +
-  'hover:bg-[#f0f4ff] dark:hover:bg-gray-700 disabled:opacity-30 disabled:cursor-not-allowed transition-colors';
+const BTN = 'inline-flex items-center justify-center w-8 h-8 rounded-full shrink-0 text-ink-2  ' +
+  'hover:bg-subtle disabled:opacity-30 disabled:cursor-not-allowed transition-colors';
 
 // The reader's zoom control: a magnifier that opens into − · level · + · fit.
 //
@@ -59,11 +59,11 @@ export default function MushafZoomControl({ zoom, fmtNum, className = '' }) {
         aria-expanded={open}
         aria-label={zoomed ? t('library.zoom.toggleZoomed', { pct }) : t('library.zoom.toggle')}
         data-testid="zoom-toggle"
-        className={`${BTN} relative ${zoomed || open ? 'text-[#004f35] dark:text-emerald-400' : ''}`}
+        className={`${BTN} relative ${zoomed || open ? 'text-brand-ink ' : ''}`}
       >
         <FiZoomIn className="w-4 h-4" />
         {/* Zoomed and folded away: a dot says the page is not at fit. */}
-        {zoomed && !open && <span className="absolute top-1 end-1 w-1.5 h-1.5 rounded-full bg-[#004f35] dark:bg-emerald-400" aria-hidden="true" />}
+        {zoomed && !open && <span className="absolute top-1 end-1 w-1.5 h-1.5 rounded-full bg-brand " aria-hidden="true" />}
       </button>
     </Tooltip>
   );
@@ -77,14 +77,14 @@ export default function MushafZoomControl({ zoom, fmtNum, className = '' }) {
           role="group"
           aria-label={t('library.zoom.group')}
           data-testid="zoom-panel"
-          className="absolute start-0 sm:start-auto sm:end-0 top-1/2 -translate-y-1/2 z-10 flex items-center gap-0.5 rounded-full border border-[#dce2f3] dark:border-gray-600 bg-white dark:bg-gray-800 shadow-md p-0.5"
+          className="absolute start-0 sm:start-auto sm:end-0 top-1/2 -translate-y-1/2 z-10 flex items-center gap-0.5 rounded-full border border-line bg-surface shadow-md p-0.5"
         >
           <Tooltip label={t('library.zoom.out')}>
             <button type="button" onClick={zoom.zoomOut} disabled={!zoomed} data-testid="zoom-out" className={BTN}>
               <FiZoomOut className="w-4 h-4" />
             </button>
           </Tooltip>
-          <span data-testid="zoom-level" aria-live="polite" className="min-w-12 text-center text-xs font-semibold tabular-nums text-[#003527] dark:text-gray-200">
+          <span data-testid="zoom-level" aria-live="polite" className="min-w-12 text-center text-xs font-semibold tabular-nums text-ink ">
             {pct}
           </span>
           <Tooltip label={t('library.zoom.in')}>
@@ -97,7 +97,7 @@ export default function MushafZoomControl({ zoom, fmtNum, className = '' }) {
               <FiMinimize2 className="w-4 h-4" />
             </button>
           </Tooltip>
-          <span className="w-px h-5 bg-[#dce2f3] dark:bg-gray-600 mx-0.5" aria-hidden="true" />
+          <span className="w-px h-5 bg-sunken mx-0.5" aria-hidden="true" />
           {toggle}
         </div>
       )}

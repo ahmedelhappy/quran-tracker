@@ -99,8 +99,8 @@ const KEEPS_VERSE_SELECTION = [
 // `edge` is logical ('start' | 'end'), so the pair mirrors itself in Arabic.
 const READER_EDGE_TAB = (edge) =>
   'inline-flex items-center justify-center w-6 h-14 shadow-md backdrop-blur transition-colors ' +
-  'bg-white/95 dark:bg-gray-800/95 border border-[#dce2f3] dark:border-gray-700 ' +
-  'text-[#004f35] dark:text-emerald-400 hover:bg-white dark:hover:bg-gray-700 ' +
+  'bg-surface/95 border border-line  ' +
+  'text-brand-ink hover:bg-surface  ' +
   (edge === 'start'
     ? 'rounded-e-lg border-s-0'
     : 'rounded-s-lg border-e-0');
@@ -231,7 +231,7 @@ const mergeInk = (base, mine, theirs) => {
 function RepeatCountRow({ label, counts, value, onChange, fmtNum, testId }) {
   return (
     <div className="flex flex-col gap-1">
-      <span className="text-xs text-[#707974] dark:text-gray-400">{label}</span>
+      <span className="text-xs text-muted ">{label}</span>
       <div className="flex items-center gap-1.5" data-testid={testId} role="group" aria-label={label}>
         {counts.map((n) => (
           <button
@@ -240,7 +240,7 @@ function RepeatCountRow({ label, counts, value, onChange, fmtNum, testId }) {
             onClick={() => onChange(n)}
             aria-pressed={value === n}
             className={`flex-1 text-xs font-bold rounded-md py-1 border transition-colors ${
-              value === n ? 'bg-[#004f35] text-white border-[#004f35]' : 'border-[#dce2f3] dark:border-gray-600 text-[#404944] dark:text-gray-300'
+              value === n ? 'bg-brand text-white border-brand' : 'border-line text-ink-2 '
             }`}
           >
             {n === Infinity ? '∞' : `×${fmtNum(n)}`}
@@ -259,7 +259,7 @@ function VerseRangePicker({ label, surahName, ayahName, ord, onChange, surahLabe
   const count = ayahCount(v.surahNumber);
   return (
     <label className="flex flex-col gap-1 min-w-0">
-      <span className="text-[10px] font-bold uppercase tracking-wide text-[#707974] dark:text-gray-500">{label}</span>
+      <span className="text-[10px] font-bold uppercase tracking-wide text-muted ">{label}</span>
       {/* A grid, not a flex row: the shared select class already carries w-full,
           which would beat any width utility added here. Each select simply fills
           its own column — wide for the surah, narrow for the ayah — and the
@@ -4439,7 +4439,7 @@ export default function Library() {
     `${surahLabelFor(verse.surahNumber)} · ${t('library.verseLabel', { n: fmtNum(verse.ayahNumber) })}`;
 
   const selectCls =
-    'w-full rounded-lg border border-[#dce2f3] dark:border-gray-600 bg-white dark:bg-gray-700 px-3 py-2 text-sm text-[#1A1A1A] dark:text-gray-100 focus:outline-none focus:border-[#004f35] dark:focus:border-emerald-500';
+    'w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink focus:outline-none focus:border-brand ';
 
   // One bordered mushaf page card (used for both single and the spread halves).
   // The top running head (surah · juz) and the centred page number at the foot
@@ -4522,8 +4522,8 @@ export default function Library() {
         onClick={() => setActivePage(pd.page)}
         className={`flex-1 min-w-0 rounded-2xl ring-1 bg-[#f7f0da] dark:bg-[#1f1b14] shadow-xl dark:shadow-black/40 overflow-hidden transition-shadow ${
           isDrawingHere
-            ? 'ring-2 ring-[#004f35] dark:ring-emerald-400 is-annotating'
-            : 'ring-amber-200/60 dark:ring-amber-900/30'
+            ? 'ring-2 ring-brand is-annotating'
+            : 'ring-review-line '
         }`}
       >
         <div className="relative px-3 py-3 sm:px-4 sm:py-4 flex flex-col">
@@ -4537,8 +4537,8 @@ export default function Library() {
                 role={annoFailed ? 'alert' : 'status'}
                 className={`pointer-events-auto inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-medium shadow-md border ${
                   annoFailed
-                    ? 'bg-red-50 dark:bg-red-950/80 border-red-200 dark:border-red-800/60 text-red-700 dark:text-red-300'
-                    : 'bg-white/95 dark:bg-gray-800/95 border-[#dce2f3] dark:border-gray-700 text-[#404944] dark:text-gray-300'
+                    ? 'bg-danger-soft border-danger-line text-danger-ink '
+                    : 'bg-surface/95 border-line text-ink-2 '
                 }`}
               >
                 {annoFailed
@@ -4549,7 +4549,7 @@ export default function Library() {
                   <button
                     type="button"
                     onClick={(e) => { e.stopPropagation(); loadAnnotationsForPages([pd.page]); }}
-                    className="font-semibold underline underline-offset-2 hover:text-red-900 dark:hover:text-red-200"
+                    className="font-semibold underline underline-offset-2 hover:text-danger-ink "
                   >
                     {t('common.retry')}
                   </button>
@@ -4559,10 +4559,10 @@ export default function Library() {
           )}
           {/* Running head — surah (outer) · juz (toward the spine), with a
               bookmark ribbon when this page is bookmarked. */}
-          <div className="flex items-center justify-between gap-2 mb-2 px-1.5 text-[11px] font-semibold tracking-wide text-amber-900/55 dark:text-amber-200/35 select-none" dir="rtl">
+          <div className="flex items-center justify-between gap-2 mb-2 px-1.5 text-[11px] font-semibold tracking-wide text-review-ink select-none" dir="rtl">
             <span className="min-w-0 leading-tight flex items-center gap-1.5">
               {bookmarkedPages.has(pd.page) && (
-                <FiBookmark className="w-3.5 h-3.5 shrink-0 text-[#004f35] dark:text-emerald-400 fill-current" aria-label={t('library.bookmarks.marked')} />
+                <FiBookmark className="w-3.5 h-3.5 shrink-0 text-brand-ink fill-current" aria-label={t('library.bookmarks.marked')} />
               )}
               {pageSurah}
             </span>
@@ -4577,7 +4577,7 @@ export default function Library() {
                   disabled={isDrawingHere}
                   aria-label={annoVisible ? t('library.annotations.hideAll') : t('library.annotations.showAll')}
                   aria-pressed={!annoVisible}
-                  className="inline-flex items-center justify-center w-6 h-6 rounded-full text-amber-800/55 dark:text-amber-200/45 hover:bg-black/5 dark:hover:bg-white/10 transition-colors disabled:opacity-40"
+                  className="inline-flex items-center justify-center w-6 h-6 rounded-full text-review-ink hover:bg-black/5 dark:hover:bg-white/10 transition-colors disabled:opacity-40"
                 >
                   {annoVisible ? <FiEye className="w-3.5 h-3.5" /> : <FiEyeOff className="w-3.5 h-3.5" />}
                 </button>
@@ -4595,8 +4595,8 @@ export default function Library() {
                   aria-pressed={isDrawingHere}
                   className={`inline-flex items-center justify-center w-6 h-6 rounded-full transition-colors disabled:opacity-40 ${
                     isDrawingHere
-                      ? 'bg-[#004f35] text-white'
-                      : 'text-amber-800/55 dark:text-amber-200/45 hover:bg-black/5 dark:hover:bg-white/10'
+                      ? 'bg-brand text-white'
+                      : 'text-review-ink hover:bg-black/5 dark:hover:bg-white/10'
                   }`}
                 >
                   <FiEdit2 className="w-3.5 h-3.5" />
@@ -4663,7 +4663,7 @@ export default function Library() {
           </div>
           {/* Page number + an interactive per-page memorized toggle, so each half
               of a spread can be marked/unmarked on its own. */}
-          <div className="mt-2 flex items-center justify-center gap-1.5 text-[11px] font-semibold text-amber-800/60 dark:text-amber-200/40 select-none">
+          <div className="mt-2 flex items-center justify-center gap-1.5 text-[11px] font-semibold text-review-ink select-none">
             {signedIn && (() => {
               // Not loaded (yet, or at all): the tick cannot know the page's state,
               // so it is disabled and says why rather than offering a guess.
@@ -4682,15 +4682,15 @@ export default function Library() {
                         className="inline-flex items-center justify-center rounded-full p-0.5 disabled:cursor-not-allowed"
                       >
                         {failed
-                          ? <FiAlertCircle className="w-4 h-4 text-red-600 dark:text-red-400" />
-                          : <span className="block w-4 h-4 rounded-full border-2 border-amber-800/25 border-t-amber-800/70 dark:border-amber-200/20 dark:border-t-amber-200/60 animate-spin" />}
+                          ? <FiAlertCircle className="w-4 h-4 text-danger-ink " />
+                          : <span className="block w-4 h-4 rounded-full border-2 border-review border-t-review animate-spin" />}
                       </button>
                     </Tooltip>
                     {failed && (
                       <button
                         type="button"
                         onClick={loadProgress}
-                        className="text-[11px] font-semibold text-red-700 dark:text-red-400 underline underline-offset-2 hover:text-red-800 dark:hover:text-red-300"
+                        className="text-[11px] font-semibold text-danger-ink underline underline-offset-2 hover:text-danger-ink "
                       >
                         {t('common.retry')}
                       </button>
@@ -4718,10 +4718,10 @@ export default function Library() {
                     className="inline-flex items-center justify-center rounded-full p-0.5 hover:bg-black/5 dark:hover:bg-white/10 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                   >
                     {isPartial
-                      ? <FiCheckCircle className="w-4 h-4 text-amber-500 dark:text-amber-400" />
+                      ? <FiCheckCircle className="w-4 h-4 text-review " />
                       : done
-                        ? <FiCheckCircle className="w-4 h-4 text-green-600 dark:text-green-400" />
-                        : <FiCircle className="w-4 h-4 text-amber-800/45 dark:text-amber-200/35" />}
+                        ? <FiCheckCircle className="w-4 h-4 text-brand-ink " />
+                        : <FiCircle className="w-4 h-4 text-review-ink " />}
                   </button>
                 </Tooltip>
               );
@@ -4742,7 +4742,7 @@ export default function Library() {
                     aria-pressed={isPageHard}
                     className="inline-flex items-center justify-center rounded-full p-0.5 hover:bg-black/5 dark:hover:bg-white/10 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                   >
-                    <FiFlag className={`w-4 h-4 ${isPageHard ? 'text-red-600 dark:text-red-400 fill-current' : 'text-amber-800/45 dark:text-amber-200/35'}`} />
+                    <FiFlag className={`w-4 h-4 ${isPageHard ? 'text-danger-ink fill-current' : 'text-review-ink '}`} />
                   </button>
                 </Tooltip>
               );
@@ -4755,11 +4755,11 @@ export default function Library() {
   };
 
   const skeletonCard = (key) => (
-    <div key={key} className="flex-1 min-w-0 rounded-2xl border-2 border-amber-200/70 dark:border-amber-900/40 bg-[#f7f0da] dark:bg-[#1f1b14] shadow-xl dark:shadow-black/40 overflow-hidden">
-      <div className="border border-amber-100 dark:border-amber-950/60 m-2 rounded-xl px-5 py-6 sm:px-8 sm:py-8 min-h-[60vh]">
+    <div key={key} className="flex-1 min-w-0 rounded-2xl border-2 border-review-line bg-[#f7f0da] dark:bg-[#1f1b14] shadow-xl dark:shadow-black/40 overflow-hidden">
+      <div className="border border-review-line m-2 rounded-xl px-5 py-6 sm:px-8 sm:py-8 min-h-[60vh]">
         <div className="flex flex-col gap-4 animate-pulse pt-2" dir="rtl">
           {Array(12).fill(0).map((_, i) => (
-            <div key={i} className="h-6 rounded bg-amber-100/70 dark:bg-gray-700/60" style={{ width: `${88 + (i % 3) * 4}%` }} />
+            <div key={i} className="h-6 rounded bg-review-soft " style={{ width: `${88 + (i % 3) * 4}%` }} />
           ))}
         </div>
       </div>
@@ -4767,7 +4767,7 @@ export default function Library() {
   );
 
   return (
-    <div className="min-h-screen bg-[#FFFDF5] dark:bg-gray-900 sacred-pattern flex flex-col">
+    <div className="min-h-screen bg-canvas sacred-pattern flex flex-col">
       {/* The reader hands the window over to the mushaf: the navbar fades out after
           a few idle seconds and returns the moment the pointer nears the top, on
           Tab into it, or on Escape. It animates by TRANSFORM only and the page
@@ -4901,7 +4901,7 @@ export default function Library() {
           {showSidebar && (
           <ErrorBoundary name="reader sidebar" onReset={reloadSidebar} fallback={({ reset }) => <RegionFallback className="w-full lg:w-72 shrink-0" onRetry={reset} />}>
           {() => (
-          <aside className="reader-panel reader-panel--start w-full lg:w-72 shrink-0 bg-white dark:bg-gray-800 rounded-2xl lg:rounded-s-none border border-[#dce2f3] dark:border-gray-700 lg:border-s-0 p-4 flex flex-col gap-5 sacred-shadow lg:sticky lg:top-20 lg:self-start">
+          <aside className="reader-panel reader-panel--start w-full lg:w-72 shrink-0 bg-surface rounded-2xl lg:rounded-s-none border border-line lg:border-s-0 p-4 flex flex-col gap-5 sacred-shadow lg:sticky lg:top-20 lg:self-start">
 
             {/* Page navigation */}
             <div className="flex flex-col gap-2">
@@ -4909,7 +4909,7 @@ export default function Library() {
                   the row exactly the label's height, so the sidebar (and, on a
                   phone, the page stacked under it) doesn't move. */}
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[10px] font-bold uppercase tracking-widest text-[#707974] dark:text-gray-500">{t('library.pageLabel')}</span>
+                <span className="text-[10px] font-bold uppercase tracking-widest text-muted ">{t('library.pageLabel')}</span>
                 <Tooltip label={t('library.search.buttonHint')}>
                   <button
                     type="button"
@@ -4917,7 +4917,7 @@ export default function Library() {
                     data-testid="search-open"
                     aria-keyshortcuts="/ Control+K"
                     aria-haspopup="dialog"
-                    className="-my-1.5 h-7 inline-flex items-center gap-1.5 ps-2 pe-1.5 rounded-lg border border-[#dce2f3] dark:border-gray-600 text-xs font-semibold text-[#004f35] dark:text-emerald-400 hover:bg-[#f0f4ff] dark:hover:bg-gray-700 transition-colors"
+                    className="-my-1.5 h-7 inline-flex items-center gap-1.5 ps-2 pe-1.5 rounded-lg border border-line text-xs font-semibold text-brand-ink hover:bg-subtle transition-colors"
                   >
                     <FiSearch className="w-3.5 h-3.5" aria-hidden="true" />
                     {t('library.search.button')}
@@ -4935,12 +4935,12 @@ export default function Library() {
                     onClick={goNext}
                     disabled={currentPage >= maxPage}
                     aria-label={t('library.nextPage')}
-                    className="w-8 h-8 rounded-lg border border-[#dce2f3] dark:border-gray-600 flex items-center justify-center text-[#404944] dark:text-gray-300 hover:bg-[#f0f4ff] dark:hover:bg-gray-700 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                    className="w-8 h-8 rounded-lg border border-line flex items-center justify-center text-ink-2 hover:bg-subtle disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
                   >
                     <FiChevronLeft className="w-4 h-4" />
                   </button>
                 </Tooltip>
-                <span className="flex-1 text-center text-sm font-semibold text-[#1A1A1A] dark:text-gray-100">
+                <span className="flex-1 text-center text-sm font-semibold text-ink ">
                   {fmtNum(currentPage)} / {fmtNum(604)}
                 </span>
                 <Tooltip label={t('library.prevPageKey')}>
@@ -4948,7 +4948,7 @@ export default function Library() {
                     onClick={goPrev}
                     disabled={currentPage <= 1}
                     aria-label={t('library.prevPage')}
-                    className="w-8 h-8 rounded-lg border border-[#dce2f3] dark:border-gray-600 flex items-center justify-center text-[#404944] dark:text-gray-300 hover:bg-[#f0f4ff] dark:hover:bg-gray-700 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                    className="w-8 h-8 rounded-lg border border-line flex items-center justify-center text-ink-2 hover:bg-subtle disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
                   >
                     <FiChevronRight className="w-4 h-4" />
                   </button>
@@ -4962,7 +4962,7 @@ export default function Library() {
                 onChange={e => setPageInput(e.target.value)}
                 onKeyDown={handlePageInputKey}
                 onBlur={handlePageInputBlur}
-                className="w-full rounded-lg border border-[#dce2f3] dark:border-gray-600 bg-white dark:bg-gray-700 px-3 py-1.5 text-sm text-[#1A1A1A] dark:text-gray-100 focus:outline-none focus:border-[#004f35] dark:focus:border-emerald-500"
+                className="w-full rounded-lg border border-line bg-surface px-3 py-1.5 text-sm text-ink focus:outline-none focus:border-brand "
                 aria-label={t('library.gotoPagePlaceholder')}
                 placeholder={t('library.gotoPagePlaceholder')}
               />
@@ -4972,12 +4972,12 @@ export default function Library() {
               <RecentPagesRow exclude={visiblePages} onPick={(entry) => goToPage(entry.page)} onMore={() => openSearch(true)} />
 
               {/* Single / two-page spread toggle + focus toggle (large screens only). */}
-              <div className="hidden lg:flex items-center gap-1 rounded-lg border border-[#dce2f3] dark:border-gray-600 p-1">
+              <div className="hidden lg:flex items-center gap-1 rounded-lg border border-line p-1">
                 <button
                   onClick={() => setViewMode('single')}
                   aria-pressed={view === 'single'}
                   className={`flex-1 inline-flex items-center justify-center gap-1.5 text-xs font-semibold rounded-md px-2 py-1.5 transition-colors ${
-                    view === 'single' ? 'bg-[#004f35] text-white' : 'text-[#404944] dark:text-gray-300 hover:bg-[#f0f4ff] dark:hover:bg-gray-700'
+                    view === 'single' ? 'bg-brand text-white' : 'text-ink-2 hover:bg-subtle '
                   }`}
                 >
                   <FiFile className="w-3.5 h-3.5" aria-hidden="true" /> {t('library.view.single')}
@@ -4986,7 +4986,7 @@ export default function Library() {
                   onClick={() => setViewMode('double')}
                   aria-pressed={view === 'double'}
                   className={`flex-1 inline-flex items-center justify-center gap-1.5 text-xs font-semibold rounded-md px-2 py-1.5 transition-colors ${
-                    view === 'double' ? 'bg-[#004f35] text-white' : 'text-[#404944] dark:text-gray-300 hover:bg-[#f0f4ff] dark:hover:bg-gray-700'
+                    view === 'double' ? 'bg-brand text-white' : 'text-ink-2 hover:bg-subtle '
                   }`}
                 >
                   <FiColumns className="w-3.5 h-3.5" aria-hidden="true" /> {t('library.view.double')}
@@ -4999,7 +4999,7 @@ export default function Library() {
             {/* Each is a <label>, so its heading names the select for screen readers. */}
             <div className="grid grid-cols-2 gap-2">
               <label className="flex flex-col gap-2 min-w-0">
-                <span className="text-[10px] font-bold uppercase tracking-widest text-[#707974] dark:text-gray-500">{t('library.jumpToJuz')}</span>
+                <span className="text-[10px] font-bold uppercase tracking-widest text-muted ">{t('library.jumpToJuz')}</span>
                 <select
                   value={currentJuz}
                   onChange={e => goToPage(JUZ_START_PAGES[Number(e.target.value) - 1])}
@@ -5011,7 +5011,7 @@ export default function Library() {
                 </select>
               </label>
               <label className="flex flex-col gap-2 min-w-0">
-                <span className="text-[10px] font-bold uppercase tracking-widest text-[#707974] dark:text-gray-500">{t('library.jumpToSurah')}</span>
+                <span className="text-[10px] font-bold uppercase tracking-widest text-muted ">{t('library.jumpToSurah')}</span>
                 <select
                   value={sidebarSurah?.number ?? ''}
                   onChange={e => {
@@ -5035,20 +5035,20 @@ export default function Library() {
                 Not shown to a reader whose session only could not be checked:
                 they ARE signed in, and the bar above the page says so. */}
             {!signedIn && !authLoading && !sessionError && (
-              <div className="flex flex-col gap-2 rounded-xl border border-[#dce2f3] dark:border-gray-700 bg-[#f0f4ff] dark:bg-gray-700/40 px-3 py-3">
-                <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#003527] dark:text-gray-100">
-                  <FiBookmark className="w-3.5 h-3.5 shrink-0 text-[#004f35] dark:text-emerald-400" />
+              <div className="flex flex-col gap-2 rounded-xl border border-line bg-subtle px-3 py-3">
+                <span className="inline-flex items-center gap-1.5 text-xs font-bold text-ink ">
+                  <FiBookmark className="w-3.5 h-3.5 shrink-0 text-brand-ink " />
                   {t('library.signedOut.title')}
                 </span>
-                <p className="text-xs leading-relaxed text-[#707974] dark:text-gray-400">{t('library.signedOut.body')}</p>
+                <p className="text-xs leading-relaxed text-muted ">{t('library.signedOut.body')}</p>
                 <div className="flex items-center gap-3">
                   <Link
                     to={loginPathFor(location)}
-                    className="text-xs font-semibold text-white bg-[#004f35] hover:bg-[#003527] rounded-lg px-3 py-1.5 transition-colors"
+                    className="text-xs font-semibold text-white bg-brand hover:bg-brand-hover rounded-lg px-3 py-1.5 transition-colors"
                   >
                     {t('library.signedOut.signIn')}
                   </Link>
-                  <Link to="/register" className="text-xs font-semibold text-[#004f35] dark:text-emerald-400 hover:underline">
+                  <Link to="/register" className="text-xs font-semibold text-brand-ink hover:underline">
                     {t('library.signedOut.register')}
                   </Link>
                 </div>
@@ -5059,7 +5059,7 @@ export default function Library() {
             <>
             {/* Bookmarks */}
             <div className="flex flex-col gap-2">
-              <span className="text-[10px] font-bold uppercase tracking-widest text-[#707974] dark:text-gray-500">{t('library.bookmarks.title')}</span>
+              <span className="text-[10px] font-bold uppercase tracking-widest text-muted ">{t('library.bookmarks.title')}</span>
               {/* Add a bookmark for the active page — always available: a page
                   can hold several bookmarks as long as their names differ. The
                   rows already on this page show a green pin. */}
@@ -5071,14 +5071,14 @@ export default function Library() {
                   maxLength={50}
                   aria-label={t('library.bookmarks.labelPlaceholder')}
                   placeholder={t('library.bookmarks.labelPlaceholder')}
-                  className="flex-1 min-w-0 rounded-lg border border-[#dce2f3] dark:border-gray-600 bg-white dark:bg-gray-700 px-3 py-1.5 text-sm text-[#1A1A1A] dark:text-gray-100 focus:outline-none focus:border-[#004f35] dark:focus:border-emerald-500"
+                  className="flex-1 min-w-0 rounded-lg border border-line bg-surface px-3 py-1.5 text-sm text-ink focus:outline-none focus:border-brand "
                 />
                 <Tooltip label={t('library.bookmarks.add', { n: fmtNum(bookmarkTargetPage) })}>
                   <button
                     onClick={addBookmark}
                     disabled={savingBookmark}
                     aria-label={t('library.bookmarks.add', { n: fmtNum(bookmarkTargetPage) })}
-                    className="shrink-0 inline-flex items-center justify-center w-9 h-9 rounded-lg bg-[#004f35] text-white hover:bg-[#003527] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                    className="shrink-0 inline-flex items-center justify-center w-9 h-9 rounded-lg bg-brand text-white hover:bg-brand-hover disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                   >
                     <FiPlus className="w-4 h-4" />
                   </button>
@@ -5088,7 +5088,7 @@ export default function Library() {
                 <ErrorNotice variant="inline" message={t('library.bookmarks.loadError')} onRetry={() => reloadBookmarks()} />
               )}
               {bookmarks.length === 0 ? (
-                !bookmarksFailed && <p className="text-xs text-[#9aa3a0] dark:text-gray-600">{t('library.bookmarks.empty')}</p>
+                !bookmarksFailed && <p className="text-xs text-muted ">{t('library.bookmarks.empty')}</p>
               ) : (
                 <ul className="flex flex-col gap-1 max-h-56 overflow-y-auto -mr-1 pr-1">
                   {bookmarks.map(b => {
@@ -5118,26 +5118,26 @@ export default function Library() {
                           maxLength={50}
                           placeholder={t('library.bookmarks.pageLabel', { n: fmtNum(b.pageNumber) })}
                           aria-label={t('library.bookmarks.renameLabel', { name })}
-                          className="flex-1 min-w-0 rounded-lg border border-[#004f35] dark:border-emerald-500 bg-white dark:bg-gray-700 px-2 py-1 text-xs text-[#1A1A1A] dark:text-gray-100 focus:outline-none"
+                          className="flex-1 min-w-0 rounded-lg border border-brand bg-surface px-2 py-1 text-xs text-ink focus:outline-none"
                         />
                       ) : (
                         <>
                           <button
                             onClick={() => goToPage(b.pageNumber)}
-                            className={`flex-1 min-w-0 inline-flex items-center gap-1.5 text-start text-xs rounded-lg px-2 py-1.5 hover:bg-[#f0f4ff] dark:hover:bg-gray-700 transition-colors ${
-                              onTarget ? 'text-[#003527] dark:text-emerald-300 font-semibold' : 'text-[#404944] dark:text-gray-300'
+                            className={`flex-1 min-w-0 inline-flex items-center gap-1.5 text-start text-xs rounded-lg px-2 py-1.5 hover:bg-subtle transition-colors ${
+                              onTarget ? 'text-brand-ink font-semibold' : 'text-ink-2 '
                             }`}
                           >
-                            <FiBookmark className="w-3.5 h-3.5 shrink-0 text-[#004f35] dark:text-emerald-400" />
+                            <FiBookmark className="w-3.5 h-3.5 shrink-0 text-brand-ink " />
                             <span className="truncate">{name}</span>
-                            {b.label && <span className="shrink-0 text-[10px] text-[#9aa3a0] dark:text-gray-600">{fmtNum(b.pageNumber)}</span>}
+                            {b.label && <span className="shrink-0 text-[10px] text-muted ">{fmtNum(b.pageNumber)}</span>}
                           </button>
                           <Tooltip label={t('library.bookmarks.rename')}>
                             <button
                               data-bm-action="rename"
                               onClick={() => startRenameBookmark(b)}
                               aria-label={t('library.bookmarks.renameFor', { name })}
-                              className={`${iconBtn} text-[#9aa3a0] dark:text-gray-500 hover:text-[#004f35] dark:hover:text-emerald-300 hover:bg-[#f0f4ff] dark:hover:bg-gray-700`}
+                              className={`${iconBtn} text-muted hover:text-brand-ink hover:bg-subtle `}
                             >
                               <FiEdit2 className="w-3.5 h-3.5" />
                             </button>
@@ -5158,8 +5158,8 @@ export default function Library() {
                                 ? t('library.bookmarks.onThisPageFor', { name })
                                 : t('library.bookmarks.moveFor', { name, n: fmtNum(bookmarkTargetPage) })}
                               className={`${iconBtn} ${onTarget
-                                ? 'text-[#004f35] dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/30 cursor-default'
-                                : 'text-[#9aa3a0] dark:text-gray-500 hover:text-[#004f35] dark:hover:text-emerald-300 hover:bg-[#f0f4ff] dark:hover:bg-gray-700'}`}
+                                ? 'text-brand-ink bg-brand-soft cursor-default'
+                                : 'text-muted hover:text-brand-ink hover:bg-subtle '}`}
                             >
                               <FiMapPin className="w-3.5 h-3.5" />
                             </button>
@@ -5169,7 +5169,7 @@ export default function Library() {
                               data-bm-action="remove"
                               onClick={() => requestRemoveBookmark(b)}
                               aria-label={t('library.bookmarks.removeFor', { name })}
-                              className={`${iconBtn} text-[#9aa3a0] dark:text-gray-500 hover:text-[#ba1a1a] dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20`}
+                              className={`${iconBtn} text-muted hover:text-danger-ink hover:bg-danger-soft `}
                             >
                               <FiTrash2 className="w-3.5 h-3.5" />
                             </button>
@@ -5189,7 +5189,7 @@ export default function Library() {
                 everything below is about memorizing it. The rule is the only
                 thing separating them — headings would be noise in a column
                 this short. */}
-            <hr className="border-0 border-t border-[#dce2f3] dark:border-gray-700 -mx-4" />
+            <hr className="border-0 border-t border-line -mx-4" />
 
             {/* ── Session tools (the timer and the to-do list), one collapsible line ── */}
             <ReaderTools
@@ -5219,7 +5219,7 @@ export default function Library() {
               <button
                 onClick={() => setMethodOpen(o => !o)}
                 aria-expanded={methodOpen}
-                className="flex items-center justify-between gap-2 text-[10px] font-bold uppercase tracking-widest text-[#707974] dark:text-gray-500 hover:text-[#404944] dark:hover:text-gray-300 transition-colors"
+                className="flex items-center justify-between gap-2 text-[10px] font-bold uppercase tracking-widest text-muted hover:text-ink-2 transition-colors"
               >
                 {t('library.method.title')}
                 <FiChevronDown aria-hidden="true" className={`w-3.5 h-3.5 transition-transform ${methodOpen ? 'rotate-180' : ''}`} />
@@ -5234,9 +5234,9 @@ export default function Library() {
                           className="w-full flex items-start gap-2 text-start py-0.5 group"
                         >
                           {checkedSteps.has(i)
-                            ? <FiCheckSquare className="w-4 h-4 mt-0.5 shrink-0 text-[#004f35] dark:text-emerald-400" />
-                            : <FiSquare className="w-4 h-4 mt-0.5 shrink-0 text-[#b0b6bd] dark:text-gray-500 group-hover:text-[#707974] dark:group-hover:text-gray-400 transition-colors" />}
-                          <span className={`text-xs leading-snug ${checkedSteps.has(i) ? 'line-through text-[#a0a6ab] dark:text-gray-600' : 'text-[#404944] dark:text-gray-300'}`}>
+                            ? <FiCheckSquare className="w-4 h-4 mt-0.5 shrink-0 text-brand-ink " />
+                            : <FiSquare className="w-4 h-4 mt-0.5 shrink-0 text-muted group-hover:text-muted transition-colors" />}
+                          <span className={`text-xs leading-snug ${checkedSteps.has(i) ? 'line-through text-muted ' : 'text-ink-2 '}`}>
                             {step.title}
                           </span>
                         </button>
@@ -5245,7 +5245,7 @@ export default function Library() {
                   </ol>
                   <button
                     onClick={() => setHowToOpen(true)}
-                    className="inline-flex items-center gap-1.5 text-xs font-medium text-[#004f35] dark:text-emerald-400 hover:underline underline-offset-2 mt-0.5 w-max"
+                    className="inline-flex items-center gap-1.5 text-xs font-medium text-brand-ink hover:underline underline-offset-2 mt-0.5 w-max"
                   >
                     <FiHelpCircle className="w-3.5 h-3.5" /> {t('library.method.fullGuide')}
                   </button>
@@ -5254,10 +5254,10 @@ export default function Library() {
             </div>
 
             {/* ── Self-test (active recall) — always available ── */}
-            <div className="flex flex-col gap-2.5 rounded-xl border border-[#dce2f3] dark:border-gray-700 p-3.5">
+            <div className="flex flex-col gap-2.5 rounded-xl border border-line p-3.5">
               {/* Label + tappable explainer (the how-it-works text lives here). */}
               <div className="flex items-center gap-1.5">
-                <span className="text-[10px] font-bold uppercase tracking-widest text-[#707974] dark:text-gray-500">
+                <span className="text-[10px] font-bold uppercase tracking-widest text-muted ">
                   {t('library.selfTest.label')}
                 </span>
                 {/* Hide-all also says how to use it while annotating — right-click
@@ -5272,7 +5272,7 @@ export default function Library() {
               </div>
               {/* Segmented control: pick a testing style (or turn it off). */}
               <div
-                className="grid grid-cols-3 gap-1 rounded-lg border border-[#dce2f3] dark:border-gray-600 p-1"
+                className="grid grid-cols-3 gap-1 rounded-lg border border-line p-1"
                 role="group"
                 aria-label={t('library.selfTest.label')}
                 data-tour="lib-test"
@@ -5284,8 +5284,8 @@ export default function Library() {
                     aria-pressed={selfTest === m}
                     className={`inline-flex items-center justify-center gap-1 text-xs font-semibold rounded-md px-1.5 py-1.5 transition-colors ${
                       selfTest === m
-                        ? 'bg-[#004f35] text-white'
-                        : 'text-[#404944] dark:text-gray-300 hover:bg-[#f0f4ff] dark:hover:bg-gray-700'
+                        ? 'bg-brand text-white'
+                        : 'text-ink-2 hover:bg-subtle '
                     }`}
                   >
                     {m === 'hide' && <FiEyeOff className="w-3.5 h-3.5" />}
@@ -5298,13 +5298,13 @@ export default function Library() {
                 <div className="flex items-center gap-2">
                   <button
                     onClick={revealAllVisible}
-                    className="flex-1 text-xs font-medium rounded-lg border border-[#dce2f3] dark:border-gray-600 px-2 py-1.5 text-[#404944] dark:text-gray-300 hover:bg-[#f0f4ff] dark:hover:bg-gray-700 transition-colors"
+                    className="flex-1 text-xs font-medium rounded-lg border border-line px-2 py-1.5 text-ink-2 hover:bg-subtle transition-colors"
                   >
                     {t('library.selfTest.revealAll')}
                   </button>
                   <button
                     onClick={hideAllVerses}
-                    className="flex-1 text-xs font-medium rounded-lg border border-[#dce2f3] dark:border-gray-600 px-2 py-1.5 text-[#404944] dark:text-gray-300 hover:bg-[#f0f4ff] dark:hover:bg-gray-700 transition-colors"
+                    className="flex-1 text-xs font-medium rounded-lg border border-line px-2 py-1.5 text-ink-2 hover:bg-subtle transition-colors"
                   >
                     {t('library.selfTest.hideAll')}
                   </button>
@@ -5316,10 +5316,10 @@ export default function Library() {
             <>
             {/* Mark verses — sub-page memorization by verse range */}
             <div className="flex flex-col gap-2">
-              <span className="text-[10px] font-bold uppercase tracking-widest text-[#707974] dark:text-gray-500">{t('library.markVerses.title')}</span>
+              <span className="text-[10px] font-bold uppercase tracking-widest text-muted ">{t('library.markVerses.title')}</span>
               {markVersesMode ? (
-                <div className="flex flex-col gap-2 text-xs bg-[#f0f4ff] dark:bg-gray-700/40 border border-[#dce2f3] dark:border-gray-600 rounded-lg px-3 py-2">
-                  <p className="text-[#404944] dark:text-gray-300 font-medium">
+                <div className="flex flex-col gap-2 text-xs bg-subtle border border-line rounded-lg px-3 py-2">
+                  <p className="text-ink-2 font-medium">
                     {markingVerses
                       ? t('common.loading')
                       : markRangeStart
@@ -5329,7 +5329,7 @@ export default function Library() {
                   <button
                     onClick={cancelMarkVerses}
                     disabled={markingVerses}
-                    className="self-start text-[#707974] dark:text-gray-400 hover:text-[#ba1a1a] dark:hover:text-red-400 font-medium disabled:opacity-50"
+                    className="self-start text-muted hover:text-danger-ink font-medium disabled:opacity-50"
                   >
                     {t('common.cancel')}
                   </button>
@@ -5338,7 +5338,7 @@ export default function Library() {
                 <Tooltip label={t('library.markVerses.hint')}>
                   <button
                     onClick={startMarkVerses}
-                    className="inline-flex items-center gap-1.5 self-start text-xs font-medium text-[#004f35] dark:text-emerald-400 hover:underline underline-offset-2"
+                    className="inline-flex items-center gap-1.5 self-start text-xs font-medium text-brand-ink hover:underline underline-offset-2"
                   >
                     <FiPlus className="w-3.5 h-3.5" /> {t('library.markVerses.start')}
                   </button>
@@ -5357,17 +5357,17 @@ export default function Library() {
                 className="flex items-center justify-between gap-2 text-start"
                 aria-expanded={annoNavOpen}
               >
-                <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-[#707974] dark:text-gray-500">
-                  <FiEdit3 className="w-3 h-3 text-[#004f35] dark:text-emerald-400" />
+                <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-muted ">
+                  <FiEdit3 className="w-3 h-3 text-brand-ink " />
                   {t('library.annotations.navTitle')}
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   {annotatedPages.length > 0 && (
-                    <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-[#e6f0ea] dark:bg-emerald-900/40 text-[#004f35] dark:text-emerald-300 text-[10px] font-bold">
+                    <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-brand-soft text-brand-ink text-[10px] font-bold">
                       {fmtNum(annotatedPages.length)}
                     </span>
                   )}
-                  <FiChevronDown className={`w-4 h-4 text-[#707974] dark:text-gray-500 transition-transform ${annoNavOpen ? 'rotate-180' : ''}`} />
+                  <FiChevronDown className={`w-4 h-4 text-muted transition-transform ${annoNavOpen ? 'rotate-180' : ''}`} />
                 </span>
               </button>
 
@@ -5376,14 +5376,14 @@ export default function Library() {
                 <button
                   onClick={() => gotoAdjacentAnnotated(-1)}
                   disabled={annotatedPages.length === 0}
-                  className="flex-1 inline-flex items-center justify-center gap-1 text-xs font-medium rounded-lg border border-[#dce2f3] dark:border-gray-600 px-2 py-1.5 text-[#404944] dark:text-gray-300 hover:bg-[#f0f4ff] dark:hover:bg-gray-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                  className="flex-1 inline-flex items-center justify-center gap-1 text-xs font-medium rounded-lg border border-line px-2 py-1.5 text-ink-2 hover:bg-subtle disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                 >
                   <FiChevronRight className="w-4 h-4 rtl:rotate-180" /> {t('library.annotations.prevAnnotated')}
                 </button>
                 <button
                   onClick={() => gotoAdjacentAnnotated(1)}
                   disabled={annotatedPages.length === 0}
-                  className="flex-1 inline-flex items-center justify-center gap-1 text-xs font-medium rounded-lg border border-[#dce2f3] dark:border-gray-600 px-2 py-1.5 text-[#404944] dark:text-gray-300 hover:bg-[#f0f4ff] dark:hover:bg-gray-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                  className="flex-1 inline-flex items-center justify-center gap-1 text-xs font-medium rounded-lg border border-line px-2 py-1.5 text-ink-2 hover:bg-subtle disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                 >
                   {t('library.annotations.nextAnnotated')} <FiChevronLeft className="w-4 h-4 rtl:rotate-180" />
                 </button>
@@ -5394,31 +5394,31 @@ export default function Library() {
               )}
               {annoNavOpen && (
                 annotatedPages.length === 0 ? (
-                  !summaryFailed && <p className="text-xs text-[#9aa3a0] dark:text-gray-600">{t('library.annotations.navEmpty')}</p>
+                  !summaryFailed && <p className="text-xs text-muted ">{t('library.annotations.navEmpty')}</p>
                 ) : (
                   <ul className="flex flex-col gap-1 max-h-64 overflow-y-auto -mr-1 pr-1">
                     {annoSummary.map((s) => (
                       <li key={s.pageNumber}>
                         <button
                           onClick={() => jumpToAnnotatedPage(s.pageNumber)}
-                          className={`w-full text-start rounded-lg px-2 py-1.5 hover:bg-[#f0f4ff] dark:hover:bg-gray-700 transition-colors ${
-                            s.pageNumber === bookmarkTargetPage ? 'bg-[#f0f4ff] dark:bg-gray-700/60' : ''
+                          className={`w-full text-start rounded-lg px-2 py-1.5 hover:bg-subtle transition-colors ${
+                            s.pageNumber === bookmarkTargetPage ? 'bg-subtle ' : ''
                           }`}
                         >
                           <span className="flex items-center justify-between gap-2">
-                            <span className="text-xs font-semibold text-[#003527] dark:text-emerald-300">
+                            <span className="text-xs font-semibold text-brand-ink ">
                               {t('library.pageInfoLabel', { n: fmtNum(s.pageNumber) })}
                             </span>
-                            <span className="inline-flex items-center gap-2 text-[10px] text-[#707974] dark:text-gray-400">
-                              {s.counts.highlight > 0 && <span className="inline-flex items-center gap-0.5"><FiDroplet className="w-3 h-3 text-amber-500" />{fmtNum(s.counts.highlight)}</span>}
-                              {s.counts.note > 0 && <span className="inline-flex items-center gap-0.5"><FiMessageSquare className="w-3 h-3 text-blue-500" />{fmtNum(s.counts.note)}</span>}
-                              {s.counts.hard > 0 && <span className="inline-flex items-center gap-0.5"><FiFlag className="w-3 h-3 text-red-500" />{fmtNum(s.counts.hard)}</span>}
+                            <span className="inline-flex items-center gap-2 text-[10px] text-muted ">
+                              {s.counts.highlight > 0 && <span className="inline-flex items-center gap-0.5"><FiDroplet className="w-3 h-3 text-review" />{fmtNum(s.counts.highlight)}</span>}
+                              {s.counts.note > 0 && <span className="inline-flex items-center gap-0.5"><FiMessageSquare className="w-3 h-3 text-info" />{fmtNum(s.counts.note)}</span>}
+                              {s.counts.hard > 0 && <span className="inline-flex items-center gap-0.5"><FiFlag className="w-3 h-3 text-danger-ink" />{fmtNum(s.counts.hard)}</span>}
                               {s.counts.text > 0 && <span className="inline-flex items-center gap-0.5"><FiType className="w-3 h-3 text-violet-500 dark:text-violet-400" />{fmtNum(s.counts.text)}</span>}
-                              {s.counts.drawing > 0 && <FiPenTool className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />}
+                              {s.counts.drawing > 0 && <FiPenTool className="w-3 h-3 text-brand-ink " />}
                             </span>
                           </span>
                           {s.noteExcerpt && (
-                            <span className="block truncate text-[11px] text-[#707974] dark:text-gray-500 mt-0.5" dir="auto">“{s.noteExcerpt}”</span>
+                            <span className="block truncate text-[11px] text-muted mt-0.5" dir="auto">“{s.noteExcerpt}”</span>
                           )}
                         </button>
                       </li>
@@ -5439,17 +5439,17 @@ export default function Library() {
                 className="flex items-center justify-between gap-2 text-start"
                 aria-expanded={hardOpen}
               >
-                <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-[#707974] dark:text-gray-500">
-                  <FiFlag className="w-3 h-3 text-red-500 dark:text-red-400" />
+                <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-muted ">
+                  <FiFlag className="w-3 h-3 text-danger-ink " />
                   {t('library.annotations.hardTitle')}
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   {hardList.length > 0 && (
-                    <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-300 text-[10px] font-bold">
+                    <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-danger-soft text-danger-ink text-[10px] font-bold">
                       {fmtNum(hardList.length)}
                     </span>
                   )}
-                  <FiChevronDown className={`w-4 h-4 text-[#707974] dark:text-gray-500 transition-transform ${hardOpen ? 'rotate-180' : ''}`} />
+                  <FiChevronDown className={`w-4 h-4 text-muted transition-transform ${hardOpen ? 'rotate-180' : ''}`} />
                 </span>
               </button>
               {hardFailed && (
@@ -5457,26 +5457,26 @@ export default function Library() {
               )}
               {hardOpen && (
                 hardList.length === 0 ? (
-                  !hardFailed && <p className="text-xs text-[#9aa3a0] dark:text-gray-600">{t('library.annotations.hardEmpty')}</p>
+                  !hardFailed && <p className="text-xs text-muted ">{t('library.annotations.hardEmpty')}</p>
                 ) : (
                   <ul className="flex flex-col gap-1 max-h-56 overflow-y-auto -mr-1 pr-1">
                     {hardList.map((h) => (
                       <li key={h._id} className="flex items-center gap-1">
                         <button
                           onClick={() => goToPage(h.pageNumber)}
-                          className={`flex-1 min-w-0 inline-flex items-center gap-1.5 text-start text-xs rounded-lg px-2 py-1.5 hover:bg-[#f0f4ff] dark:hover:bg-gray-700 transition-colors ${
-                            h.pageNumber === bookmarkTargetPage ? 'text-[#003527] dark:text-emerald-300 font-semibold' : 'text-[#404944] dark:text-gray-300'
+                          className={`flex-1 min-w-0 inline-flex items-center gap-1.5 text-start text-xs rounded-lg px-2 py-1.5 hover:bg-subtle transition-colors ${
+                            h.pageNumber === bookmarkTargetPage ? 'text-brand-ink font-semibold' : 'text-ink-2 '
                           }`}
                         >
-                          <FiFlag className="w-3 h-3 shrink-0 text-red-500 dark:text-red-400" />
+                          <FiFlag className="w-3 h-3 shrink-0 text-danger-ink " />
                           <span className="truncate">{hardItemLabel(h)}</span>
-                          <FiCornerUpRight className="w-3 h-3 shrink-0 ms-auto text-[#9aa3a0] dark:text-gray-600 rtl:rotate-180" />
+                          <FiCornerUpRight className="w-3 h-3 shrink-0 ms-auto text-muted rtl:rotate-180" />
                         </button>
                         <Tooltip label={t('library.annotations.removeHard')}>
                           <button
                             onClick={() => removeHardItem(h)}
                             aria-label={t('library.annotations.removeHard')}
-                            className="shrink-0 inline-flex items-center justify-center w-7 h-7 rounded-lg text-[#9aa3a0] dark:text-gray-500 hover:text-[#ba1a1a] dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
+                            className="shrink-0 inline-flex items-center justify-center w-7 h-7 rounded-lg text-muted hover:text-danger-ink hover:bg-danger-soft transition-colors"
                           >
                             <FiTrash2 className="w-3.5 h-3.5" />
                           </button>
@@ -5494,19 +5494,19 @@ export default function Library() {
             <>
             {/* Stats */}
             {progressLoad === 'error' ? (
-              <div role="alert" className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-red-700 dark:text-red-400">
+              <div role="alert" className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-danger-ink ">
                 <FiAlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>{t('library.memorizedLoadFailed')}</span>
                 <button
                   type="button"
                   onClick={loadProgress}
-                  className="font-semibold underline underline-offset-2 hover:text-red-800 dark:hover:text-red-300"
+                  className="font-semibold underline underline-offset-2 hover:text-danger-ink "
                 >
                   {t('common.retry')}
                 </button>
               </div>
             ) : (
-              <div className="text-sm text-[#707974] dark:text-gray-500">
+              <div className="text-sm text-muted ">
                 {progressLoad === 'ready'
                   ? t('library.pagesMemorizedStat', { n: fmtNum(memorizedCount), total: fmtNum(604) })
                   : t('library.memorizedLoading')}
@@ -5536,8 +5536,8 @@ export default function Library() {
             {/* Discoverability cue — the self-test hint stays while testing; the
                 plain "tap a verse" cue retires once the reader has selected one. */}
             {(concealMode || !seenVerseTap) && (
-              <p data-tour="lib-verse" className="w-full max-w-[650px] mx-auto -mb-1 flex items-center justify-center gap-1.5 text-center text-xs text-[#707974] dark:text-gray-500">
-                <FiInfo className="w-3.5 h-3.5 shrink-0 text-[#004f35] dark:text-emerald-400" />
+              <p data-tour="lib-verse" className="w-full max-w-[650px] mx-auto -mb-1 flex items-center justify-center gap-1.5 text-center text-xs text-muted ">
+                <FiInfo className="w-3.5 h-3.5 shrink-0 text-brand-ink " />
                 {selfTestWhileDrawing
                   ? t('library.selfTest.hint.hideDrawing')
                   : concealMode ? t(`library.selfTest.hint.${concealMode}`) : t('hints.libraryVerseTap')}
@@ -5592,13 +5592,13 @@ export default function Library() {
                 </>
               )}
               {pageError ? (
-                <div className="w-full rounded-2xl border-2 border-amber-200/70 dark:border-amber-900/40 bg-[#fdf8ec] dark:bg-[#1f1b14] shadow-xl">
+                <div className="w-full rounded-2xl border-2 border-review-line bg-[#fdf8ec] dark:bg-[#1f1b14] shadow-xl">
                   <div className="h-64 flex flex-col items-center justify-center gap-3 text-center px-6">
-                    <FiAlertCircle className="w-10 h-10 text-[#707974] dark:text-gray-500" />
-                    <p className="text-sm font-medium text-[#404944] dark:text-gray-400">{t('library.loadError')}</p>
+                    <FiAlertCircle className="w-10 h-10 text-muted " />
+                    <p className="text-sm font-medium text-ink-2 ">{t('library.loadError')}</p>
                     <button
                       onClick={() => setReloadKey(k => k + 1)}
-                      className="text-sm font-semibold text-white bg-[#004f35] hover:bg-[#003527] px-4 py-2 rounded-lg transition-colors"
+                      className="text-sm font-semibold text-white bg-brand hover:bg-brand-hover px-4 py-2 rounded-lg transition-colors"
                     >
                       {t('common.retry')}
                     </button>
@@ -5640,7 +5640,7 @@ export default function Library() {
             </div>
 
             {/* Page info bar */}
-            <p className="text-sm text-[#707974] dark:text-gray-500 text-center">
+            <p className="text-sm text-muted text-center">
               {t('library.pageInfoLabel', { n: fmtNum(currentPage) })}
               {currentSurahName && <> · {t('library.surahLabel')} {currentSurahName}</>}
               {' '}· {t('library.juzInfoLabel', { n: fmtNum(currentJuz) })}
@@ -5657,7 +5657,7 @@ export default function Library() {
                 role="group"
                 aria-labelledby="verse-actions-ref"
                 style={popoverDragStyle}
-                className="fixed left-0 top-0 z-40 bg-white dark:bg-gray-800 rounded-3xl border border-[#dce2f3] dark:border-gray-600 shadow-lg ps-1.5 pe-4 py-2 flex flex-wrap items-center justify-center gap-2 select-none max-w-[calc(100vw-1.5rem)]"
+                className="fixed left-0 top-0 z-40 bg-surface rounded-3xl border border-line shadow-lg ps-1.5 pe-4 py-2 flex flex-wrap items-center justify-center gap-2 select-none max-w-[calc(100vw-1.5rem)]"
               >
                 <Tooltip label={t('tooltips.dragHandle')} suppressed={handleDragging}>
                   <span
@@ -5667,14 +5667,14 @@ export default function Library() {
                     // A pointer-only nicety (the actions already place
                     // themselves); not a control a screen reader can use.
                     aria-hidden="true"
-                    className="flex items-center justify-center w-6 h-8 rounded-full text-[#b0b6bd] dark:text-gray-500 hover:text-[#707974] dark:hover:text-gray-300 cursor-grab active:cursor-grabbing touch-none"
+                    className="flex items-center justify-center w-6 h-8 rounded-full text-muted hover:text-muted cursor-grab active:cursor-grabbing touch-none"
                   >
                     <FiMove className="w-3.5 h-3.5" />
                   </span>
                 </Tooltip>
                 {/* What the actions act on: one verse, or the whole span — named
                     and counted, so a span can't be mistaken for its first verse. */}
-                <span id="verse-actions-ref" data-testid="popover-verse-ref" className="text-xs font-semibold text-[#003527] dark:text-gray-200 whitespace-nowrap">
+                <span id="verse-actions-ref" data-testid="popover-verse-ref" className="text-xs font-semibold text-ink whitespace-nowrap">
                   {selectedVerse
                     ? verseRef(selectedVerse)
                     : t('library.span.label', { range: spanRangeLabel, verses: spanVersesLabel(rangeSelection.endOrd - rangeSelection.startOrd + 1) })}
@@ -5689,7 +5689,7 @@ export default function Library() {
                       onClick={() => stepSelection(-1)}
                       disabled={selectedOrd === 1}
                       aria-label={t('tooltips.prevVerse')}
-                      className="w-8 h-8 rounded-full border border-[#dce2f3] dark:border-gray-600 text-[#404944] dark:text-gray-300 flex items-center justify-center hover:bg-[#f0f4ff] dark:hover:bg-gray-700 disabled:opacity-30 transition-colors"
+                      className="w-8 h-8 rounded-full border border-line text-ink-2 flex items-center justify-center hover:bg-subtle disabled:opacity-30 transition-colors"
                     >
                       <FiSkipBack className="w-3.5 h-3.5 rtl:rotate-180" />
                     </button>
@@ -5700,7 +5700,7 @@ export default function Library() {
                       <Tooltip label={isThisPlaying ? t('tooltips.pause') : t('tooltips.playFromHere')}>
                         <button
                           onClick={() => toggleVerseAudio(selectedOrd)}
-                          className="w-8 h-8 rounded-full bg-[#004f35] text-white flex items-center justify-center hover:bg-[#003527] transition-colors"
+                          className="w-8 h-8 rounded-full bg-brand text-white flex items-center justify-center hover:bg-brand-hover transition-colors"
                         >
                           {isThisPlaying
                             ? <FiPause className="w-3.5 h-3.5" />
@@ -5714,7 +5714,7 @@ export default function Library() {
                       onClick={() => stepSelection(1)}
                       disabled={selectedOrd === TOTAL_AYAHS}
                       aria-label={t('tooltips.nextVerse')}
-                      className="w-8 h-8 rounded-full border border-[#dce2f3] dark:border-gray-600 text-[#404944] dark:text-gray-300 flex items-center justify-center hover:bg-[#f0f4ff] dark:hover:bg-gray-700 disabled:opacity-30 transition-colors"
+                      className="w-8 h-8 rounded-full border border-line text-ink-2 flex items-center justify-center hover:bg-subtle disabled:opacity-30 transition-colors"
                     >
                       <FiSkipForward className="w-3.5 h-3.5 rtl:rotate-180" />
                     </button>
@@ -5722,7 +5722,7 @@ export default function Library() {
                   <Tooltip label={t('tooltips.verseTafsir')}>
                     <button
                       onClick={() => openTafsir(selectedVerse.verseKey)}
-                      className="w-8 h-8 rounded-full border border-[#dce2f3] dark:border-gray-600 text-[#004f35] dark:text-emerald-400 flex items-center justify-center hover:bg-emerald-50 dark:hover:bg-emerald-900/20 transition-colors"
+                      className="w-8 h-8 rounded-full border border-line text-brand-ink flex items-center justify-center hover:bg-brand-soft transition-colors"
                     >
                       <FiBookOpen className="w-3.5 h-3.5" />
                     </button>
@@ -5733,7 +5733,7 @@ export default function Library() {
                   <Tooltip label={spanIsPlaying ? t('tooltips.pause') : t('library.span.play')}>
                     <button
                       onClick={toggleSpanAudio}
-                      className="w-8 h-8 rounded-full bg-[#004f35] text-white flex items-center justify-center hover:bg-[#003527] transition-colors"
+                      className="w-8 h-8 rounded-full bg-brand text-white flex items-center justify-center hover:bg-brand-hover transition-colors"
                     >
                       {spanIsPlaying
                         ? <FiPause className="w-3.5 h-3.5" />
@@ -5743,7 +5743,7 @@ export default function Library() {
                   <Tooltip label={t('library.span.tafsir')}>
                     <button
                       onClick={openSpanTafsir}
-                      className="w-8 h-8 rounded-full border border-[#dce2f3] dark:border-gray-600 text-[#004f35] dark:text-emerald-400 flex items-center justify-center hover:bg-emerald-50 dark:hover:bg-emerald-900/20 transition-colors"
+                      className="w-8 h-8 rounded-full border border-line text-brand-ink flex items-center justify-center hover:bg-brand-soft transition-colors"
                     >
                       <FiBookOpen className="w-3.5 h-3.5" />
                     </button>
@@ -5755,7 +5755,7 @@ export default function Library() {
                     the selection anyway, so this is a double guard). */}
                 {signedIn && !markVersesMode && selectedVerse && (
                   <div className="flex items-center gap-1.5" data-tour="verse-annotate">
-                    <span className="w-px h-6 bg-[#dce2f3] dark:bg-gray-600" aria-hidden="true" />
+                    <span className="w-px h-6 bg-sunken " aria-hidden="true" />
                     {ANNOTATION_COLORS.map(({ key, cls, labelKey }) => {
                       const active = selectedHighlightColor === key;
                       return (
@@ -5767,7 +5767,7 @@ export default function Library() {
                             aria-pressed={active}
                             className={`w-6 h-6 rounded-full transition-transform disabled:opacity-50 ${cls} ${
                               active
-                                ? 'ring-2 ring-offset-1 ring-[#004f35] dark:ring-emerald-400 dark:ring-offset-gray-800 scale-110'
+                                ? 'ring-2 ring-offset-1 ring-brand dark:ring-offset-gray-800 scale-110'
                                 : 'ring-1 ring-black/10 dark:ring-white/25 hover:scale-110'
                             }`}
                           />
@@ -5781,8 +5781,8 @@ export default function Library() {
                         aria-label={selectedHasNote ? t('library.annotations.editNote') : t('library.annotations.addNote')}
                         className={`w-8 h-8 rounded-full border flex items-center justify-center transition-colors disabled:opacity-50 ${
                           selectedHasNote
-                            ? 'bg-blue-50 dark:bg-blue-900/30 border-blue-300 dark:border-blue-700 text-blue-600 dark:text-blue-300'
-                            : 'border-[#dce2f3] dark:border-gray-600 text-[#404944] dark:text-gray-300 hover:bg-[#f0f4ff] dark:hover:bg-gray-700'
+                            ? 'bg-info-soft border-info-line text-info '
+                            : 'border-line text-ink-2 hover:bg-subtle '
                         }`}
                       >
                         <FiMessageSquare className="w-3.5 h-3.5" />
@@ -5796,8 +5796,8 @@ export default function Library() {
                         aria-pressed={selectedIsHard}
                         className={`w-8 h-8 rounded-full border flex items-center justify-center transition-colors disabled:opacity-50 ${
                           selectedIsHard
-                            ? 'bg-red-50 dark:bg-red-900/30 border-red-300 dark:border-red-700 text-red-600 dark:text-red-400'
-                            : 'border-[#dce2f3] dark:border-gray-600 text-[#404944] dark:text-gray-300 hover:bg-red-50 dark:hover:bg-red-900/20'
+                            ? 'bg-danger-soft border-danger-line text-danger-ink '
+                            : 'border-line text-ink-2 hover:bg-danger-soft '
                         }`}
                       >
                         <FiFlag className={`w-3.5 h-3.5 ${selectedIsHard ? 'fill-current' : ''}`} />
@@ -5812,7 +5812,7 @@ export default function Library() {
                     but explains itself instead of acting. */}
                 {signedIn && !markVersesMode && !selectedVerse && (
                   <div className="flex items-center gap-1.5" data-tour="verse-annotate">
-                    <span className="w-px h-6 bg-[#dce2f3] dark:bg-gray-600" aria-hidden="true" />
+                    <span className="w-px h-6 bg-sunken " aria-hidden="true" />
                     {ANNOTATION_COLORS.map(({ key, cls, labelKey }) => {
                       const cover = spanState?.color[key] ?? 'none';
                       const label = cover === 'some' ? t('library.span.partly', { label: t(labelKey) }) : t(labelKey);
@@ -5826,9 +5826,9 @@ export default function Library() {
                             data-cover={cover}
                             className={`w-6 h-6 rounded-full transition-transform disabled:opacity-50 ${cls} ${
                               cover === 'all'
-                                ? 'ring-2 ring-offset-1 ring-[#004f35] dark:ring-emerald-400 dark:ring-offset-gray-800 scale-110'
+                                ? 'ring-2 ring-offset-1 ring-brand dark:ring-offset-gray-800 scale-110'
                                 : cover === 'some'
-                                  ? 'outline-2 outline-dashed outline-offset-2 outline-[#004f35] dark:outline-emerald-400 hover:scale-110'
+                                  ? 'outline-2 outline-dashed outline-offset-2 outline-brand hover:scale-110'
                                   : 'ring-1 ring-black/10 dark:ring-white/25 hover:scale-110'
                             }`}
                           />
@@ -5841,7 +5841,7 @@ export default function Library() {
                           type="button"
                           onClick={loadSpanAnns}
                           aria-label={t('library.span.loadError')}
-                          className="w-8 h-8 rounded-full border border-red-300 dark:border-red-700 text-red-600 dark:text-red-400 flex items-center justify-center hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
+                          className="w-8 h-8 rounded-full border border-danger-line text-danger-ink flex items-center justify-center hover:bg-danger-soft transition-colors"
                         >
                           <FiRefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
                         </button>
@@ -5853,7 +5853,7 @@ export default function Library() {
                           onClick={() => setSpanHighlight(null)}
                           disabled={savingAnnotation}
                           aria-label={t('library.span.removeHighlight')}
-                          className="w-8 h-8 rounded-full border border-[#dce2f3] dark:border-gray-600 text-[#404944] dark:text-gray-300 flex items-center justify-center hover:bg-[#f0f4ff] dark:hover:bg-gray-700 disabled:opacity-50 transition-colors"
+                          className="w-8 h-8 rounded-full border border-line text-ink-2 flex items-center justify-center hover:bg-subtle disabled:opacity-50 transition-colors"
                         >
                           <FiSlash className="w-3.5 h-3.5" />
                         </button>
@@ -5867,7 +5867,7 @@ export default function Library() {
                         aria-disabled="true"
                         aria-label={t('library.span.noteDisabled')}
                         onClick={(e) => e.preventDefault()}
-                        className="w-8 h-8 rounded-full border border-[#dce2f3] dark:border-gray-600 text-[#404944] dark:text-gray-300 flex items-center justify-center opacity-40 cursor-not-allowed"
+                        className="w-8 h-8 rounded-full border border-line text-ink-2 flex items-center justify-center opacity-40 cursor-not-allowed"
                       >
                         <FiMessageSquare className="w-3.5 h-3.5" />
                       </button>
@@ -5885,10 +5885,10 @@ export default function Library() {
                             data-cover={cover}
                             className={`w-8 h-8 rounded-full border flex items-center justify-center transition-colors disabled:opacity-50 ${
                               cover === 'all'
-                                ? 'bg-red-50 dark:bg-red-900/30 border-red-300 dark:border-red-700 text-red-600 dark:text-red-400'
+                                ? 'bg-danger-soft border-danger-line text-danger-ink '
                                 : cover === 'some'
-                                  ? 'border-dashed border-red-400 dark:border-red-500 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20'
-                                  : 'border-[#dce2f3] dark:border-gray-600 text-[#404944] dark:text-gray-300 hover:bg-red-50 dark:hover:bg-red-900/20'
+                                  ? 'border-dashed border-danger-line text-danger-ink hover:bg-danger-soft '
+                                  : 'border-line text-ink-2 hover:bg-danger-soft '
                             }`}
                           >
                             <FiFlag className={`w-3.5 h-3.5 ${cover === 'all' ? 'fill-current' : ''}`} />
@@ -5908,7 +5908,7 @@ export default function Library() {
                       ? setPopoverHidden(true)
                       : setRangeSelection(({ startOrd, endOrd }) => ({ startOrd, endOrd })))}
                     aria-label={t('tooltips.collapseVerseActions')}
-                    className="w-8 h-8 rounded-full text-[#707974] dark:text-gray-400 flex items-center justify-center hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+                    className="w-8 h-8 rounded-full text-muted flex items-center justify-center hover:bg-sunken transition-colors"
                   >
                     <FiEyeOff className="w-3.5 h-3.5" />
                   </button>
@@ -5916,7 +5916,7 @@ export default function Library() {
                 <Tooltip label={t('tooltips.close')}>
                   <button
                     onClick={() => (selectedVerse ? setSelectedVerseKey(null) : setRangeSelection(null))}
-                    className="w-8 h-8 rounded-full text-[#707974] dark:text-gray-400 flex items-center justify-center hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+                    className="w-8 h-8 rounded-full text-muted flex items-center justify-center hover:bg-sunken transition-colors"
                   >
                     <FiX className="w-4 h-4" />
                   </button>
@@ -5929,13 +5929,13 @@ export default function Library() {
                 playback, and the bar's Retry redraws the controls around it. */}
             <ErrorBoundary name="audio player" fallback={({ reset }) => <RegionFallback className="sticky bottom-3 z-20 w-full max-w-[720px] mx-auto" onRetry={reset} />}>
             {() => (
-            <div ref={audioBarRef} data-tour="lib-audio" data-keeps-selection className="sticky bottom-3 z-20 w-full max-w-[720px] mx-auto bg-white/95 dark:bg-gray-800/95 backdrop-blur rounded-2xl border border-[#dce2f3] dark:border-gray-700 shadow-lg px-4 py-3 flex flex-wrap items-center gap-3">
+            <div ref={audioBarRef} data-tour="lib-audio" data-keeps-selection className="sticky bottom-3 z-20 w-full max-w-[720px] mx-auto bg-surface/95 backdrop-blur rounded-2xl border border-line shadow-lg px-4 py-3 flex flex-wrap items-center gap-3">
               <div className="flex items-center gap-1.5">
                 <Tooltip label={t('tooltips.prevVerse')}>
                   <button
                     onClick={() => stepVerse(-1)}
                     disabled={pageLoading || pageError || verses.length === 0 || playingOrd === 1}
-                    className="w-9 h-9 rounded-full border border-[#dce2f3] dark:border-gray-600 text-[#404944] dark:text-gray-300 flex items-center justify-center hover:bg-[#f0f4ff] dark:hover:bg-gray-700 disabled:opacity-30 transition-colors"
+                    className="w-9 h-9 rounded-full border border-line text-ink-2 flex items-center justify-center hover:bg-subtle disabled:opacity-30 transition-colors"
                   >
                     <FiSkipBack className="w-4 h-4 rtl:rotate-180" />
                   </button>
@@ -5944,7 +5944,7 @@ export default function Library() {
                   <button
                     onClick={togglePlayPause}
                     disabled={pageLoading || pageError || verses.length === 0}
-                    className="w-11 h-11 rounded-full bg-[#004f35] text-white flex items-center justify-center hover:bg-[#003527] disabled:opacity-40 transition-colors shrink-0"
+                    className="w-11 h-11 rounded-full bg-brand text-white flex items-center justify-center hover:bg-brand-hover disabled:opacity-40 transition-colors shrink-0"
                   >
                     {audioBuffering && isPlaying ? (
                       <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
@@ -5959,7 +5959,7 @@ export default function Library() {
                   <button
                     onClick={() => stepVerse(1)}
                     disabled={pageLoading || pageError || verses.length === 0 || playingOrd === TOTAL_AYAHS}
-                    className="w-9 h-9 rounded-full border border-[#dce2f3] dark:border-gray-600 text-[#404944] dark:text-gray-300 flex items-center justify-center hover:bg-[#f0f4ff] dark:hover:bg-gray-700 disabled:opacity-30 transition-colors"
+                    className="w-9 h-9 rounded-full border border-line text-ink-2 flex items-center justify-center hover:bg-subtle disabled:opacity-30 transition-colors"
                   >
                     <FiSkipForward className="w-4 h-4 rtl:rotate-180" />
                   </button>
@@ -5967,19 +5967,19 @@ export default function Library() {
               </div>
 
               <div className="flex-1 min-w-25 sm:min-w-30">
-                <p className="text-xs font-semibold text-[#003527] dark:text-gray-200 flex items-center gap-1.5">
-                  <FiHeadphones className="w-3.5 h-3.5 text-[#004f35] dark:text-emerald-400 shrink-0" />
+                <p className="text-xs font-semibold text-ink flex items-center gap-1.5">
+                  <FiHeadphones className="w-3.5 h-3.5 text-brand-ink shrink-0" />
                   {audioError
                     ? (
                       // Retry starts the verse again with a fresh retry budget
                       // (resumeActive), the same as pressing play — said out loud
                       // here so the error is not a dead end (M-14).
-                      <span className="text-[#ba1a1a] dark:text-red-400">
+                      <span className="text-danger-ink ">
                         {t('library.audioError')}
                         <button
                           type="button"
                           onClick={resumeActive}
-                          className="ms-1.5 inline-flex items-center gap-1 font-semibold underline underline-offset-2 hover:text-[#93000a] dark:hover:text-red-300"
+                          className="ms-1.5 inline-flex items-center gap-1 font-semibold underline underline-offset-2 hover:text-danger-ink "
                         >
                           <FiRefreshCw className="w-3 h-3" aria-hidden="true" />
                           {t('common.retry')}
@@ -5993,7 +5993,7 @@ export default function Library() {
                         : ordLabel(playingOrd)}
                 </p>
                 {rangeProgress && (
-                  <p data-testid="repeat-progress" className="mt-0.5 ps-5 text-[11px] text-[#707974] dark:text-gray-400">
+                  <p data-testid="repeat-progress" className="mt-0.5 ps-5 text-[11px] text-muted ">
                     {rangeProgress}
                   </p>
                 )}
@@ -6012,7 +6012,7 @@ export default function Library() {
                   value={playbackRate}
                   onChange={e => setPlaybackRate(parseFloat(e.target.value))}
                   aria-label={t('library.audio.speed')}
-                  className="rounded-lg border border-[#dce2f3] dark:border-gray-600 bg-white dark:bg-gray-700 px-2 py-1.5 text-xs text-[#1A1A1A] dark:text-gray-100 focus:outline-none focus:border-[#004f35] dark:focus:border-emerald-500"
+                  className="rounded-lg border border-line bg-surface px-2 py-1.5 text-xs text-ink focus:outline-none focus:border-brand "
                 >
                   {SPEEDS.map(s => (
                     <option key={s} value={s}>{fmtNum(s)}×</option>
@@ -6027,7 +6027,7 @@ export default function Library() {
                   onChange={e => setVersePause(e.target.value === 'tight' ? 'tight' : 'natural')}
                   aria-label={t('library.audio.versePause')}
                   data-testid="verse-pause"
-                  className="rounded-lg border border-[#dce2f3] dark:border-gray-600 bg-white dark:bg-gray-700 px-2 py-1.5 text-xs text-[#1A1A1A] dark:text-gray-100 focus:outline-none focus:border-[#004f35] dark:focus:border-emerald-500"
+                  className="rounded-lg border border-line bg-surface px-2 py-1.5 text-xs text-ink focus:outline-none focus:border-brand "
                 >
                   <option value="natural">{t('library.audio.versePauseNatural')}</option>
                   <option value="tight">{t('library.audio.versePauseTight')}</option>
@@ -6059,16 +6059,16 @@ export default function Library() {
                     aria-controls={repeatOpen ? 'repeat-panel' : undefined}
                     className={`relative w-9 h-9 rounded-full border flex items-center justify-center transition-colors ${
                       repeatMode !== 'off'
-                        ? 'bg-[#004f35] text-white border-[#004f35]'
-                        : 'border-[#dce2f3] dark:border-gray-600 text-[#404944] dark:text-gray-300 hover:bg-[#f0f4ff] dark:hover:bg-gray-700'
+                        ? 'bg-brand text-white border-brand'
+                        : 'border-line text-ink-2 hover:bg-subtle '
                     }`}
                   >
                     <FiRepeat className="w-4 h-4" />
                   </button>
                 </Tooltip>
                 {repeatOpen && (
-                  <div id="repeat-panel" className={`absolute bottom-full mb-2 end-0 z-40 ${repeatMode === 'range' ? 'w-80' : 'w-64'} bg-white dark:bg-gray-800 rounded-xl border border-[#dce2f3] dark:border-gray-600 shadow-xl p-3 flex flex-col gap-3`} dir={isArabic ? 'rtl' : 'ltr'}>
-                    <div className="grid grid-cols-3 gap-1 rounded-lg bg-[#f0f4ff] dark:bg-gray-700/50 p-0.5">
+                  <div id="repeat-panel" className={`absolute bottom-full mb-2 end-0 z-40 ${repeatMode === 'range' ? 'w-80' : 'w-64'} bg-surface rounded-xl border border-line shadow-xl p-3 flex flex-col gap-3`} dir={isArabic ? 'rtl' : 'ltr'}>
+                    <div className="grid grid-cols-3 gap-1 rounded-lg bg-subtle p-0.5">
                       {[['off', t('library.audio.repeatOff')], ['verse', t('library.audio.repeatVerse')], ['range', t('library.audio.repeatRange')]].map(([m, label]) => (
                         <button
                           key={m}
@@ -6081,7 +6081,7 @@ export default function Library() {
                           }}
                           aria-pressed={repeatMode === m}
                           className={`text-xs font-semibold rounded-md px-1.5 py-1.5 transition-colors ${
-                            repeatMode === m ? 'bg-white dark:bg-gray-800 text-[#003527] dark:text-emerald-400 shadow-sm' : 'text-[#707974] dark:text-gray-400'
+                            repeatMode === m ? 'bg-surface text-brand-ink shadow-sm' : 'text-muted '
                           }`}
                         >
                           {label}
@@ -6126,7 +6126,7 @@ export default function Library() {
                         />
                         {/* Says out loud how far the range reaches — a range that
                             spans pages is the whole point, so show the page span. */}
-                        <p className="text-[11px] text-[#707974] dark:text-gray-400">
+                        <p className="text-[11px] text-muted ">
                           {t(
                             pageOfOrd(rangeStartOrd) === pageOfOrd(rangeEndOrd)
                               ? 'library.audio.rangeSpanOnePage'
@@ -6163,7 +6163,7 @@ export default function Library() {
                         <button
                           type="button"
                           onClick={() => { setRepeatOpen(false); setRangePasses(0); setRepeatsDone(0); playOrd(rangeStartOrd); }}
-                          className="text-xs font-semibold text-white bg-[#004f35] hover:bg-[#003527] rounded-lg py-1.5 transition-colors"
+                          className="text-xs font-semibold text-white bg-brand hover:bg-brand-hover rounded-lg py-1.5 transition-colors"
                         >
                           {t('library.audio.playRange')}
                         </button>
@@ -6250,13 +6250,13 @@ export default function Library() {
             className="md:hidden fixed inset-0 bg-black/40 backdrop-blur-sm z-40"
             onClick={closeNote}
           />
-          <div {...noteDialog.dialogProps} className="fixed z-50 bg-white dark:bg-gray-800 shadow-2xl border-[#dce2f3] dark:border-gray-700 flex flex-col
-                          bottom-0 inset-x-0 max-h-[78vh] rounded-t-3xl border-t
-                          md:bottom-0 md:top-0 md:inset-x-auto md:end-0 md:h-full md:max-h-full md:w-[420px] md:rounded-none md:border-s md:border-t-0">
-            <div className="px-5 py-4 border-b border-[#dce2f3] dark:border-gray-700 flex items-center justify-between gap-3">
+          <div {...noteDialog.dialogProps} className="fixed z-50 bg-surface shadow-2xl border-line flex flex-col
+ bottom-0 inset-x-0 max-h-[78vh] rounded-t-3xl border-t
+ md:bottom-0 md:top-0 md:inset-x-auto md:end-0 md:h-full md:max-h-full md:w-[420px] md:rounded-none md:border-s md:border-t-0">
+            <div className="px-5 py-4 border-b border-line flex items-center justify-between gap-3">
               <div className="flex items-center gap-1.5 min-w-0">
-                <FiMessageSquare className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" aria-hidden="true" />
-                <h2 id={noteDialog.titleId} className="text-sm font-bold text-[#003527] dark:text-gray-100 truncate">
+                <FiMessageSquare className="w-4 h-4 text-info shrink-0" aria-hidden="true" />
+                <h2 id={noteDialog.titleId} className="text-sm font-bold text-ink truncate">
                   {notePanel.id ? t('library.annotations.editNote') : t('library.annotations.addNote')}
                 </h2>
               </div>
@@ -6264,7 +6264,7 @@ export default function Library() {
                 <button
                   onClick={closeNote}
                   aria-label={t('tooltips.close')}
-                  className="w-8 h-8 rounded-lg text-[#707974] dark:text-gray-400 flex items-center justify-center hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+                  className="w-8 h-8 rounded-lg text-muted flex items-center justify-center hover:bg-sunken transition-colors"
                 >
                   <FiX className="w-4 h-4" />
                 </button>
@@ -6275,7 +6275,7 @@ export default function Library() {
               {(() => {
                 const [s, a] = notePanel.verseKey.split(':').map(Number);
                 return (
-                  <p className="text-xs font-semibold text-[#404944] dark:text-gray-300">
+                  <p className="text-xs font-semibold text-ink-2 ">
                     {surahLabelFor(s)} · {t('library.verseLabel', { n: fmtNum(a) })}
                   </p>
                 );
@@ -6291,21 +6291,21 @@ export default function Library() {
                   rows={8}
                   dir="auto"
                   placeholder={t('library.annotations.notePlaceholder')}
-                  className="w-full rounded-xl border border-[#dce2f3] dark:border-gray-600 bg-white dark:bg-gray-700 px-3 py-2.5 text-sm text-[#1A1A1A] dark:text-gray-100 focus:outline-none focus:border-[#004f35] dark:focus:border-emerald-500 resize-none"
+                  className="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm text-ink focus:outline-none focus:border-brand resize-none"
                 />
                 {/* Always in the DOM, so the hint is announced when it appears. */}
-                <p role="status" className="text-xs font-medium text-amber-800 dark:text-amber-300">
+                <p role="status" className="text-xs font-medium text-review-ink ">
                   {noteHint && noteDirty ? t('library.annotations.unsavedHint') : ''}
                 </p>
               </div>
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[10px] text-[#9aa3a0] dark:text-gray-600">{fmtNum(noteDraft.length)} / {fmtNum(2000)}</span>
+                <span className="text-[10px] text-muted ">{fmtNum(noteDraft.length)} / {fmtNum(2000)}</span>
                 <div className="flex items-center gap-2">
                   {notePanel.id && (
                     <button
                       onClick={deleteNote}
                       disabled={savingNote}
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#ba1a1a] dark:text-red-400 border border-red-200 dark:border-red-900/50 px-3 py-2 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20 disabled:opacity-50 transition-colors"
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-danger-ink border border-danger-line px-3 py-2 rounded-lg hover:bg-danger-soft disabled:opacity-50 transition-colors"
                     >
                       <FiTrash2 className="w-3.5 h-3.5" /> {t('library.annotations.delete')}
                     </button>
@@ -6313,7 +6313,7 @@ export default function Library() {
                   <button
                     onClick={saveNote}
                     disabled={savingNote}
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-white bg-[#004f35] hover:bg-[#003527] px-4 py-2 rounded-lg disabled:opacity-50 transition-colors"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-white bg-brand hover:bg-brand-hover px-4 py-2 rounded-lg disabled:opacity-50 transition-colors"
                   >
                     {t('library.annotations.save')}
                   </button>
@@ -6333,13 +6333,13 @@ export default function Library() {
             className="fixed inset-0 bg-black/40 backdrop-blur-sm z-40"
             onClick={() => setReadTextNote(null)}
           />
-          <div {...textNoteDialog.dialogProps} className="fixed z-50 bg-white dark:bg-gray-800 shadow-2xl border-[#dce2f3] dark:border-gray-700 flex flex-col
-                          bottom-0 inset-x-0 max-h-[78vh] rounded-t-3xl border-t
-                          md:bottom-auto md:top-1/2 md:-translate-y-1/2 md:inset-x-auto md:start-1/2 md:-translate-x-1/2 md:w-[420px] md:max-h-[70vh] md:rounded-2xl md:border">
-            <div className="px-5 py-4 border-b border-[#dce2f3] dark:border-gray-700 flex items-center justify-between gap-3">
+          <div {...textNoteDialog.dialogProps} className="fixed z-50 bg-surface shadow-2xl border-line flex flex-col
+ bottom-0 inset-x-0 max-h-[78vh] rounded-t-3xl border-t
+ md:bottom-auto md:top-1/2 md:-translate-y-1/2 md:inset-x-auto md:start-1/2 md:-translate-x-1/2 md:w-[420px] md:max-h-[70vh] md:rounded-2xl md:border">
+            <div className="px-5 py-4 border-b border-line flex items-center justify-between gap-3">
               <div className="flex items-center gap-1.5 min-w-0">
                 <FiMessageSquare className={`w-4 h-4 shrink-0 mushaf-text-note--${readTextNote.color}`} aria-hidden="true" />
-                <h2 id={textNoteDialog.titleId} className="text-sm font-bold text-[#003527] dark:text-gray-100 truncate">
+                <h2 id={textNoteDialog.titleId} className="text-sm font-bold text-ink truncate">
                   {t('library.draw.noteTitle')}
                 </h2>
               </div>
@@ -6347,14 +6347,14 @@ export default function Library() {
                 <button
                   onClick={() => setReadTextNote(null)}
                   aria-label={t('tooltips.close')}
-                  className="w-8 h-8 rounded-lg text-[#707974] dark:text-gray-400 flex items-center justify-center hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+                  className="w-8 h-8 rounded-lg text-muted flex items-center justify-center hover:bg-sunken transition-colors"
                 >
                   <FiX className="w-4 h-4" />
                 </button>
               </Tooltip>
             </div>
             <div className="flex-1 overflow-y-auto p-5">
-              <p dir="auto" className="text-sm leading-relaxed text-[#1A1A1A] dark:text-gray-100 whitespace-pre-wrap break-words">
+              <p dir="auto" className="text-sm leading-relaxed text-ink whitespace-pre-wrap break-words">
                 {readTextNote.text}
               </p>
             </div>
@@ -6372,7 +6372,7 @@ export default function Library() {
           data-testid="draw-menu"
           data-keeps-selection
           style={{ top: drawMenuPos.top, left: drawMenuPos.left }}
-          className="fixed z-40 bg-white dark:bg-gray-800 rounded-2xl border border-[#dce2f3] dark:border-gray-600 shadow-xl p-2 flex flex-col gap-1.5 select-none"
+          className="fixed z-40 bg-surface rounded-2xl border border-line shadow-xl p-2 flex flex-col gap-1.5 select-none"
           onPointerDown={(e) => e.stopPropagation()}
           onClick={(e) => e.stopPropagation()}
         >
@@ -6401,7 +6401,7 @@ export default function Library() {
                       aria-keyshortcuts={`${tl.num} ${tl.key.toUpperCase()}`}
                       aria-pressed={isActive}
                       className={`relative w-9 h-9 rounded-xl flex items-center justify-center transition-colors ${
-                        isActive ? 'bg-[#004f35] text-white' : 'text-[#404944] dark:text-gray-300 hover:bg-[#f0f4ff] dark:hover:bg-gray-700'
+                        isActive ? 'bg-brand text-white' : 'text-ink-2 hover:bg-subtle '
                       }`}
                     >
                       <ToolIcon className="w-4 h-4" />
@@ -6409,7 +6409,7 @@ export default function Library() {
                         aria-hidden="true"
                         data-testid="draw-tool-num"
                         className={`absolute bottom-0.5 end-1 text-[9px] font-semibold leading-none tabular-nums ${
-                          isActive ? 'text-white/80' : 'text-[#707974] dark:text-gray-400'
+                          isActive ? 'text-white/80' : 'text-muted '
                         }`}
                       >
                         {tl.num}
@@ -6433,7 +6433,7 @@ export default function Library() {
                     aria-pressed={drawColor === key}
                     className={`w-6 h-6 rounded-full transition-transform ${cls} ${
                       drawColor === key
-                        ? 'ring-2 ring-offset-1 ring-[#004f35] dark:ring-emerald-400 dark:ring-offset-gray-800 scale-110'
+                        ? 'ring-2 ring-offset-1 ring-brand dark:ring-offset-gray-800 scale-110'
                         : 'ring-1 ring-black/10 dark:ring-white/25 hover:scale-110'
                     }`}
                   />
@@ -6442,29 +6442,29 @@ export default function Library() {
             </div>
           )}
           {/* Actions row */}
-          <div className="flex items-center gap-1 border-t border-[#dce2f3] dark:border-gray-700 pt-1.5">
+          <div className="flex items-center gap-1 border-t border-line pt-1.5">
             <Tooltip label={t('library.draw.undo')}>
               <button type="button" onClick={() => runHistory('undo')} disabled={historyRef.current.undo.length === 0} aria-label={t('library.draw.undo')}
-                className="w-9 h-9 rounded-xl flex items-center justify-center text-[#404944] dark:text-gray-300 hover:bg-[#f0f4ff] dark:hover:bg-gray-700 disabled:opacity-40 transition-colors">
+                className="w-9 h-9 rounded-xl flex items-center justify-center text-ink-2 hover:bg-subtle disabled:opacity-40 transition-colors">
                 <FiRotateCcw className="w-4 h-4" />
               </button>
             </Tooltip>
             <Tooltip label={t('library.draw.redo')}>
               <button type="button" onClick={() => runHistory('redo')} disabled={historyRef.current.redo.length === 0} aria-label={t('library.draw.redo')}
-                className="w-9 h-9 rounded-xl flex items-center justify-center text-[#404944] dark:text-gray-300 hover:bg-[#f0f4ff] dark:hover:bg-gray-700 disabled:opacity-40 transition-colors">
+                className="w-9 h-9 rounded-xl flex items-center justify-center text-ink-2 hover:bg-subtle disabled:opacity-40 transition-colors">
                 <FiRotateCw className="w-4 h-4" />
               </button>
             </Tooltip>
             <Tooltip label={t('library.draw.clear')}>
               <button type="button" onClick={() => setClearConfirm(true)} disabled={(drawStrokesByPage[targetDrawPage()] ?? []).length === 0} aria-label={t('library.draw.clear')}
-                className="w-9 h-9 rounded-xl flex items-center justify-center text-[#ba1a1a] dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 disabled:opacity-40 transition-colors">
+                className="w-9 h-9 rounded-xl flex items-center justify-center text-danger-ink hover:bg-danger-soft disabled:opacity-40 transition-colors">
                 <FiTrash2 className="w-4 h-4" />
               </button>
             </Tooltip>
             <span className="flex-1" />
             <Tooltip label={t('library.draw.done')}>
               <button type="button" onClick={exitDraw} aria-label={t('library.draw.done')}
-                className="h-9 px-3 rounded-xl flex items-center justify-center gap-1.5 bg-[#004f35] text-white hover:bg-[#003527] transition-colors text-xs font-semibold">
+                className="h-9 px-3 rounded-xl flex items-center justify-center gap-1.5 bg-brand text-white hover:bg-brand-hover transition-colors text-xs font-semibold">
                 <FiCheck className="w-4 h-4" /> {t('library.draw.done')}
               </button>
             </Tooltip>

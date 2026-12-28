@@ -1,12 +1,14 @@
 import { useState, useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { FiMessageSquare, FiSend, FiRefreshCw } from 'react-icons/fi';
+import { FiArrowUp, FiRefreshCw, FiX } from 'react-icons/fi';
 import { useTranslation } from 'react-i18next';
-import Tooltip from './Tooltip';
 import { chatAPI } from '../services/api';
-import { useDraggable } from '../hooks/useDraggable';
 import { splitChatLinks, splitBold } from '../utils/chatLinks';
+import { useAssistant } from '../hooks/useAssistant';
 import { useDialog } from '../hooks/useDialog';
+import { useMediaQuery, BELOW_SM } from '../hooks/useMediaQuery';
+import IconButton from './ui/IconButton';
+import { inputCls, TOUCH } from './ui/styles';
 
 // An assistant reply, with any of the app's own pages it mentions turned into
 // in-app links. Only whitelisted paths ever become links — see utils/chatLinks.
@@ -16,7 +18,7 @@ function ReplyText({ text, onNavigate }) {
       key={i}
       to={part.to}
       onClick={onNavigate}
-      className="font-semibold underline underline-offset-2 text-[#004f35] dark:text-emerald-300 hover:opacity-80"
+      className="font-semibold underline underline-offset-2 text-brand-ink hover:opacity-80"
     >
       {part.label}
     </Link>
@@ -27,9 +29,14 @@ function ReplyText({ text, onNavigate }) {
   )));
 }
 
+// The assistant's panel. Its button is in the header (Navbar), which every page
+// has, so nothing floats over the page while the panel is closed. On a phone it
+// is a screen of its own; wider, a box under the header with the page still
+// usable beside it.
 export default function Chatbot() {
   const { t } = useTranslation();
-  const [open, setOpen] = useState(false);
+  const { open, setOpen, buttonRef } = useAssistant();
+  const isPhone = useMediaQuery(BELOW_SM);
   const [messages, setMessages] = useState(() => [{
     role: 'assistant',
     content: t('chatbot.welcome'),
@@ -38,21 +45,17 @@ export default function Chatbot() {
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const bottomRef = useRef(null);
-  // Launcher is draggable vertically only; the panel opens in a fixed spot.
-  const { ref: launcherRef, style: dragStyle, moved, dragHandlers } = useDraggable('chatbotPosY', { axis: 'y' });
-  // The panel is a dialog beside the page, not over it (M-12): it is named by
-  // its title, the message box takes focus on open, Escape closes it, and focus
-  // goes back to the launcher — which is unmounted while the panel is up, so
-  // it is looked up again once it is back. Nothing is trapped: the page stays
-  // usable with the conversation open.
+  // Named by its title, the message box takes focus on open, Escape closes it
+  // and focus goes back to the header's button (M-12). Only the full screen of a
+  // phone is modal: beside the page nothing is trapped, and the page stays usable
+  // with the conversation open.
   const inputRef = useRef(null);
-  const launcherButtonRef = useRef(null);
   const { dialogProps, titleId } = useDialog({
     open,
     onClose: () => setOpen(false),
-    modal: false,
+    modal: isPhone,
     initialFocusRef: inputRef,
-    returnFocus: () => launcherButtonRef.current,
+    returnFocus: () => buttonRef.current,
   });
 
   useEffect(() => {
@@ -68,7 +71,7 @@ export default function Chatbot() {
   // Following a link on a phone should show the page it opens, which the panel
   // would otherwise cover; on a wider screen the conversation can stay open.
   const afterLink = () => {
-    if (window.matchMedia?.('(max-width: 639px)').matches) setOpen(false);
+    if (isPhone) setOpen(false);
   };
   const showSuggestions = !loading && messages.every((m) => m.isWelcome);
 
@@ -142,149 +145,102 @@ export default function Chatbot() {
     }
   };
 
+  if (!open) return null;
+
   return (
-    <>
-      {/* Floating launcher — draggable vertically. Hidden while open so it can
-          never overlap the (fixed) panel. The drag offset lives on the wrapper
-          so the button keeps its own transform-based hover/press scale. */}
-      {!open && (
-        <div
-          ref={launcherRef}
-          {...dragHandlers}
-          style={dragStyle}
-          className="fixed bottom-24 end-6 z-50 touch-none cursor-grab active:cursor-grabbing"
-        >
-          <Tooltip label={t('chatbot.toggleLabel')} placement="top">
-          <button
-            ref={launcherButtonRef}
-            onClick={() => { if (!moved.current) setOpen(true); }}
-            aria-label={t('chatbot.toggleLabel')}
-            className="w-14 h-14 rounded-full flex items-center justify-center shadow-lg transition-transform hover:scale-105 active:scale-95"
-            style={{ backgroundColor: '#004f35' }}
-          >
-            <FiMessageSquare className="w-6 h-6 text-white" aria-hidden="true" />
-          </button>
-          </Tooltip>
-        </div>
-      )}
+    <div
+      {...dialogProps}
+      className="fixed z-[60] inset-0 sm:inset-auto sm:top-[4.5rem] sm:end-4 sm:w-96 sm:h-[min(36rem,calc(100dvh-6rem))] flex flex-col bg-surface sm:rounded-2xl sm:border sm:border-line sm:shadow-float overflow-hidden"
+    >
+      <div className="flex items-center justify-between gap-2 ps-4 pe-2 h-14 shrink-0 border-b border-line">
+        <h2 id={titleId} className="text-base font-semibold text-ink">{t('chatbot.title')}</h2>
+        <IconButton icon={FiX} label={t('common.close')} tooltip={null} onClick={() => setOpen(false)} />
+      </div>
 
-      {/* Chat panel — opens in a fixed spot, independent of the launcher */}
-      {open && (
-        <div
-          {...dialogProps}
-          className="fixed bottom-6 end-6 z-50 w-80 max-h-[480px] flex flex-col rounded-2xl shadow-xl border border-[#dce2f3] dark:border-gray-700 bg-white dark:bg-gray-800 overflow-hidden"
-        >
-          {/* Header */}
-          <div
-            className="flex items-center justify-between px-4 py-3 border-b border-[#dce2f3] dark:border-gray-700"
-            style={{ backgroundColor: '#004f35' }}
-          >
-            <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-emerald-400" aria-hidden="true" />
-              <h2 id={titleId} className="text-white font-semibold text-sm">{t('chatbot.title')}</h2>
-            </div>
-            <button
-              onClick={() => setOpen(false)}
-              className="text-white/70 hover:text-white text-lg leading-none"
-              aria-label={t('common.close')}
+      {/* Messages — a log, so a screen reader reads each reply as it arrives
+          without the reader having to go looking for it (M-12). */}
+      <div role="log" aria-live="polite" aria-labelledby={titleId} className="flex-1 overflow-y-auto p-4 space-y-3">
+        {messages.map((msg, i) => (
+          <div key={i} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+            <div
+              dir="auto"
+              className={`max-w-[88%] px-3.5 py-2.5 rounded-2xl text-[15px] leading-relaxed whitespace-pre-wrap ${
+                msg.role === 'user' ? 'bg-brand text-white' : 'bg-subtle text-ink'
+              }`}
             >
-              <span aria-hidden="true">×</span>
-            </button>
-          </div>
-
-          {/* Messages — a log, so a screen reader reads each reply as it
-              arrives without the reader having to go looking for it (M-12). */}
-          <div role="log" aria-live="polite" aria-labelledby={titleId} className="flex-1 overflow-y-auto p-3 space-y-3">
-            {messages.map((msg, i) => (
-              <div
-                key={i}
-                className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
-              >
-                <div
-                  dir="auto"
-                  className={`max-w-[85%] px-3 py-2 rounded-xl text-sm leading-relaxed whitespace-pre-wrap ${
-                    msg.role === 'user'
-                      ? 'text-white'
-                      : 'bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-100'
-                  }`}
-                  style={msg.role === 'user' ? { backgroundColor: '#004f35' } : undefined}
+              {msg.role === 'assistant' && !msg.isWelcome
+                ? <ReplyText text={msg.content} onNavigate={afterLink} />
+                : msg.content}
+              {msg.canRetry && i === messages.length - 1 && !loading && (
+                <button
+                  type="button"
+                  onClick={retryLast}
+                  className={`mt-1 min-h-8 flex items-center gap-1.5 text-sm font-semibold text-brand-ink hover:underline ${TOUCH}`}
                 >
-                  {msg.role === 'assistant' && !msg.isWelcome
-                    ? <ReplyText text={msg.content} onNavigate={afterLink} />
-                    : msg.content}
-                  {msg.canRetry && i === messages.length - 1 && !loading && (
-                    <button
-                      type="button"
-                      onClick={retryLast}
-                      className="mt-1.5 flex items-center gap-1 text-xs font-semibold text-[#004f35] dark:text-emerald-400 hover:underline"
-                    >
-                      <FiRefreshCw className="w-3 h-3" aria-hidden="true" />
-                      {t('common.retry')}
-                    </button>
-                  )}
-                </div>
-              </div>
+                  <FiRefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
+                  {t('common.retry')}
+                </button>
+              )}
+            </div>
+          </div>
+        ))}
+
+        {loading && (
+          <div className="flex justify-start">
+            <div className="bg-subtle px-4 py-3.5 rounded-2xl">
+              <span className="sr-only">{t('chatbot.typing')}</span>
+              <span className="flex gap-1" aria-hidden="true">
+                <span className="w-1.5 h-1.5 rounded-full bg-muted animate-bounce [animation-delay:0ms]" />
+                <span className="w-1.5 h-1.5 rounded-full bg-muted animate-bounce [animation-delay:150ms]" />
+                <span className="w-1.5 h-1.5 rounded-full bg-muted animate-bounce [animation-delay:300ms]" />
+              </span>
+            </div>
+          </div>
+        )}
+
+        {/* Suggested prompts — shown only on an empty conversation */}
+        {showSuggestions && (
+          <div className="flex flex-col items-start gap-2 pt-1">
+            {suggestionKeys.map((key) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => send(t(`chatbot.suggestions.${key}`))}
+                className="text-start text-sm px-3.5 py-2 pointer-coarse:min-h-11 rounded-2xl border border-line-strong text-ink hover:bg-subtle transition-colors"
+              >
+                {t(`chatbot.suggestions.${key}`)}
+              </button>
             ))}
-
-            {/* Typing indicator */}
-            {loading && (
-              <div className="flex justify-start">
-                <div className="bg-gray-100 dark:bg-gray-700 px-4 py-3 rounded-xl">
-                  <span className="sr-only">{t('chatbot.typing')}</span>
-                  <span className="flex gap-1" aria-hidden="true">
-                    <span className="w-1.5 h-1.5 rounded-full bg-gray-400 dark:bg-gray-400 animate-bounce [animation-delay:0ms]" />
-                    <span className="w-1.5 h-1.5 rounded-full bg-gray-400 dark:bg-gray-400 animate-bounce [animation-delay:150ms]" />
-                    <span className="w-1.5 h-1.5 rounded-full bg-gray-400 dark:bg-gray-400 animate-bounce [animation-delay:300ms]" />
-                  </span>
-                </div>
-              </div>
-            )}
-
-            {/* Suggested prompts — shown only on an empty conversation */}
-            {showSuggestions && (
-              <div className="flex flex-col gap-2 pt-1">
-                {suggestionKeys.map((key) => (
-                  <button
-                    key={key}
-                    onClick={() => send(t(`chatbot.suggestions.${key}`))}
-                    className="text-start text-sm px-3 py-2 rounded-xl border border-[#dce2f3] dark:border-gray-700 text-[#004f35] dark:text-emerald-300 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors"
-                  >
-                    {t(`chatbot.suggestions.${key}`)}
-                  </button>
-                ))}
-              </div>
-            )}
-
-            <div ref={bottomRef} />
           </div>
+        )}
 
-          {/* Input bar */}
-          <div className="p-3 border-t border-[#dce2f3] dark:border-gray-700 flex gap-2">
-            {/* Never disabled while a reply is on its way: disabling the focused
-                box dropped focus to <body> after every message. send() already
-                refuses a second question until the answer is in. */}
-            <input
-              ref={inputRef}
-              type="text"
-              aria-label={t('chatbot.placeholder')}
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              onKeyDown={handleKey}
-              placeholder={t('chatbot.placeholder')}
-              className="flex-1 text-sm bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500 rounded-xl px-3 py-2 outline-none focus:ring-2 focus:ring-[#004f35]/40 disabled:opacity-60"
-            />
-            <button
-              onClick={() => send()}
-              disabled={loading || !input.trim()}
-              aria-label={t('chatbot.send')}
-              className="w-9 h-9 rounded-xl flex items-center justify-center text-white transition-opacity disabled:opacity-40 hover:opacity-90"
-              style={{ backgroundColor: '#004f35' }}
-            >
-              <FiSend className="w-4 h-4" aria-hidden="true" />
-            </button>
-          </div>
-        </div>
-      )}
-    </>
+        <div ref={bottomRef} />
+      </div>
+
+      <div className="p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:pb-3 border-t border-line flex gap-2">
+        {/* Never disabled while a reply is on its way: disabling the focused
+            box dropped focus to <body> after every message. send() already
+            refuses a second question until the answer is in. */}
+        <input
+          ref={inputRef}
+          type="text"
+          aria-label={t('chatbot.placeholder')}
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          onKeyDown={handleKey}
+          placeholder={t('chatbot.placeholder')}
+          className={`${inputCls} flex-1`}
+        />
+        <IconButton
+          size="lg"
+          variant="solid"
+          icon={FiArrowUp}
+          label={t('chatbot.send')}
+          tooltip={null}
+          onClick={() => send()}
+          disabled={loading || !input.trim()}
+        />
+      </div>
+    </div>
   );
 }

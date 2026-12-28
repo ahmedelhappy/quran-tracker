@@ -2,11 +2,14 @@ import { useState, useCallback, useEffect, useRef, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FiCheckCircle, FiAlertCircle, FiInfo, FiX } from 'react-icons/fi';
 import { ToastContext } from '../hooks/useToast';
+import Button from '../components/ui/Button';
+import IconButton from '../components/ui/IconButton';
 
+// One calm card for every message; the icon and its colour say which kind.
 const STYLES = {
-  success: { bg: 'bg-[#1B4332]', icon: <FiCheckCircle className="w-4 h-4 flex-shrink-0" /> },
-  error:   { bg: 'bg-[#E63946]', icon: <FiAlertCircle className="w-4 h-4 flex-shrink-0" /> },
-  info:    { bg: 'bg-blue-600',  icon: <FiInfo className="w-4 h-4 flex-shrink-0" /> },
+  success: { icon: FiCheckCircle, tint: 'text-brand-ink', border: 'border-line' },
+  error:   { icon: FiAlertCircle, tint: 'text-danger-ink', border: 'border-danger-line' },
+  info:    { icon: FiInfo, tint: 'text-info', border: 'border-line' },
 };
 
 const DURATION = 4000;
@@ -16,6 +19,7 @@ const ACTION_DURATION = 10000;
 const ToastItem = ({ id, message, type, action, duration, onDismiss }) => {
   const { t } = useTranslation();
   const s = STYLES[type] || STYLES.info;
+  const Icon = s.icon;
   // The timer pauses while the toast is hovered or holds focus, so an action
   // button never vanishes from under the pointer or the keyboard.
   const remaining = useRef(duration);
@@ -38,21 +42,16 @@ const ToastItem = ({ id, message, type, action, duration, onDismiss }) => {
       onMouseLeave={start}
       onFocus={pause}
       onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) start(); }}
-      className={`${s.bg} pointer-events-auto text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-3 min-w-[260px] max-w-sm`}
+      className={`pointer-events-auto bg-surface text-ink border ${s.border} ps-4 pe-1.5 py-1.5 rounded-2xl shadow-float flex items-center gap-2 min-w-[260px] max-w-md`}
     >
-      {s.icon}
-      <span className="flex-1 text-sm font-medium leading-snug">{message}</span>
+      <Icon className={`w-5 h-5 shrink-0 ${s.tint}`} aria-hidden="true" />
+      <span className="flex-1 py-1.5 text-sm font-medium leading-snug">{message}</span>
       {action && (
-        <button
-          onClick={() => { onDismiss(id); action.onClick(); }}
-          className="shrink-0 rounded-lg bg-white/15 hover:bg-white/25 px-3 py-1 text-sm font-semibold transition-colors"
-        >
+        <Button variant="ghost" size="sm" onClick={() => { onDismiss(id); action.onClick(); }}>
           {action.label}
-        </button>
+        </Button>
       )}
-      <button onClick={() => onDismiss(id)} aria-label={t('common.close')} className="text-white/70 hover:text-white ms-1 shrink-0">
-        <FiX className="w-4 h-4" />
-      </button>
+      <IconButton icon={FiX} label={t('common.close')} tooltip={null} size="sm" iconClassName="w-4 h-4" onClick={() => onDismiss(id)} />
     </div>
   );
 };
@@ -85,7 +84,7 @@ export const ToastProvider = ({ children }) => {
           Library audio bar and the chat panel. Centred, so it is the same in
           either direction, and full-width-with-margins on a phone (M-12,
           WCAG 2.4.11 Focus Not Obscured). */}
-      <div data-dialog-keep className="fixed top-20 inset-x-0 px-4 z-[100] flex flex-col items-center pointer-events-none">
+      <div data-dialog-keep className="fixed top-[4.25rem] md:top-20 inset-x-0 px-4 z-[100] flex flex-col items-center pointer-events-none">
         {/* Two live regions in the one stack, both always present (a region
             that appears with its first message is often not announced): a
             failure interrupts (role="alert", assertive) so it is never lost

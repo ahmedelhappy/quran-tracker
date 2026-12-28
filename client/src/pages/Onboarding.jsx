@@ -53,15 +53,15 @@ const OnboardingHeader = ({ step }) => {
       <div className="flex items-center justify-between">
         <Logo size="md" />
         <div className="flex items-center gap-3">
-          <div className="text-xs font-medium text-[#404944] dark:text-gray-400 uppercase tracking-wider">
+          <div className="text-xs font-medium text-ink-2 uppercase tracking-wider">
             {t('onboarding.stepOf', { step: displayStep })}
           </div>
           <LanguageToggle variant="icon" />
         </div>
       </div>
-      <div className="w-full h-2 bg-[#e2e8f8] dark:bg-gray-700 rounded-full overflow-hidden">
+      <div className="w-full h-2 bg-sunken rounded-full overflow-hidden">
         <div
-          className="h-full bg-[#fe932c] rounded-full transition-all duration-500"
+          className="h-full bg-review rounded-full transition-all duration-500"
           style={{ width: `${(displayStep / 3) * 100}%` }}
         />
       </div>
@@ -166,25 +166,25 @@ export default function Onboarding() {
 
   // ── STEP 1 — Welcome ──────────────────────────────────
   if (step === 1) return (
-    <div className="min-h-screen bg-[#f9f9ff] dark:bg-gray-900 sacred-pattern flex items-center justify-center p-6">
+    <div className="min-h-screen bg-canvas sacred-pattern flex items-center justify-center p-6">
       {/* Floating, RTL-aware (logical start-*) so it sits at the same top
           corner the rest of the app's controls do in either language. */}
       <div className="fixed top-4 start-4 z-10">
         <LanguageToggle variant="icon" />
       </div>
-      <main id="main-content" className="bg-white dark:bg-gray-800 rounded-xl sacred-shadow max-w-lg w-full p-8 relative overflow-hidden border border-[#dce2f3] dark:border-gray-700">
+      <main id="main-content" className="bg-surface rounded-xl sacred-shadow max-w-lg w-full p-8 relative overflow-hidden border border-line ">
         <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-[#064e3b] via-[#004f35] to-[#064e3b]" />
         <div className="text-center space-y-4">
           <div className="flex justify-center mb-2">
             <Logo size="lg" />
           </div>
-          <h1 className="text-2xl font-semibold text-[#151c27] dark:text-gray-100">{t('onboarding.welcome')} {t('onboarding.hifzJourney')}</h1>
-          <p className="text-[#404944] dark:text-gray-400 leading-relaxed">
+          <h1 className="text-2xl font-semibold text-ink ">{t('onboarding.welcome')} {t('onboarding.hifzJourney')}</h1>
+          <p className="text-ink-2 leading-relaxed">
             {t('onboarding.welcomeBody')}
           </p>
           <button
             onClick={() => setStep(2)}
-            className="w-full bg-[#003527] text-white py-3.5 rounded-lg font-medium hover:bg-[#064e3b] transition-colors mt-4 flex items-center justify-center gap-2"
+            className="w-full bg-brand text-white py-3.5 rounded-lg font-medium hover:bg-brand-hover transition-colors mt-4 flex items-center justify-center gap-2"
           >
             {t('onboarding.letsBegin')} <span className="inline-block rtl:rotate-180" aria-hidden="true">→</span>
           </button>
@@ -195,16 +195,16 @@ export default function Onboarding() {
 
   // ── STEP 2 — Memorized + Daily Goal ──────────────────
   if (step === 2) return (
-    <div className="min-h-screen bg-[#f9f9ff] dark:bg-gray-900 flex flex-col">
+    <div className="min-h-screen bg-canvas flex flex-col">
       <OnboardingHeader step={2} />
       <main id="main-content" className="flex-1 w-full max-w-[800px] mx-auto px-6 pb-12 flex flex-col gap-10">
 
-        <section className="flex flex-col gap-4 bg-white dark:bg-gray-800 p-6 rounded-xl sacred-shadow border border-[#f0f3ff] dark:border-gray-700">
+        <section className="flex flex-col gap-4 bg-surface p-6 rounded-xl sacred-shadow border border-line ">
           <div>
             {/* The how-to (the hint line, what each tab selects, that tabs
                 combine) is one hint by the heading instead of a box of text. */}
             <div className="flex items-center gap-2">
-              <h1 className="text-2xl font-semibold text-[#151c27] dark:text-gray-100">{t('onboarding.alreadyMemorized')}</h1>
+              <h1 className="text-2xl font-semibold text-ink ">{t('onboarding.alreadyMemorized')}</h1>
               <InfoHint
                 label={t('hints.howToSelect')}
                 text={
@@ -233,8 +233,8 @@ export default function Onboarding() {
           />
 
           {selectedCount > 0 && (
-            <div className="bg-[#f0fdf4] dark:bg-emerald-900/20 rounded-lg px-4 py-2 border border-green-100 dark:border-emerald-800/30">
-              <p className="text-xs text-[#004f35] dark:text-emerald-400 font-medium">
+            <div className="bg-brand-soft rounded-lg px-4 py-2 border border-brand-line ">
+              <p className="text-xs text-brand-ink font-medium">
                 {t('onboarding.totalSelectedAll', {
                   pages: t('units.pages', { count: selectedCount }),
                   juz: t('units.juz', { count: selectedJuzCount }),
@@ -249,7 +249,7 @@ export default function Onboarding() {
         <section className="flex flex-col gap-4">
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="text-2xl font-semibold text-[#151c27] dark:text-gray-100">{t('onboarding.dailyGoalTitle')}</h2>
+              <h2 className="text-2xl font-semibold text-ink ">{t('onboarding.dailyGoalTitle')}</h2>
               <InfoHint text={t('onboarding.dailyGoalDesc')} label={t('onboarding.dailyGoalTitle')} />
             </div>
           </div>
@@ -266,14 +266,14 @@ export default function Onboarding() {
                 aria-pressed={dailyPages === value}
                 className={`flex flex-col items-center justify-center gap-2 p-6 rounded-xl border-2 transition-colors relative overflow-hidden ${
                   dailyPages === value
-                    ? 'border-[#003527] bg-[#b0f0d6] dark:bg-emerald-900/40 text-[#064e3b] dark:text-emerald-300'
-                    : 'border-[#bfc9c3] dark:border-gray-600 bg-[#f9f9ff] dark:bg-gray-800 text-[#404944] dark:text-gray-300 hover:bg-[#e7eefe] dark:hover:bg-gray-700'
+                    ? 'border-brand bg-brand-soft text-brand-ink '
+                    : 'border-line-strong bg-subtle text-ink-2 hover:bg-subtle '
                 }`}
               >
                 <span className="text-4xl font-semibold">{label}</span>
                 <span className="text-xs">{t(subKey, { count: value })}</span>
                 {badgeKey && (
-                  <div className="absolute top-0 end-0 bg-[#fe932c] text-white text-[10px] px-2 py-1 rounded-es-lg font-bold">
+                  <div className="absolute top-0 end-0 bg-review text-white text-[10px] px-2 py-1 rounded-es-lg font-bold">
                     {t(badgeKey)}
                   </div>
                 )}
@@ -286,7 +286,7 @@ export default function Onboarding() {
         <section className="flex flex-col gap-4">
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="text-2xl font-semibold text-[#151c27] dark:text-gray-100">{t('onboarding.directionTitle')}</h2>
+              <h2 className="text-2xl font-semibold text-ink ">{t('onboarding.directionTitle')}</h2>
               <InfoHint
                 text={direction === 'fromEnd' ? `${t('onboarding.directionDesc')} ${t('onboarding.directionEndHint')}`
                   : direction === 'custom' ? `${t('onboarding.directionDesc')} ${t('onboarding.directionCustomHint')}`
@@ -307,12 +307,12 @@ export default function Onboarding() {
                 aria-pressed={direction === value}
                 className={`flex flex-col items-start gap-1.5 p-5 rounded-xl border-2 text-start transition-colors ${
                   direction === value
-                    ? 'border-[#003527] bg-[#b0f0d6] dark:bg-emerald-900/40 text-[#064e3b] dark:text-emerald-300'
-                    : 'border-[#bfc9c3] dark:border-gray-600 bg-[#f9f9ff] dark:bg-gray-800 text-[#404944] dark:text-gray-300 hover:bg-[#e7eefe] dark:hover:bg-gray-700'
+                    ? 'border-brand bg-brand-soft text-brand-ink '
+                    : 'border-line-strong bg-subtle text-ink-2 hover:bg-subtle '
                 }`}
               >
                 <span className="font-semibold">{t(titleKey)}</span>
-                <span className={`text-xs leading-relaxed ${direction === value ? 'text-[#064e3b]/80 dark:text-emerald-300/80' : 'text-[#404944]/80 dark:text-gray-400'}`}>
+                <span className={`text-xs leading-relaxed ${direction === value ? 'text-brand-ink ' : 'text-muted '}`}>
                   {t(descKey)}
                 </span>
               </button>
@@ -320,7 +320,7 @@ export default function Onboarding() {
           </div>
 
           {direction === 'custom' && (
-            <div className="bg-white dark:bg-gray-800 rounded-xl sacred-shadow border border-[#f0f3ff] dark:border-gray-700 p-4 flex flex-col gap-3">
+            <div className="bg-surface rounded-xl sacred-shadow border border-line p-4 flex flex-col gap-3">
               <div className="flex gap-2">
                 {[
                   { mode: 'juz',   labelKey: 'onboarding.byJuz' },
@@ -332,8 +332,8 @@ export default function Onboarding() {
                     aria-pressed={customStartMode === mode}
                     className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
                       customStartMode === mode
-                        ? 'bg-[#003527] text-white border-[#003527]'
-                        : 'bg-[#f9f9ff] dark:bg-gray-700 border-[#bfc9c3] dark:border-gray-600 text-[#404944] dark:text-gray-300 hover:border-[#003527] hover:text-[#003527] dark:hover:border-emerald-500 dark:hover:text-emerald-400'
+                        ? 'bg-brand text-white border-brand'
+                        : 'bg-subtle border-line-strong text-ink-2 hover:border-brand hover:text-brand-ink  '
                     }`}
                   >
                     {t(labelKey)}
@@ -351,8 +351,8 @@ export default function Onboarding() {
                       aria-label={t('common.juzN', { n: juz })}
                       className={`aspect-square rounded-lg flex items-center justify-center text-xs font-medium transition-colors border ${
                         customStartSel === `juz-${juz}`
-                          ? 'bg-[#003527] text-white border-[#003527]'
-                          : 'bg-[#f9f9ff] dark:bg-gray-700 border-[#bfc9c3] dark:border-gray-600 text-[#404944] dark:text-gray-300 hover:border-[#003527] hover:text-[#003527] dark:hover:border-emerald-500 dark:hover:text-emerald-400'
+                          ? 'bg-brand text-white border-brand'
+                          : 'bg-subtle border-line-strong text-ink-2 hover:border-brand hover:text-brand-ink  '
                       }`}
                     >
                       {juz}
@@ -362,7 +362,7 @@ export default function Onboarding() {
               )}
 
               {customStartMode === 'surah' && (
-                <div className="max-h-56 overflow-y-auto rounded-xl border border-[#dce2f3] dark:border-gray-700 divide-y divide-[#dce2f3] dark:divide-gray-700">
+                <div className="max-h-56 overflow-y-auto rounded-xl border border-line divide-y divide-line ">
                   {SURAH_PAGES.map(s => {
                     const isSelected = customStartSel === `surah-${s.number}`;
                     return (
@@ -371,11 +371,11 @@ export default function Onboarding() {
                         onClick={() => { setCustomStartPage(s.start); setCustomStartSel(`surah-${s.number}`); }}
                         aria-pressed={isSelected}
                         className={`w-full flex items-center justify-between px-4 py-2.5 text-start transition-colors ${
-                          isSelected ? 'bg-[#003527] text-white' : 'hover:bg-[#f0fdf4] dark:hover:bg-emerald-900/20 text-[#151c27] dark:text-gray-200'
+                          isSelected ? 'bg-brand text-white' : 'hover:bg-brand-soft text-ink '
                         }`}
                       >
                         <span className="text-sm font-medium">{s.number}. {isArabic ? s.arabic : s.name}</span>
-                        <span className={`text-xs shrink-0 ${isSelected ? 'text-white/70' : 'text-[#707974] dark:text-gray-400'}`}>
+                        <span className={`text-xs shrink-0 ${isSelected ? 'text-white/70' : 'text-muted '}`}>
                           {t('settings.cycleStartPage', { page: s.start })}
                         </span>
                       </button>
@@ -385,7 +385,7 @@ export default function Onboarding() {
               )}
 
               {customStartPage && (
-                <p className="text-xs text-[#004f35] dark:text-emerald-400 font-medium">
+                <p className="text-xs text-brand-ink font-medium">
                   ✓ {t('onboarding.directionCustomSelected', { page: customStartPage })}
                 </p>
               )}
@@ -394,17 +394,17 @@ export default function Onboarding() {
         </section>
 
         {/* Navigation */}
-        <div className="mt-auto pt-6 flex justify-between items-center border-t border-[#dce2f3] dark:border-gray-700">
+        <div className="mt-auto pt-6 flex justify-between items-center border-t border-line ">
           <button
             onClick={() => setStep(1)}
-            className="text-sm text-[#404944] dark:text-gray-400 hover:text-[#003527] dark:hover:text-gray-200 transition-colors flex items-center gap-2 px-4 py-3 rounded-lg hover:bg-[#e7eefe] dark:hover:bg-gray-800"
+            className="text-sm text-ink-2 hover:text-ink transition-colors flex items-center gap-2 px-4 py-3 rounded-lg hover:bg-subtle "
           >
             <span className="inline-block rtl:rotate-180" aria-hidden="true">←</span> {t('onboarding.back')}
           </button>
           <button
             onClick={() => setStep(3)}
             disabled={hasRangeErrors || (direction === 'custom' && !customStartPage)}
-            className="bg-[#003527] text-white px-8 py-4 rounded-xl text-sm font-medium hover:bg-[#064e3b] transition-colors flex items-center gap-2 shadow-sm disabled:opacity-50"
+            className="bg-brand text-white px-8 py-4 rounded-xl text-sm font-medium hover:bg-brand-hover transition-colors flex items-center gap-2 shadow-sm disabled:opacity-50"
           >
             {t('onboarding.continue')} <span className="inline-block rtl:rotate-180">→</span>
           </button>
@@ -417,21 +417,21 @@ export default function Onboarding() {
   // A page of its own while it shows, so it gets what every page has: the
   // main landmark the skip link points at, and an h1 (M-12).
   if (generatingPlan) return (
-    <div className="min-h-screen bg-[#f9f9ff] dark:bg-gray-900 sacred-pattern flex items-center justify-center p-6">
-      <main id="main-content" className="bg-white dark:bg-gray-800 rounded-2xl sacred-shadow border border-[#dce2f3] dark:border-gray-700 max-w-sm w-full p-10 flex flex-col items-center text-center gap-8">
+    <div className="min-h-screen bg-canvas sacred-pattern flex items-center justify-center p-6">
+      <main id="main-content" className="bg-surface rounded-2xl sacred-shadow border border-line max-w-sm w-full p-10 flex flex-col items-center text-center gap-8">
         <div className="relative w-20 h-20 flex-shrink-0">
-          <div className="absolute inset-0 rounded-full border-4 border-[#dce2f3] dark:border-gray-700" />
-          <div className="absolute inset-0 rounded-full border-4 border-transparent border-t-[#2D6A4F] animate-spin" />
+          <div className="absolute inset-0 rounded-full border-4 border-line " />
+          <div className="absolute inset-0 rounded-full border-4 border-transparent border-t-brand animate-spin" />
         </div>
         <div>
-          <h1 className="text-xl font-semibold text-[#003527] dark:text-gray-100 mb-4">
+          <h1 className="text-xl font-semibold text-ink mb-4">
             {t('onboarding.buildingPlan')}
           </h1>
           <div className="flex items-center justify-center gap-2">
             {[0, 0.2, 0.4].map((delay) => (
               <span
                 key={delay}
-                className="w-2 h-2 rounded-full bg-[#2D6A4F]"
+                className="w-2 h-2 rounded-full bg-brand"
                 style={{ animation: `dot-bounce 1.4s ease-in-out infinite`, animationDelay: `${delay}s` }}
               />
             ))}
@@ -443,19 +443,19 @@ export default function Onboarding() {
 
   // ── STEP 3 — Review Intensity + Rest Days ─────────────
   if (step === 3) return (
-    <div className="min-h-screen bg-[#f9f9ff] dark:bg-gray-900 sacred-pattern flex flex-col">
+    <div className="min-h-screen bg-canvas sacred-pattern flex flex-col">
       <OnboardingHeader step={3} />
       <main id="main-content" className="flex-1 w-full max-w-[800px] mx-auto px-6 pb-12 flex flex-col gap-8">
         <div className="text-center mb-4">
           <div className="flex items-center justify-center gap-2">
-            <h1 className="text-2xl font-semibold text-[#151c27] dark:text-gray-100">{t('onboarding.customizeTitle')}</h1>
+            <h1 className="text-2xl font-semibold text-ink ">{t('onboarding.customizeTitle')}</h1>
             <InfoHint text={t('onboarding.customizeDesc')} label={t('onboarding.customizeTitle')} />
           </div>
         </div>
 
-        <div className="bg-white dark:bg-gray-800 rounded-xl sacred-shadow border border-[#dce2f3] dark:border-gray-700 p-6">
+        <div className="bg-surface rounded-xl sacred-shadow border border-line p-6">
           <div className="flex items-center gap-1.5 mb-4">
-            <h2 className="font-semibold text-[#151c27] dark:text-gray-100">{t('onboarding.reviewIntensity')}</h2>
+            <h2 className="font-semibold text-ink ">{t('onboarding.reviewIntensity')}</h2>
             <InfoHint text={t('onboarding.reviewIntensityDesc')} label={t('onboarding.reviewIntensity')} size="xs" />
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -467,19 +467,19 @@ export default function Onboarding() {
                   onChange={() => setReviewIntensity(value)} className="sr-only" />
                 <div className={`p-4 rounded-xl border-2 transition-all h-full ${
                   reviewIntensity === value
-                    ? 'border-[#fe932c] bg-[#f9f9ff] dark:bg-gray-700/50 shadow-sm'
-                    : 'border-[#bfc9c3] dark:border-gray-600 bg-[#f9f9ff] dark:bg-gray-700/30'
+                    ? 'border-review bg-subtle shadow-sm'
+                    : 'border-line-strong bg-subtle '
                 }`}>
                   <div className="flex justify-between items-center mb-2">
-                    <span className={`font-medium ${reviewIntensity === value ? 'text-[#904d00]' : 'text-[#151c27] dark:text-gray-200'}`}>{t(labelKey)}</span>
-                    <span className={`text-sm ${reviewIntensity === value ? 'text-[#fe932c]' : 'text-[#bfc9c3] dark:text-gray-500'}`}>
+                    <span className={`font-medium ${reviewIntensity === value ? 'text-review-ink' : 'text-ink '}`}>{t(labelKey)}</span>
+                    <span className={`text-sm ${reviewIntensity === value ? 'text-review' : 'text-muted '}`}>
                       {reviewIntensity === value ? '●' : '○'}
                     </span>
                   </div>
                   {estimate != null && (
-                    <p className="text-xs font-semibold text-[#904d00] dark:text-amber-400 mb-1">{t('settings.intensityEstimate', { count: estimate })}</p>
+                    <p className="text-xs font-semibold text-review-ink mb-1">{t('settings.intensityEstimate', { count: estimate })}</p>
                   )}
-                  <p className="text-xs text-[#404944] dark:text-gray-400 leading-relaxed">{t(descKey)}</p>
+                  <p className="text-xs text-ink-2 leading-relaxed">{t(descKey)}</p>
                 </div>
               </label>
               );
@@ -490,37 +490,37 @@ export default function Onboarding() {
                 onChange={() => setReviewIntensity('fixed')} className="sr-only" />
               <div className={`p-4 rounded-xl border-2 transition-all h-full ${
                 reviewIntensity === 'fixed'
-                  ? 'border-[#fe932c] bg-[#f9f9ff] dark:bg-gray-700/50 shadow-sm'
-                  : 'border-[#bfc9c3] dark:border-gray-600 bg-[#f9f9ff] dark:bg-gray-700/30'
+                  ? 'border-review bg-subtle shadow-sm'
+                  : 'border-line-strong bg-subtle '
               }`}>
                 <div className="flex justify-between items-center mb-2">
-                  <span className={`font-medium ${reviewIntensity === 'fixed' ? 'text-[#904d00]' : 'text-[#151c27] dark:text-gray-200'}`}>{t('settings.modeFixed')}</span>
-                  <span className={`text-sm ${reviewIntensity === 'fixed' ? 'text-[#fe932c]' : 'text-[#bfc9c3] dark:text-gray-500'}`}>
+                  <span className={`font-medium ${reviewIntensity === 'fixed' ? 'text-review-ink' : 'text-ink '}`}>{t('settings.modeFixed')}</span>
+                  <span className={`text-sm ${reviewIntensity === 'fixed' ? 'text-review' : 'text-muted '}`}>
                     {reviewIntensity === 'fixed' ? '●' : '○'}
                   </span>
                 </div>
-                <p className="text-xs text-[#404944] dark:text-gray-400 leading-relaxed">{t('onboarding.fixedReviewDesc')}</p>
+                <p className="text-xs text-ink-2 leading-relaxed">{t('onboarding.fixedReviewDesc')}</p>
               </div>
             </label>
           </div>
 
           {reviewIntensity === 'fixed' && (
-            <div className="mt-4 flex items-center justify-between gap-4 p-4 bg-[#f9f9ff] dark:bg-gray-700/30 rounded-xl border border-[#bfc9c3] dark:border-gray-600">
+            <div className="mt-4 flex items-center justify-between gap-4 p-4 bg-subtle rounded-xl border border-line-strong ">
               <div className="min-w-0">
-                <p id="onboarding-fixed-review-label" className="text-sm font-medium text-[#151c27] dark:text-gray-200">{t('onboarding.fixedReviewLabel')}</p>
-                <p id="onboarding-fixed-review-hint" className="text-xs text-[#707974] dark:text-gray-400">{t('onboarding.fixedReviewHint')}</p>
+                <p id="onboarding-fixed-review-label" className="text-sm font-medium text-ink ">{t('onboarding.fixedReviewLabel')}</p>
+                <p id="onboarding-fixed-review-hint" className="text-xs text-muted ">{t('onboarding.fixedReviewHint')}</p>
               </div>
               <input type="number" min="1" max="40" value={fixedReviewValue}
                 aria-labelledby="onboarding-fixed-review-label" aria-describedby="onboarding-fixed-review-hint"
                 onChange={e => { const n = parseInt(e.target.value, 10); if (!isNaN(n) && n >= 1 && n <= 40) setFixedReviewValue(n); }}
-                className="w-16 shrink-0 border border-[#bfc9c3] dark:border-gray-600 rounded-lg px-2 py-1.5 text-sm text-center bg-[#f0f3ff] dark:bg-gray-700 text-[#151c27] dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-[#003527]" />
+                className="w-16 shrink-0 border border-line-strong rounded-lg px-2 py-1.5 text-sm text-center bg-subtle text-ink focus:outline-none focus:ring-2 focus:ring-brand" />
             </div>
           )}
         </div>
 
-        <div className="bg-white dark:bg-gray-800 rounded-xl sacred-shadow border border-[#dce2f3] dark:border-gray-700 p-6">
+        <div className="bg-surface rounded-xl sacred-shadow border border-line p-6">
           <div className="flex items-center gap-1.5 mb-4">
-            <h2 className="font-semibold text-[#151c27] dark:text-gray-100">{t('onboarding.restDays')}</h2>
+            <h2 className="font-semibold text-ink ">{t('onboarding.restDays')}</h2>
             <InfoHint text={t('onboarding.restDaysDesc')} label={t('onboarding.restDays')} size="xs" />
           </div>
           <div className="flex flex-wrap gap-4">
@@ -530,19 +530,19 @@ export default function Onboarding() {
                   type="checkbox"
                   checked={!offDays.includes(i)}
                   onChange={() => toggleOffDay(i)}
-                  className="w-5 h-5 rounded border-[#707974] accent-[#003527] cursor-pointer"
+                  className="w-5 h-5 rounded border-line-strong accent-brand cursor-pointer"
                 />
-                <span className="font-medium text-[#151c27] dark:text-gray-200">{t(labelKey)}</span>
+                <span className="font-medium text-ink ">{t(labelKey)}</span>
               </label>
             ))}
           </div>
-          <p className="text-xs text-[#707974] dark:text-gray-400 mt-2">
+          <p className="text-xs text-muted mt-2">
             {t('onboarding.availableDaysHint', { count: 7 - offDays.length })}
           </p>
         </div>
 
-        <div className="flex justify-between items-center border-t border-[#dce2f3] dark:border-gray-700 pt-6">
-          <button onClick={() => setStep(2)} className="text-sm text-[#404944] dark:text-gray-400 hover:text-[#003527] dark:hover:text-gray-200 transition-colors flex items-center gap-2 px-4 py-3 rounded-lg hover:bg-[#e7eefe] dark:hover:bg-gray-800">
+        <div className="flex justify-between items-center border-t border-line pt-6">
+          <button onClick={() => setStep(2)} className="text-sm text-ink-2 hover:text-ink transition-colors flex items-center gap-2 px-4 py-3 rounded-lg hover:bg-subtle ">
             <span className="inline-block rtl:rotate-180" aria-hidden="true">←</span> {t('onboarding.back')}
           </button>
           <button
@@ -550,7 +550,7 @@ export default function Onboarding() {
               setGeneratingPlan(true);
               setTimeout(() => { setGeneratingPlan(false); setStep(4); }, 2500);
             }}
-            className="bg-[#003527] text-white px-8 py-4 rounded-xl text-sm font-medium hover:bg-[#064e3b] transition-colors flex items-center gap-2 shadow-sm"
+            className="bg-brand text-white px-8 py-4 rounded-xl text-sm font-medium hover:bg-brand-hover transition-colors flex items-center gap-2 shadow-sm"
           >
             {t('onboarding.generate')} <span className="inline-block rtl:rotate-180">→</span>
           </button>
@@ -564,29 +564,29 @@ export default function Onboarding() {
   const offDayLabel = offDays.length > 0 ? offDays.map(d => t(`onboarding.dayName${d}`)).join(', ') : '—';
 
   return (
-    <div className="min-h-screen bg-[#f9f9ff] dark:bg-gray-900 sacred-pattern flex flex-col">
+    <div className="min-h-screen bg-canvas sacred-pattern flex flex-col">
       <OnboardingHeader step={4} />
       <main id="main-content" className="flex-1 w-full max-w-[800px] mx-auto px-6 pb-12 flex flex-col gap-8">
         <div className="text-center">
-          <div className="w-16 h-16 bg-amber-50 dark:bg-amber-900/20 border-2 border-amber-200 dark:border-amber-700/40 rounded-2xl flex items-center justify-center mx-auto mb-4">
+          <div className="w-16 h-16 bg-review-soft border-2 border-review-line rounded-2xl flex items-center justify-center mx-auto mb-4">
             <span className="text-3xl">⭐</span>
           </div>
-          <h1 className="text-2xl font-semibold text-[#151c27] dark:text-gray-100">{t('onboarding.planReady')} ✨</h1>
-          <p className="text-sm text-[#404944] dark:text-gray-400 mt-2 max-w-md mx-auto">
+          <h1 className="text-2xl font-semibold text-ink ">{t('onboarding.planReady')} ✨</h1>
+          <p className="text-sm text-ink-2 mt-2 max-w-md mx-auto">
             {t('onboarding.planReadyBody')}
           </p>
         </div>
 
         <div className="grid grid-cols-2 gap-3">
-          <div className="bg-[#003527] rounded-2xl p-5 text-white">
+          <div className="bg-brand rounded-2xl p-5 text-white">
             <p className="text-xs font-semibold uppercase tracking-wide text-[#80bea6] mb-1">{t('onboarding.estimatedCompletion')}</p>
             <p className="text-4xl font-bold">{estimateDisplay ? `${estimateDisplay.value}` : '—'}</p>
             <p className="text-sm text-[#80bea6] capitalize">{estimateDisplay ? t(estimateDisplay.unitKey, { count: estimateDisplay.value }) : t('onboarding.timeMonths', { count: 5 })}</p>
           </div>
-          <div className="bg-white dark:bg-gray-800 rounded-2xl border border-[#dce2f3] dark:border-gray-700 p-5 sacred-shadow">
-            <p className="text-xs font-semibold uppercase tracking-wide text-[#404944] dark:text-gray-400 mb-1">{t('onboarding.targetGoalLabel')}</p>
-            <p className="text-3xl font-bold text-[#151c27] dark:text-gray-100">{t('onboarding.entireQuran')}</p>
-            <p className="text-sm text-[#404944] dark:text-gray-400">{t('onboarding.quranPages')}</p>
+          <div className="bg-surface rounded-2xl border border-line p-5 sacred-shadow">
+            <p className="text-xs font-semibold uppercase tracking-wide text-ink-2 mb-1">{t('onboarding.targetGoalLabel')}</p>
+            <p className="text-3xl font-bold text-ink ">{t('onboarding.entireQuran')}</p>
+            <p className="text-sm text-ink-2 ">{t('onboarding.quranPages')}</p>
           </div>
         </div>
 
@@ -597,15 +597,15 @@ export default function Onboarding() {
             { labelKey: 'dashboard.review',                value: reviewIntensity === 'fixed' ? t('dashboard.reviewCount', { count: fixedReviewValue }) : t(INTENSITY_OPTIONS.find(o => o.value === reviewIntensity)?.labelKey ?? 'settings.intensityStandard') },
             { labelKey: 'onboarding.offDaysStat',          value: offDayLabel },
           ].map(({ labelKey, value }) => (
-            <div key={labelKey} className="bg-white dark:bg-gray-800 rounded-xl border border-[#dce2f3] dark:border-gray-700 p-4 text-center sacred-shadow">
-              <p className="text-xs text-[#404944] dark:text-gray-400 mb-1">{t(labelKey)}</p>
-              <p className="text-sm font-bold text-[#064e3b] dark:text-emerald-400">{value}</p>
+            <div key={labelKey} className="bg-surface rounded-xl border border-line p-4 text-center sacred-shadow">
+              <p className="text-xs text-ink-2 mb-1">{t(labelKey)}</p>
+              <p className="text-sm font-bold text-brand-ink ">{value}</p>
             </div>
           ))}
         </div>
 
-        <div className="bg-white dark:bg-gray-800 rounded-xl border border-[#dce2f3] dark:border-gray-700 p-6 sacred-shadow">
-          <h2 className="font-semibold text-[#151c27] dark:text-gray-100 mb-4">{t('onboarding.tipsTitle')}</h2>
+        <div className="bg-surface rounded-xl border border-line p-6 sacred-shadow">
+          <h2 className="font-semibold text-ink mb-4">{t('onboarding.tipsTitle')}</h2>
           <div className="grid sm:grid-cols-2 gap-3">
             {[
               { icon: '🌅', titleKey: 'onboarding.tip1Title', descKey: 'onboarding.tip1Desc' },
@@ -613,25 +613,25 @@ export default function Onboarding() {
               { icon: '🎧', titleKey: 'onboarding.tip3Title', descKey: 'onboarding.tip3Desc' },
               { icon: '🌙', titleKey: 'onboarding.tip4Title', descKey: 'onboarding.tip4Desc' },
             ].map(({ icon, titleKey, descKey }) => (
-              <div key={titleKey} className="flex gap-3 p-3 bg-[#f9f9ff] dark:bg-gray-700/50 rounded-xl">
+              <div key={titleKey} className="flex gap-3 p-3 bg-subtle rounded-xl">
                 <span className="text-xl flex-shrink-0">{icon}</span>
                 <div>
-                  <p className="text-sm font-semibold text-[#151c27] dark:text-gray-200">{t(titleKey)}</p>
-                  <p className="text-xs text-[#404944] dark:text-gray-400 mt-0.5 leading-relaxed">{t(descKey)}</p>
+                  <p className="text-sm font-semibold text-ink ">{t(titleKey)}</p>
+                  <p className="text-xs text-ink-2 mt-0.5 leading-relaxed">{t(descKey)}</p>
                 </div>
               </div>
             ))}
           </div>
         </div>
 
-        <div className="flex justify-between items-center border-t border-[#dce2f3] dark:border-gray-700 pt-6">
-          <button onClick={() => setStep(3)} className="text-sm text-[#404944] dark:text-gray-400 hover:text-[#003527] dark:hover:text-gray-200 transition-colors flex items-center gap-2 px-4 py-3 rounded-lg hover:bg-[#e7eefe] dark:hover:bg-gray-800">
+        <div className="flex justify-between items-center border-t border-line pt-6">
+          <button onClick={() => setStep(3)} className="text-sm text-ink-2 hover:text-ink transition-colors flex items-center gap-2 px-4 py-3 rounded-lg hover:bg-subtle ">
             <span className="inline-block rtl:rotate-180" aria-hidden="true">←</span> {t('onboarding.back')}
           </button>
           <button
             onClick={handleSubmit}
             disabled={submitting}
-            className="bg-[#003527] text-white px-8 py-4 rounded-xl text-sm font-medium hover:bg-[#064e3b] transition-colors flex items-center gap-2 shadow-sm disabled:opacity-60"
+            className="bg-brand text-white px-8 py-4 rounded-xl text-sm font-medium hover:bg-brand-hover transition-colors flex items-center gap-2 shadow-sm disabled:opacity-60"
           >
             {submitting ? t('onboarding.savingBtn') : t('onboarding.startJourney')} <span className="inline-block rtl:rotate-180">→</span>
           </button>

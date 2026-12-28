@@ -73,7 +73,7 @@ describe('MemorizedUnitPicker (M-20)', () => {
     fireEvent.click(tile(1));
     expect(tile(1).getAttribute('aria-pressed')).toBe('false');
     expect(tile(1).textContent).toBe('10%');
-    expect(tile(1).className).toContain('bg-red-50');
+    expect(tile(1).className).toContain('bg-danger-soft');
     // The editor's tiles are read by their text (number and share), not a label.
     expect(tile(1).hasAttribute('aria-label')).toBe(false);
   });

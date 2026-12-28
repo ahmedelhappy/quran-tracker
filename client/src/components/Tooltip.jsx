@@ -21,7 +21,7 @@ import { createPortal } from 'react-dom';
  * inherits the document `dir`, so it reads correctly in Arabic.
  *
  * Usage:
- *   <Tooltip label={t('tooltips.listen')}>
+ *   <Tooltip label={t('tooltips.play')}>
  *     <button>…</button>
  *   </Tooltip>
  */
@@ -87,13 +87,13 @@ export default function Tooltip({ label, children, placement = 'top', className 
           ref={bubbleRef}
           role="tooltip"
           style={{ position: 'fixed', top: pos?.top ?? -9999, left: pos?.left ?? -9999, zIndex: 9999 }}
-          className={`pointer-events-none max-w-[220px] rounded-md bg-gray-900 dark:bg-gray-700 px-2.5 py-1.5 text-xs font-medium leading-snug text-white shadow-lg transition-opacity duration-150 ${
+          className={`pointer-events-none max-w-[220px] rounded-lg bg-ink px-2.5 py-1.5 text-xs font-medium leading-snug text-canvas shadow-lg transition-opacity duration-150 ${
             visible ? 'opacity-100' : 'opacity-0'
           }`}
         >
           {label}
           <span
-            className="absolute w-2 h-2 rotate-45 bg-gray-900 dark:bg-gray-700"
+            className="absolute w-2 h-2 rotate-45 bg-ink"
             style={{
               left: pos ? Math.max(8, Math.min(pos.arrow, 212)) - 4 : '50%',
               [onTop ? 'bottom' : 'top']: -4,
