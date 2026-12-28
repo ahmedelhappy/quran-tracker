@@ -5,7 +5,7 @@ import { test, expect, API, createAccount, signIn, clearOfUtcMidnight } from './
 const DAY_MS = 86400000
 // The labels the app uses: the week plan's date heading, and the Settings
 // checkbox for a weekday. "Today" is the UTC day, as on the server.
-const dayHeading = (date) => date.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', timeZone: 'UTC' })
+const dayHeading = (date) => date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })
 const SHORT_DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
 test('a new daily goal and rest day show up in the week plan', async ({ page, request }, testInfo) => {
@@ -38,11 +38,11 @@ test('a new daily goal and rest day show up in the week plan', async ({ page, re
   expect(user.offDays).toEqual([tomorrow.getUTCDay()])
 
   await page.goto('/dashboard')
-  await page.getByRole('button', { name: 'This Week' }).click()
+  await page.getByRole('button', { name: 'This week' }).click()
 
-  const dayCard = (date) => page.locator('div.overflow-hidden', { has: page.getByText(dayHeading(date), { exact: true }) })
+  const dayCard = (date) => page.getByTestId('week-day').filter({ has: page.getByText(dayHeading(date), { exact: true }) })
   await expect(dayCard(new Date(now))).toContainText('Pages 1, 2')
-  await expect(dayCard(tomorrow)).toContainText('Rest Day')
+  await expect(dayCard(tomorrow)).toContainText('Rest day')
   await expect(dayCard(tomorrow)).not.toContainText('Pages')
   // The rest day does not eat pages: the plan picks up where today left off.
   await expect(dayCard(dayAfter)).toContainText('Pages 3, 4')

@@ -9,12 +9,14 @@ import {
 import { playChime, unlockChime } from '../services/chime';
 import { toArabicDigits } from '../utils/formatNumber';
 import Tooltip from './Tooltip';
+import Segmented from './ui/Segmented';
+import { buttonCls, TOUCH } from './ui/styles';
 
 // The time tool: a stopwatch, a countdown and a clock over the app's ONE shared
 // timer (services/timerStore.js), so the Library's sidebar and the Dashboard
 // card are two views of the same run. Minimal by default — mode, readout,
 // start / pause / reset and the countdown's presets — with everything else
-// behind an "Advanced" toggle.
+// behind "Options".
 
 const MODES = ['stopwatch', 'timer', 'clock'];
 const MODE_ICONS = { stopwatch: LuTimer, timer: LuHourglass, clock: LuClock };
@@ -30,7 +32,7 @@ const useDigits = () => {
 const isLive = (s) => s.mode === 'clock' || s.stopwatch.startedAt != null || s.timer.run?.startedAt != null;
 
 // ── Readout ─────────────────────────────────────────────────────────────────
-function Readout({ mode, done, big }) {
+function Readout({ mode, done }) {
   const { isArabic, digits } = useDigits();
   const state = useTimerState();
   const text = useTimerValue((s, st, now) => {
@@ -49,11 +51,7 @@ function Readout({ mode, done, big }) {
       role="timer"
       aria-atomic="true"
       dir={mode === 'clock' ? undefined : 'ltr'}
-      className={`font-semibold tabular-nums leading-none tracking-tight ${big ? 'text-4xl' : 'text-[32px]'} ${
-        done
-          ? 'text-amber-600 dark:text-amber-400 timer-done'
-          : 'text-[#003527] dark:text-gray-100'
-      }`}
+      className={`text-[40px] font-semibold tabular-nums leading-none tracking-tight ${done ? 'text-review-ink timer-done' : 'text-ink'}`}
     >
       {text}
     </div>
@@ -76,31 +74,30 @@ function PhaseLabel() {
   if (!key) return null;
   const [kind, n, total] = key.split('|');
   return (
-    <p className="text-[11px] font-semibold uppercase tracking-wider text-[#707974] dark:text-gray-400">
+    <p className="text-[13px] text-muted">
       {t(`timer.phase.${kind}`, { n: digits(n), total: digits(total) })}
     </p>
   );
 }
 
 // ── Small controls ──────────────────────────────────────────────────────────
-const btnBase = 'inline-flex items-center justify-center gap-1.5 text-xs font-semibold rounded-lg px-3 py-2 transition-colors disabled:opacity-40 disabled:cursor-not-allowed';
-const btnPrimary = `${btnBase} bg-[#004f35] text-white hover:bg-[#003527]`;
-const btnSecondary = `${btnBase} border border-[#dce2f3] dark:border-gray-600 text-[#404944] dark:text-gray-300 hover:bg-[#f0f4ff] dark:hover:bg-gray-700`;
-const fieldCls = 'rounded-lg border border-[#dce2f3] dark:border-gray-600 bg-white dark:bg-gray-700 px-2 py-1 text-xs text-center tabular-nums text-[#1A1A1A] dark:text-gray-100 focus:outline-none focus:border-[#004f35] dark:focus:border-emerald-500 disabled:opacity-40';
+const fieldCls = 'h-8 pointer-coarse:h-11 rounded-lg border border-field bg-surface px-1 text-sm text-center tabular-nums text-ink focus:border-brand-ink focus-visible:outline-offset-[-1px]! disabled:opacity-50';
+const chipCls = (on) => `min-h-8 px-2 pointer-coarse:min-h-11 rounded-lg text-[13px] font-semibold tabular-nums border transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
+  on ? 'bg-brand-soft border-brand-line text-brand-ink' : 'border-line text-ink-2 hover:bg-subtle'}`;
 
 function Check({ checked, onChange, label, disabled = false, note }) {
   return (
-    <label className={`flex items-start gap-2 text-xs leading-snug ${disabled ? 'opacity-50' : 'cursor-pointer'}`}>
+    <label className={`flex items-start gap-2.5 py-1 pointer-coarse:py-2.5 text-sm leading-snug ${disabled ? 'opacity-60' : 'cursor-pointer'}`}>
       <input
         type="checkbox"
         checked={checked}
         disabled={disabled}
         onChange={(e) => onChange(e.target.checked)}
-        className="mt-0.5 w-3.5 h-3.5 shrink-0 accent-[#004f35] dark:accent-emerald-500"
+        className="w-[18px] h-[18px] shrink-0 accent-brand"
       />
-      <span className="text-[#404944] dark:text-gray-300">
+      <span className="text-ink">
         {label}
-        {note && <span className="block text-[11px] text-[#707974] dark:text-gray-500 mt-0.5">{note}</span>}
+        {note && <span className="block text-[13px] text-muted mt-0.5">{note}</span>}
       </span>
     </label>
   );
@@ -133,7 +130,7 @@ function NumberField({ value, min, max, onCommit, label, disabled, className = '
 }
 
 // ── Countdown presets + custom duration ─────────────────────────────────────
-function DurationPicker({ locked }) {
+function DurationPicker() {
   const { t } = useTranslation();
   const { digits } = useDigits();
   const store = useTimerStore();
@@ -148,6 +145,10 @@ function DurationPicker({ locked }) {
     setPendingFor(timer.duration);
     setPending(null);
   }
+  // The two fields show when asked for, and whenever the duration is not one of
+  // the presets (there would be nothing on screen to say what it is).
+  const [customOpen, setCustomOpen] = useState(false);
+  const custom = customOpen || !PRESET_MINUTES.includes(timer.duration / 60000);
   const minutes = pending?.m ?? Math.floor(timer.duration / 60000);
   const seconds = pending?.s ?? Math.floor((timer.duration % 60000) / 1000);
   const set = (m, s) => {
@@ -156,36 +157,39 @@ function DurationPicker({ locked }) {
   };
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex items-center gap-1" role="group" aria-label={t('timer.presets')}>
+      <div className="grid grid-cols-[repeat(4,minmax(0,1fr))_auto] gap-1.5" role="group" aria-label={t('timer.presets')}>
         {PRESET_MINUTES.map((m) => (
           <button
             key={m}
             type="button"
-            disabled={locked}
-            onClick={() => store.setDuration(m * 60000)}
-            aria-pressed={timer.duration === m * 60000}
+            onClick={() => { setCustomOpen(false); store.setDuration(m * 60000); }}
+            aria-pressed={!custom && timer.duration === m * 60000}
             aria-label={t('timer.presetLabel', { count: m, n: digits(m) })}
-            className={`flex-1 min-w-9 text-xs font-semibold rounded-md px-2 py-1 transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
-              timer.duration === m * 60000
-                ? 'bg-[#e6f0ea] dark:bg-emerald-900/40 text-[#004f35] dark:text-emerald-300 ring-1 ring-[#004f35]/30 dark:ring-emerald-500/40'
-                : 'text-[#404944] dark:text-gray-300 bg-[#f0f4ff] dark:bg-gray-700/60 hover:bg-[#e3e9f8] dark:hover:bg-gray-700'
-            }`}
+            className={chipCls(!custom && timer.duration === m * 60000)}
           >
             {digits(m)}
           </button>
         ))}
-        <span className="text-[11px] text-[#707974] dark:text-gray-500 ms-1">{t('timer.minShort')}</span>
+        <button
+          type="button"
+          onClick={() => setCustomOpen(!custom)}
+          aria-expanded={custom}
+          className={chipCls(custom)}
+        >
+          {t('timer.custom')}
+        </button>
       </div>
-      <div className="flex items-center gap-1.5 text-xs text-[#707974] dark:text-gray-400">
-        <span>{t('timer.custom')}</span>
-        <span className="inline-flex items-center gap-1" dir="ltr">
-          <NumberField value={minutes} min={0} max={MAX_DURATION_MS / 60000 - 1} disabled={locked}
-            label={t('timer.customMinutes')} onCommit={(m) => set(m, seconds)} />
-          <span aria-hidden="true">:</span>
-          <NumberField value={String(seconds).padStart(2, '0')} min={0} max={59} disabled={locked}
-            label={t('timer.customSeconds')} onCommit={(s) => set(minutes, s)} />
-        </span>
-      </div>
+      {custom && (
+        <div className="flex items-center justify-center gap-2 text-sm text-muted">
+          <span className="inline-flex items-center gap-1" dir="ltr">
+            <NumberField value={minutes} min={0} max={MAX_DURATION_MS / 60000 - 1}
+              label={t('timer.customMinutes')} onCommit={(m) => set(m, seconds)} />
+            <span aria-hidden="true">:</span>
+            <NumberField value={String(seconds).padStart(2, '0')} min={0} max={59}
+              label={t('timer.customSeconds')} onCommit={(s) => set(minutes, s)} />
+          </span>
+        </div>
+      )}
     </div>
   );
 }
@@ -215,15 +219,15 @@ function AdvancedPanel({ id, showRecitationOption }) {
   };
 
   const iv = settings.intervals;
-  const sectionCls = 'flex flex-col gap-2 py-3 first:pt-0 last:pb-0';
-  const headCls = 'text-[10px] font-bold uppercase tracking-widest text-[#707974] dark:text-gray-500';
+  const sectionCls = 'flex flex-col gap-1 py-3 first:pt-0 last:pb-0';
+  const headCls = 'text-[13px] font-semibold text-muted';
   return (
-    <div id={id} className="flex flex-col divide-y divide-[#dce2f3] dark:divide-gray-700">
+    <div id={id} className="flex flex-col divide-y divide-line border-t border-line pt-3">
       <div className={sectionCls}>
         <span className={headCls}>{t('timer.adv.sound')}</span>
         <Check checked={settings.chime} onChange={(v) => set({ chime: v })} label={t('timer.adv.chime')} />
         <div className="flex items-center gap-2">
-          <FiVolume2 className="w-3.5 h-3.5 shrink-0 text-[#707974] dark:text-gray-500" aria-hidden="true" />
+          <FiVolume2 className="w-4 h-4 shrink-0 text-muted" aria-hidden="true" />
           <input
             type="range"
             min="0"
@@ -234,13 +238,13 @@ function AdvancedPanel({ id, showRecitationOption }) {
             onChange={(e) => set({ volume: Number(e.target.value) / 100 })}
             aria-label={t('timer.adv.volume')}
             aria-valuetext={`${digits(Math.round(settings.volume * 100))}%`}
-            className="flex-1 min-w-0 accent-[#004f35] dark:accent-emerald-500 disabled:opacity-40"
+            className="flex-1 min-w-0 accent-brand disabled:opacity-40"
           />
           <button
             type="button"
             disabled={!settings.chime}
             onClick={() => { unlockChime(); playChime({ kind: 'end', volume: settings.volume }); }}
-            className="shrink-0 text-xs font-medium text-[#004f35] dark:text-emerald-400 hover:underline underline-offset-2 disabled:opacity-40 disabled:no-underline"
+            className={`shrink-0 min-h-8 px-1 text-sm font-semibold text-brand-ink hover:underline underline-offset-2 disabled:opacity-50 disabled:no-underline ${TOUCH}`}
           >
             {t('timer.adv.test')}
           </button>
@@ -257,7 +261,7 @@ function AdvancedPanel({ id, showRecitationOption }) {
           note={timer.run != null ? t('timer.adv.nextRun') : null}
         />
         {iv.enabled && (
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-[#404944] dark:text-gray-300">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-ink-2">
             <label className="inline-flex items-center gap-1.5">
               {t('timer.adv.breakMin')}
               <NumberField value={iv.breakMin} min={1} max={120} disabled={timer.run != null}
@@ -268,7 +272,7 @@ function AdvancedPanel({ id, showRecitationOption }) {
               <NumberField value={iv.rounds} min={1} max={20} disabled={timer.run != null}
                 label={t('timer.adv.rounds')} onCommit={(n) => set({ intervals: { rounds: n } })} />
             </label>
-            <p className="w-full text-[11px] text-[#707974] dark:text-gray-500">
+            <p className="w-full text-[13px] text-muted">
               {t('timer.adv.intervalsSummary', {
                 focus: digits(formatDuration(timer.duration)),
                 brk: digits(iv.breakMin),
@@ -304,10 +308,9 @@ function AdvancedPanel({ id, showRecitationOption }) {
 }
 
 // ── The tool ────────────────────────────────────────────────────────────────
-// layout 'stack' — the Library sidebar's narrow column; 'row' — the Dashboard
-// card, laid out across. `showRecitationOption` offers "pause the recitation"
-// where there is one (the Library).
-export default function TimeTool({ layout = 'stack', showRecitationOption = false }) {
+// `showRecitationOption` offers "pause the recitation" where there is one (the
+// Library).
+export default function TimeTool({ showRecitationOption = false }) {
   const { t } = useTranslation();
   const store = useTimerStore();
   const state = useTimerState();
@@ -319,126 +322,81 @@ export default function TimeTool({ layout = 'stack', showRecitationOption = fals
   const swRunning = state.stopwatch.startedAt != null;
   const swTouched = swRunning || state.stopwatch.accumulated > 0;
   const done = mode === 'timer' && status === 'done';
-  const row = layout === 'row';
 
-  const modeSwitch = (
-    <div
-      className={`grid grid-cols-3 gap-1 rounded-lg border border-[#dce2f3] dark:border-gray-600 p-1 ${row ? 'sm:grid-cols-[repeat(3,max-content)]' : ''}`}
-      role="group"
-      aria-label={t('timer.modeLabel')}
-    >
-      {MODES.map((m) => {
-        const Icon = MODE_ICONS[m];
-        return (
-          <button
-            key={m}
-            type="button"
-            onClick={() => store.setMode(m)}
-            aria-pressed={mode === m}
-            className={`inline-flex items-center justify-center gap-1 text-xs font-semibold rounded-md px-1.5 py-1.5 transition-colors ${
-              mode === m ? 'bg-[#004f35] text-white' : 'text-[#404944] dark:text-gray-300 hover:bg-[#f0f4ff] dark:hover:bg-gray-700'
-            }`}
-          >
-            {/* The sidebar's column has room for the three words, not the
-                words AND their icons ("Stopwatch" was cut short). */}
-            {row && <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />}
-            <span className="truncate">{t(`timer.mode.${m}`)}</span>
-          </button>
-        );
-      })}
-    </div>
+  // One main button; Reset joins it once there is something to reset.
+  const primary = (Icon, label, onClick) => (
+    <button type="button" onClick={onClick} className={buttonCls({ size: 'sm', className: 'flex-1' })}>
+      <Icon className="w-4 h-4" aria-hidden="true" /> {label}
+    </button>
+  );
+  const secondary = (label, onClick) => (
+    <button type="button" onClick={onClick} className={buttonCls({ size: 'sm', variant: 'secondary', className: 'flex-1' })}>
+      <FiRotateCcw className="w-4 h-4" aria-hidden="true" /> {label}
+    </button>
   );
 
   let controls = null;
   if (mode === 'stopwatch') {
     controls = (
       <>
-        <button type="button" onClick={() => (swRunning ? store.pauseStopwatch() : store.startStopwatch())} className={`${btnPrimary} flex-1`}>
-          {swRunning ? <FiPause className="w-3.5 h-3.5" /> : <FiPlay className="w-3.5 h-3.5" />}
-          {swRunning ? t('timer.pause') : swTouched ? t('timer.resume') : t('timer.start')}
-        </button>
-        <button type="button" onClick={() => store.resetStopwatch()} disabled={!swTouched} className={`${btnSecondary} flex-1`}>
-          <FiRotateCcw className="w-3.5 h-3.5" /> {t('timer.reset')}
-        </button>
+        {primary(
+          swRunning ? FiPause : FiPlay,
+          swRunning ? t('timer.pause') : swTouched ? t('timer.resume') : t('timer.start'),
+          () => (swRunning ? store.pauseStopwatch() : store.startStopwatch()),
+        )}
+        {swTouched && secondary(t('timer.reset'), () => store.resetStopwatch())}
       </>
     );
   } else if (mode === 'timer') {
     controls = done ? (
       <>
-        <button type="button" onClick={() => store.resetTimer()} className={`${btnPrimary} flex-1`}>
-          <FiX className="w-3.5 h-3.5" /> {t('timer.dismiss')}
-        </button>
-        <button type="button" onClick={() => { store.resetTimer(); store.startTimer(); }} className={`${btnSecondary} flex-1`}>
-          <FiRotateCcw className="w-3.5 h-3.5" /> {t('timer.restart')}
-        </button>
+        {primary(FiX, t('timer.dismiss'), () => store.resetTimer())}
+        {secondary(t('timer.restart'), () => { store.resetTimer(); store.startTimer(); })}
       </>
     ) : (
       <>
-        <button type="button" onClick={() => (status === 'running' ? store.pauseTimer() : store.startTimer())} className={`${btnPrimary} flex-1`}>
-          {status === 'running' ? <FiPause className="w-3.5 h-3.5" /> : <FiPlay className="w-3.5 h-3.5" />}
-          {status === 'running' ? t('timer.pause') : status === 'paused' ? t('timer.resume') : t('timer.start')}
-        </button>
-        <button type="button" onClick={() => store.resetTimer()} disabled={status === 'idle'} className={`${btnSecondary} flex-1`}>
-          <FiRotateCcw className="w-3.5 h-3.5" /> {t('timer.reset')}
-        </button>
+        {primary(
+          status === 'running' ? FiPause : FiPlay,
+          status === 'running' ? t('timer.pause') : status === 'paused' ? t('timer.resume') : t('timer.start'),
+          () => (status === 'running' ? store.pauseTimer() : store.startTimer()),
+        )}
+        {status !== 'idle' && secondary(t('timer.reset'), () => store.resetTimer())}
       </>
-    );
-  }
-
-  const readoutBlock = (
-    <div className={`flex flex-col gap-1.5 ${row ? 'items-start min-w-34' : 'items-center py-1'}`}>
-      <Readout mode={mode} done={done} big={row} />
-      {mode === 'timer' && !done && <PhaseLabel />}
-      {done && (
-        <p className="inline-flex items-center gap-1 text-xs font-semibold text-amber-700 dark:text-amber-300">
-          <FiBell className="w-3.5 h-3.5" aria-hidden="true" /> {t('timer.ended.done')}
-        </p>
-      )}
-    </div>
-  );
-
-  const advancedToggle = (
-    <button
-      type="button"
-      onClick={() => store.updateSettings({ advancedOpen: !settings.advancedOpen })}
-      aria-expanded={settings.advancedOpen}
-      aria-controls={advancedId}
-      className="inline-flex items-center gap-1 self-start text-xs font-medium text-[#707974] dark:text-gray-400 hover:text-[#004f35] dark:hover:text-emerald-400 transition-colors"
-    >
-      {t('timer.advanced')}
-      <FiChevronDown className={`w-3.5 h-3.5 transition-transform ${settings.advancedOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
-    </button>
-  );
-
-  const advanced = settings.advancedOpen && (
-    <div className={`rounded-lg border border-[#dce2f3] dark:border-gray-700 p-3 ${row ? 'md:max-w-xl' : ''}`}>
-      <AdvancedPanel id={advancedId} showRecitationOption={showRecitationOption} />
-    </div>
-  );
-
-  if (row) {
-    return (
-      <div className="flex flex-col gap-3">
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-          <div className="w-full sm:w-auto">{modeSwitch}</div>
-          {readoutBlock}
-          {controls && <div className="flex items-center gap-2 w-full sm:w-auto sm:min-w-52">{controls}</div>}
-          {mode === 'timer' && <div className="w-full sm:w-auto"><DurationPicker locked={state.timer.run != null} /></div>}
-          <div className="sm:ms-auto">{advancedToggle}</div>
-        </div>
-        {advanced}
-      </div>
     );
   }
 
   return (
     <div className="flex flex-col gap-3">
-      {modeSwitch}
-      {readoutBlock}
+      <Segmented
+        full
+        size="sm"
+        label={t('timer.modeLabel')}
+        value={mode}
+        onChange={(m) => store.setMode(m)}
+        options={MODES.map((m) => ({ value: m, label: t(`timer.mode.${m}`) }))}
+      />
+      <div className="flex flex-col items-center gap-1.5 py-2">
+        <Readout mode={mode} done={done} />
+        {mode === 'timer' && !done && <PhaseLabel />}
+        {done && (
+          <p className="inline-flex items-center gap-1.5 text-sm font-semibold text-review-ink">
+            <FiBell className="w-4 h-4" aria-hidden="true" /> {t('timer.ended.done')}
+          </p>
+        )}
+      </div>
+      {mode === 'timer' && state.timer.run == null && <DurationPicker />}
       {controls && <div className="flex items-center gap-2">{controls}</div>}
-      {mode === 'timer' && <DurationPicker locked={state.timer.run != null} />}
-      {advancedToggle}
-      {advanced}
+      <button
+        type="button"
+        onClick={() => store.updateSettings({ advancedOpen: !settings.advancedOpen })}
+        aria-expanded={settings.advancedOpen}
+        aria-controls={settings.advancedOpen ? advancedId : undefined}
+        className={`inline-flex items-center gap-1 self-start min-h-8 text-[13px] font-medium text-muted hover:text-ink transition-colors ${TOUCH}`}
+      >
+        {t('timer.advanced')}
+        <FiChevronDown className={`w-4 h-4 transition-transform ${settings.advancedOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
+      </button>
+      {settings.advancedOpen && <AdvancedPanel id={advancedId} showRecitationOption={showRecitationOption} />}
     </div>
   );
 }
@@ -464,12 +422,10 @@ export function TimerSummary({ onlyLive = false }) {
   if (onlyLive && ((status !== 'running' && status !== 'done') || which === 'clock')) return null;
   const Icon = MODE_ICONS[which];
   const tone = status === 'done'
-    ? 'text-amber-700 dark:text-amber-300'
-    : status === 'running'
-      ? 'text-[#004f35] dark:text-emerald-400'
-      : 'text-[#707974] dark:text-gray-400';
+    ? 'text-review-ink'
+    : status === 'running' ? 'text-brand-ink' : 'text-muted';
   return (
-    <span className={`inline-flex items-center gap-1 text-xs font-semibold tabular-nums ${tone}`}>
+    <span className={`inline-flex items-center gap-1 text-[13px] font-medium tabular-nums ${tone}`}>
       {status === 'running' && <span className="w-1.5 h-1.5 rounded-full bg-current timer-live-dot" aria-hidden="true" />}
       {status === 'done' ? <FiBell className="w-3.5 h-3.5" aria-hidden="true" /> : <Icon className="w-3.5 h-3.5" aria-hidden="true" />}
       <span dir={which === 'clock' ? undefined : 'ltr'}>{status === 'done' ? t('timer.ended.short') : text}</span>
@@ -508,8 +464,8 @@ export function TimerEdgeIndicator({ onOpen, top }) {
           data-testid="timer-edge-indicator"
           className={`inline-flex flex-col items-center gap-1 w-6 py-2 rounded-e-lg border border-s-0 shadow-md backdrop-blur transition-colors ${
             status === 'done'
-              ? 'bg-amber-50/95 dark:bg-amber-900/60 border-amber-300 dark:border-amber-700 text-amber-700 dark:text-amber-300 timer-done'
-              : 'bg-white/95 dark:bg-gray-800/95 border-[#dce2f3] dark:border-gray-700 text-[#004f35] dark:text-emerald-400 hover:bg-white dark:hover:bg-gray-700'
+              ? 'bg-review-soft border-review-line text-review-ink timer-done'
+              : 'bg-surface/95 border-line text-brand-ink hover:bg-surface '
           }`}
         >
           <Icon className="w-3 h-3 shrink-0" aria-hidden="true" />
