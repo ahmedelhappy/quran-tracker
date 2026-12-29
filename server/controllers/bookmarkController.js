@@ -1,189 +1,127 @@
-const mongoose = require('mongoose');
 const Bookmark = require('../models/Bookmark');
-const { serverError, logError } = require('../utils/errorResponse');
+const { handle } = require('../middleware/handle');
+const { isDuplicateKey } = require('../utils/errorResponse');
+const { badRequest, conflict, notFound } = require('../utils/httpError');
+const { ownDocument } = require('../utils/ownDocument');
+const { requirePage } = require('../utils/pageNumbers');
 
 // A generous ceiling so the list stays manageable (and can't be abused).
 const MAX_BOOKMARKS = 100;
+const MAX_LABEL_LENGTH = 50;
+const ANY_CASE = { locale: 'en', strength: 2 };
 
-// GET /api/bookmarks — the signed-in user's bookmarks, ordered by page number
-// and then by name (unnamed first), since a page can hold several.
-const getBookmarks = async (req, res) => {
+const bookmarkNotFound = () => notFound('Bookmark not found', 'BOOKMARK_NOT_FOUND');
+
+const parseLabel = (raw) => {
+  const label = (raw ?? '').trim();
+  if (label.length > MAX_LABEL_LENGTH) {
+    throw badRequest(`Label cannot exceed ${MAX_LABEL_LENGTH} characters`, 'BOOKMARK_LABEL_TOO_LONG');
+  }
+  return label;
+};
+
+const except = (bookmark) => (bookmark ? { _id: { $ne: bookmark._id } } : {});
+
+// A page holds any number of bookmarks with different names, but at most ONE without a name:
+// two of those would both read "Page N". This is the unnamed one already on the page, if any,
+// apart from the bookmark being changed.
+const unnamedOn = (userId, pageNumber, changing) =>
+  Bookmark.findOne({ userId, pageNumber, label: '', ...except(changing) });
+const unnamedClash = (where, fields) =>
+  conflict(`${where} already has a bookmark without a name`, 'BOOKMARK_UNNAMED_EXISTS', fields);
+
+// A name is used once a person, whatever its case.
+const requireFreeName = async (userId, label, changing) => {
+  const taken = await Bookmark.findOne({ userId, label, ...except(changing) }).collation(ANY_CASE);
+  if (taken) throw conflict('You already have a bookmark with this name', 'BOOKMARK_NAME_TAKEN');
+};
+
+// Runs a write. The checks before it can be passed by two requests at once; the unique index
+// then stops the second, which gets the same answer the check would have given.
+const saveUnlessClash = async (write) => {
   try {
-    const bookmarks = await Bookmark.find({ userId: req.user._id }).sort({ pageNumber: 1, label: 1 });
-    res.status(200).json({ success: true, data: bookmarks });
+    return await write();
   } catch (error) {
-    logError('GetBookmarks error:', error);
-    serverError(res, 'Error fetching bookmarks', error);
+    if (isDuplicateKey(error)) throw unnamedClash('This page');
+    throw error;
   }
 };
 
-// POST /api/bookmarks { pageNumber, label? } — add a bookmark for a page.
-const addBookmark = async (req, res) => {
+const summaryOf = ({ _id, pageNumber, label }) => ({ _id, pageNumber, label });
+
+// GET /api/bookmarks — by page, then by name (the unnamed one first).
+exports.getBookmarks = handle('GetBookmarks', 'Error fetching bookmarks', async (req, res) => {
+  const bookmarks = await Bookmark.find({ userId: req.user._id }).sort({ pageNumber: 1, label: 1 });
+  res.status(200).json({ success: true, data: bookmarks });
+});
+
+// POST /api/bookmarks { pageNumber, label? }
+exports.addBookmark = handle('AddBookmark', 'Error adding bookmark', async (req, res) => {
+  const userId = req.user._id;
+  const pageNumber = requirePage(req.body.pageNumber, 'pageNumber', 'INVALID_PAGE');
+  const label = parseLabel(req.body.label);
+
+  if (label) await requireFreeName(userId, label);
+  else if (await unnamedOn(userId, pageNumber)) throw unnamedClash(`Page ${pageNumber}`);
+
+  if (await Bookmark.countDocuments({ userId }) >= MAX_BOOKMARKS) {
+    throw badRequest(`You've reached the ${MAX_BOOKMARKS}-bookmark limit. Remove one to add another.`, 'BOOKMARK_LIMIT');
+  }
+  const bookmark = await saveUnlessClash(() => Bookmark.create({ userId, pageNumber, label }));
+  res.status(201).json({ success: true, data: bookmark });
+});
+
+// Saves the changes, removing the bookmark they replace first so the one-unnamed-a-page
+// index holds throughout. If the save then fails, the replaced one is put back.
+const saveReplacing = async (bookmark, changes, replaced) => {
+  if (replaced) await Bookmark.deleteOne({ _id: replaced._id });
   try {
-    const pageNumber = Number(req.body.pageNumber);
-    if (!Number.isInteger(pageNumber) || pageNumber < 1 || pageNumber > 604) {
-      return res.status(400).json({ success: false, code: 'INVALID_PAGE', message: 'pageNumber must be an integer between 1 and 604' });
-    }
-
-    const label = typeof req.body.label === 'string' ? req.body.label.trim() : '';
-    if (label.length > 50) {
-      return res.status(400).json({ success: false, code: 'BOOKMARK_LABEL_TOO_LONG', message: 'Label cannot exceed 50 characters' });
-    }
-
-    // A page may hold several bookmarks with different names. An unnamed one
-    // displays as "Page N", so a page holds at most one of those.
-    if (!label) {
-      const unnamed = await Bookmark.findOne({ userId: req.user._id, pageNumber, label: '' });
-      if (unnamed) {
-        return res.status(409).json({ success: false, code: 'BOOKMARK_UNNAMED_EXISTS', message: `Page ${pageNumber} already has a bookmark without a name` });
-      }
-    }
-
-    // Non-empty labels are unique per user, case-insensitively.
-    if (label) {
-      const dupLabel = await Bookmark.findOne({ userId: req.user._id, label })
-        .collation({ locale: 'en', strength: 2 });
-      if (dupLabel) {
-        return res.status(409).json({ success: false, code: 'BOOKMARK_NAME_TAKEN', message: 'You already have a bookmark with this name' });
-      }
-    }
-
-    const count = await Bookmark.countDocuments({ userId: req.user._id });
-    if (count >= MAX_BOOKMARKS) {
-      return res.status(400).json({
-        success: false,
-        code: 'BOOKMARK_LIMIT',
-        message: `You've reached the ${MAX_BOOKMARKS}-bookmark limit. Remove one to add another.`,
-      });
-    }
-
-    const bookmark = await Bookmark.create({ userId: req.user._id, pageNumber, label });
-    res.status(201).json({ success: true, data: bookmark });
+    return await Bookmark.findOneAndUpdate(
+      { _id: bookmark._id, userId: bookmark.userId },
+      { $set: changes },
+      { new: true, runValidators: true },
+    );
   } catch (error) {
-    // Race-safety net: the one-unnamed-per-page index catches a concurrent
-    // duplicate the pre-check above missed.
-    if (error.code === 11000) {
-      return res.status(409).json({ success: false, code: 'BOOKMARK_UNNAMED_EXISTS', message: 'This page already has a bookmark without a name' });
-    }
-    logError('AddBookmark error:', error);
-    serverError(res, 'Error adding bookmark', error);
+    if (replaced) await Bookmark.collection.insertOne(replaced.toObject()).catch(() => {});
+    throw error;
   }
 };
 
-// PUT /api/bookmarks/:id { label?, pageNumber?, replace? } — rename and/or move
-// one of the user's own bookmarks. Everything is validated before anything is
-// written, so a request that carries both fields applies both or neither.
-// Pages hold any number of differently-named bookmarks, so a named bookmark
-// moves anywhere. The one clash is a second UNNAMED bookmark on a page (both
-// would read "Page N"): that is a 409 naming the one already there, and with
-// replace: true that one is removed and this one saved in the same request, so
-// the client never has to race two calls.
-const updateBookmark = async (req, res) => {
-  try {
-    // Unknown and foreign ids look the same (404), so ids can't be probed.
-    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
-      return res.status(404).json({ success: false, code: 'BOOKMARK_NOT_FOUND', message: 'Bookmark not found' });
-    }
-    const bookmark = await Bookmark.findOne({ _id: req.params.id, userId: req.user._id });
-    if (!bookmark) {
-      return res.status(404).json({ success: false, code: 'BOOKMARK_NOT_FOUND', message: 'Bookmark not found' });
-    }
+// PUT /api/bookmarks/:id { label?, pageNumber?, replace? } — rename and/or move. Everything
+// is checked before anything is written, so a request with both fields applies both or
+// neither. Only a second unnamed bookmark on a page can clash: that is a 409 naming the one
+// already there, and with replace: true that one goes and this one is saved in the same
+// request, so the client never has to race two calls.
+exports.updateBookmark = handle('UpdateBookmark', 'Error updating bookmark', async (req, res) => {
+  const bookmark = await Bookmark.findOne(ownDocument(req, bookmarkNotFound));
+  if (!bookmark) throw bookmarkNotFound();
 
-    const updates = {};
-
-    let pageNumber = bookmark.pageNumber;
-    if (req.body.pageNumber !== undefined) {
-      pageNumber = Number(req.body.pageNumber);
-      if (!Number.isInteger(pageNumber) || pageNumber < 1 || pageNumber > 604) {
-        return res.status(400).json({ success: false, code: 'INVALID_PAGE', message: 'pageNumber must be an integer between 1 and 604' });
-      }
-      if (pageNumber !== bookmark.pageNumber) updates.pageNumber = pageNumber;
-    }
-
-    let label = bookmark.label;
-    if (req.body.label !== undefined) {
-      label = req.body.label.trim();
-      if (label.length > 50) {
-        return res.status(400).json({ success: false, code: 'BOOKMARK_LABEL_TOO_LONG', message: 'Label cannot exceed 50 characters' });
-      }
-      if (label !== bookmark.label) updates.label = label;
-    }
-
-    // Ending up unnamed on a page that already has an unnamed bookmark — by a
-    // move, by clearing the label, or both — clashes with that one.
-    let occupant = null;
-    if (label === '' && (updates.pageNumber !== undefined || updates.label !== undefined)) {
-      occupant = await Bookmark.findOne({ userId: req.user._id, pageNumber, label: '', _id: { $ne: bookmark._id } });
-      if (occupant && req.body.replace !== true && req.body.replace !== 'true') {
-        return res.status(409).json({
-          success: false,
-          code: 'BOOKMARK_UNNAMED_EXISTS',
-          message: `Page ${pageNumber} already has a bookmark without a name`,
-          conflict: { _id: occupant._id, pageNumber: occupant.pageNumber, label: occupant.label },
-        });
-      }
-    }
-
-    // Label uniqueness, excluding this bookmark (renaming to its own label in
-    // another case is fine).
-    if (updates.label) {
-      const dupLabel = await Bookmark.findOne({ userId: req.user._id, label: updates.label, _id: { $ne: bookmark._id } })
-        .collation({ locale: 'en', strength: 2 });
-      if (dupLabel) {
-        return res.status(409).json({ success: false, code: 'BOOKMARK_NAME_TAKEN', message: 'You already have a bookmark with this name' });
-      }
-    }
-
-    if (Object.keys(updates).length === 0) {
-      return res.status(200).json({ success: true, data: bookmark });
-    }
-
-    // Remove the replaced bookmark first so the one-unnamed-per-page index holds
-    // throughout. If the update then fails, put it back.
-    if (occupant) await Bookmark.deleteOne({ _id: occupant._id });
-    let updated;
-    try {
-      updated = await Bookmark.findOneAndUpdate(
-        { _id: bookmark._id, userId: req.user._id },
-        { $set: updates },
-        { new: true, runValidators: true }
-      );
-    } catch (error) {
-      if (occupant) await Bookmark.collection.insertOne(occupant.toObject()).catch(() => {});
-      throw error;
-    }
-
-    res.status(200).json({
-      success: true,
-      data: updated,
-      ...(occupant ? { replaced: { _id: occupant._id, pageNumber: occupant.pageNumber, label: occupant.label } } : {}),
-    });
-  } catch (error) {
-    // A concurrent add/move left an unnamed bookmark there between the check and the write.
-    if (error.code === 11000) {
-      return res.status(409).json({ success: false, code: 'BOOKMARK_UNNAMED_EXISTS', message: 'This page already has a bookmark without a name' });
-    }
-    logError('UpdateBookmark error:', error);
-    serverError(res, 'Error updating bookmark', error);
+  const pageNumber = req.body.pageNumber === undefined
+    ? bookmark.pageNumber
+    : requirePage(req.body.pageNumber, 'pageNumber', 'INVALID_PAGE');
+  const label = req.body.label === undefined ? bookmark.label : parseLabel(req.body.label);
+  const changes = {
+    ...(pageNumber !== bookmark.pageNumber && { pageNumber }),
+    ...(label !== bookmark.label && { label }),
+  };
+  if (!Object.keys(changes).length) {
+    res.status(200).json({ success: true, data: bookmark });
+    return;
   }
-};
 
-// DELETE /api/bookmarks/:id — remove one of the user's own bookmarks.
-const deleteBookmark = async (req, res) => {
-  try {
-    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
-      return res.status(404).json({ success: false, code: 'BOOKMARK_NOT_FOUND', message: 'Bookmark not found' });
-    }
-    // Scope the lookup to the owner so one user can never delete another's.
-    const bookmark = await Bookmark.findOneAndDelete({ _id: req.params.id, userId: req.user._id });
-    if (!bookmark) {
-      return res.status(404).json({ success: false, code: 'BOOKMARK_NOT_FOUND', message: 'Bookmark not found' });
-    }
-    res.status(200).json({ success: true, message: 'Bookmark removed' });
-  } catch (error) {
-    logError('DeleteBookmark error:', error);
-    serverError(res, 'Error removing bookmark', error);
+  const replaced = label === '' ? await unnamedOn(bookmark.userId, pageNumber, bookmark) : null;
+  if (replaced && req.body.replace !== true) {
+    throw unnamedClash(`Page ${pageNumber}`, { conflict: summaryOf(replaced) });
   }
-};
+  // Its own name in another case is fine.
+  if (changes.label) await requireFreeName(bookmark.userId, label, bookmark);
 
-module.exports = { getBookmarks, addBookmark, updateBookmark, deleteBookmark };
+  const updated = await saveUnlessClash(() => saveReplacing(bookmark, changes, replaced));
+  res.status(200).json({ success: true, data: updated, ...(replaced && { replaced: summaryOf(replaced) }) });
+});
+
+// DELETE /api/bookmarks/:id
+exports.deleteBookmark = handle('DeleteBookmark', 'Error removing bookmark', async (req, res) => {
+  if (!(await Bookmark.findOneAndDelete(ownDocument(req, bookmarkNotFound)))) throw bookmarkNotFound();
+  res.status(200).json({ success: true, message: 'Bookmark removed' });
+});

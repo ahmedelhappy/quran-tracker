@@ -1,22 +1,17 @@
-// Streak rules shared by the progress controller (which moves the streak) and
-// the leaderboard (which only shows it).
+// Streak rules shared by the check-in, the completions (which move the streak) and the
+// leaderboard (which only shows it).
 
 const clock = require('./clock');
+const { MS_PER_DAY, addDays, startOfDay } = require('./dates');
 
-const MS_PER_DAY = 86400000;
-
-// Returns true if the streak should continue, accounting for off days in the gap.
+// Whether a streak last kept on `lastActiveDate` still goes on today: it does when every day
+// in between was a rest day.
 const isStreakContinued = (lastActiveDate, offDays) => {
   if (!lastActiveDate) return false;
-  const lastUTC = new Date(lastActiveDate);
-  lastUTC.setUTCHours(0, 0, 0, 0);
-  const todayUTC = clock.now();
-  todayUTC.setUTCHours(0, 0, 0, 0);
-  const daysDiff = Math.round((todayUTC - lastUTC) / MS_PER_DAY);
-  if (daysDiff <= 1) return true;
-  for (let d = 1; d < daysDiff; d++) {
-    const checkDay = new Date(lastUTC.getTime() + d * MS_PER_DAY).getUTCDay();
-    if (!offDays.includes(checkDay)) return false;
+  const last = startOfDay(lastActiveDate);
+  const daysSince = Math.round((startOfDay(clock.now()) - last) / MS_PER_DAY);
+  for (let day = 1; day < daysSince; day++) {
+    if (!offDays.includes(addDays(last, day).getUTCDay())) return false;
   }
   return true;
 };

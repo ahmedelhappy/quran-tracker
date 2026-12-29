@@ -9,7 +9,7 @@ const {
 const app = require('../app');
 const UserProgress = require('../models/UserProgress');
 const User = require('../models/User');
-const leaderboardController = require('../controllers/leaderboardController');
+const leaderboardCache = require('../utils/leaderboardCache');
 
 const auth = (userId) => `Bearer ${tokenFor(userId)}`;
 
@@ -33,7 +33,7 @@ describe('Leaderboard API', () => {
   beforeEach(async () => {
     await clearDatabase();
     await seedMetadata(60);
-    leaderboardController._clearCache(); // board cache persists across tests otherwise
+    leaderboardCache.clear(); // board cache persists across tests otherwise
   });
 
   test('protected: rejects requests without a token', async () => {
@@ -149,7 +149,7 @@ describe('Leaderboard API', () => {
       .send({ pageNumber: 3, type: 'new' });
     assert.equal(done.status, 200);
 
-    // No _clearCache() here on purpose — the controller must have dropped it.
+    // No clear() here on purpose — the controller must have dropped it.
     const after = await request(app).get('/api/leaderboard?period=all').set('Authorization', auth(me._id));
     assert.equal(after.body.data.me.pages, 3);
     const afterWeek = await request(app).get('/api/leaderboard?period=week').set('Authorization', auth(me._id));

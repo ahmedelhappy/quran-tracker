@@ -7,7 +7,7 @@ const { connect, disconnect, clearDatabase, seedMetadata, createUser, tokenFor }
 const app = require('../app');
 const User = require('../models/User');
 const UserProgress = require('../models/UserProgress');
-const leaderboardController = require('../controllers/leaderboardController');
+const leaderboardCache = require('../utils/leaderboardCache');
 const { pageFraction } = require('../utils/segments');
 
 const auth = (userId) => `Bearer ${tokenFor(userId)}`;
@@ -18,7 +18,7 @@ describe('Page numbers are validated everywhere (M-01)', () => {
   beforeEach(async () => {
     await clearDatabase();
     await seedMetadata(30);
-    leaderboardController._clearCache();
+    leaderboardCache.clear();
   });
 
   test('onboarding with out-of-range or fractional pages is a 400 and writes nothing', async () => {

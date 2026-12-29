@@ -8,7 +8,7 @@ const mongoose = require('mongoose');
 const { connect, disconnect, clearDatabase, seedMetadata, createUser, tokenFor } = require('./helpers');
 const app = require('../app');
 const { userKeyedModels } = require('../utils/userData');
-const leaderboardController = require('../controllers/leaderboardController');
+const leaderboardCache = require('../utils/leaderboardCache');
 const chatBudget = require('../utils/chatBudget');
 
 const auth = (userId) => `Bearer ${tokenFor(userId)}`;
@@ -19,7 +19,7 @@ describe('Account deletion removes everything the user owns (H-01)', () => {
   beforeEach(async () => {
     await clearDatabase();
     await seedMetadata(30);
-    leaderboardController._clearCache();
+    leaderboardCache.clear();
   });
 
   test('every model file is registered, so the registry walk cannot miss one', () => {
