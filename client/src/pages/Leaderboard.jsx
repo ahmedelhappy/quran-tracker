@@ -65,7 +65,7 @@ function JoinCard({ onJoined }) {
     <Card as="div" className="mb-4">
       {!open ? (
         <div className="flex items-center justify-between gap-4">
-          <p className="text-[15px] text-ink-2">{t('leaderboard.notOnIt')}</p>
+          <p className="text-ui text-ink-2">{t('leaderboard.notOnIt')}</p>
           <Button size="sm" className="shrink-0" onClick={show}>{t('leaderboard.joinButton')}</Button>
         </div>
       ) : (
@@ -108,7 +108,7 @@ const Row = ({ entry, showStreak }) => {
         <span className="flex items-center gap-2 min-w-0">
           {/* Isolated, so "Bilal K." keeps its full stop at its end in Arabic. */}
           <bdi className="truncate">{entry.displayName}</bdi>
-          {entry.isMe && <span className="shrink-0 text-[13px] font-semibold text-brand-ink">{t('leaderboard.you')}</span>}
+          {entry.isMe && <span className="shrink-0 text-caption font-semibold text-brand-ink">{t('leaderboard.you')}</span>}
         </span>
       </th>
       {showStreak && <td className="py-2.5 px-2 text-end text-ink-2">{fmtNum(entry.streak)}</td>}
@@ -164,9 +164,9 @@ export default function Leaderboard() {
           ) : entries.length === 0 ? (
             <EmptyState icon={FiAward} title={t(period === 'week' ? 'leaderboard.emptyWeek' : 'leaderboard.empty')} text={t('leaderboard.emptyHint')} />
           ) : (
-            <table className="w-full text-[15px] tabular-nums">
+            <table className="w-full text-ui tabular-nums">
               <caption className="sr-only">{t('leaderboard.title')}: {t(period === 'week' ? 'leaderboard.thisWeek' : 'leaderboard.allTime')}</caption>
-              <thead className="text-[13px] text-muted">
+              <thead className="text-caption text-muted">
                 <tr className="border-b border-line">
                   <th scope="col" className="ps-3 sm:ps-5 py-3 font-medium text-start"><span className="sr-only">{t('leaderboard.rank')}</span></th>
                   <th scope="col" className="px-2 py-3 font-medium text-start">{t('leaderboard.player')}</th>

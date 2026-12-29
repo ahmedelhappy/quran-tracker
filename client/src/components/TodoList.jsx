@@ -287,7 +287,7 @@ export default function TodoList({ variant = 'sidebar' }) {
                 onPointerCancel={() => endDrag(false)}
                 onLostPointerCapture={() => endDrag(false)}
                 onKeyDown={(e) => onRowKeyDown(e, index, true)}
-                className={`${iconBtn} -ms-2 [@media(hover:hover)]:absolute [@media(hover:hover)]:ms-0 [@media(hover:hover)]:-start-[18px] [@media(hover:hover)]:w-[18px] touch-none select-none ${dragged ? 'cursor-grabbing' : `cursor-grab ${onRowOnly}`}`}
+                className={`${iconBtn} -ms-2 [@media(hover:hover)]:absolute [@media(hover:hover)]:ms-0 [@media(hover:hover)]:-start-[18px] [@media(hover:hover)]:w-4.5 touch-none select-none ${dragged ? 'cursor-grabbing' : `cursor-grab ${onRowOnly}`}`}
               >
                 <LuGripVertical className="w-4 h-4" aria-hidden="true" />
               </button>
@@ -297,7 +297,7 @@ export default function TodoList({ variant = 'sidebar' }) {
                 checked={item.done}
                 onChange={() => toggle(item)}
                 aria-labelledby={textId}
-                className="shrink-0 mt-[7px] pointer-coarse:mt-3 w-[18px] h-[18px] accent-brand cursor-pointer"
+                className="shrink-0 mt-[7px] pointer-coarse:mt-3 w-4.5 h-4.5 accent-brand cursor-pointer"
               />
               {editing === key ? (
                 <EditField item={item} label={t('todo.editField')} textDir={textDir} onDone={(text, keepFocus) => endEdit(item, text, keepFocus)} />
@@ -361,7 +361,7 @@ export default function TodoList({ variant = 'sidebar' }) {
       <div className={card ? 'flex-1 min-h-0 overflow-y-auto overscroll-contain -mx-5 px-5' : ''}>{body}</div>
 
       {ready && items.length > 0 && (
-        <div className="flex items-center justify-between gap-2 min-h-7 text-[13px] text-muted">
+        <div className="flex items-center justify-between gap-2 min-h-7 text-caption text-muted">
           <span>{left ? t('todo.left', { n: num(left) }) : t('todo.allDone')}</span>
           {done > 0 && (
             <button type="button" onClick={clearCompleted} className={quietBtn}>
@@ -370,7 +370,7 @@ export default function TodoList({ variant = 'sidebar' }) {
           )}
         </div>
       )}
-      {local && <p className="text-[13px] leading-snug text-muted">{t('todo.localNote')}</p>}
+      {local && <p className="text-caption leading-snug text-muted">{t('todo.localNote')}</p>}
 
       <p id={`${hintId}-hint`} className="sr-only">{t('todo.moveHint')}</p>
       <p className="sr-only" aria-live="polite">{announcement}</p>
@@ -418,7 +418,7 @@ export function TodoSummary() {
   const left = items.filter((it) => !it.done).length;
   const n = i18n.language === 'ar' ? toArabicDigits(left) : String(left);
   return (
-    <span className="inline-flex items-center gap-1 text-[13px] font-medium text-muted">
+    <span className="inline-flex items-center gap-1 text-caption font-medium text-muted">
       <LuListTodo className="w-3.5 h-3.5" aria-hidden="true" />
       {left ? t('todo.left', { n }) : t('todo.allDone')}
     </span>

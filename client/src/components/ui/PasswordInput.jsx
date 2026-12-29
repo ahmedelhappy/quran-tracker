@@ -21,7 +21,7 @@ export default function PasswordInput({ className = '', ref, ...rest }) {
           aria-label={t('tooltips.showPassword')}
           className="h-full w-11 inline-flex items-center justify-center rounded-e-xl text-muted hover:text-ink transition-colors"
         >
-          <Icon className="w-[18px] h-[18px]" aria-hidden="true" />
+          <Icon className="w-4.5 h-4.5" aria-hidden="true" />
         </button>
       </Tooltip>
     </div>

@@ -155,7 +155,7 @@ export default function Onboarding() {
       </header>
 
       <main id="main-content" className="grow w-full max-w-2xl mx-auto px-4 sm:px-6 pt-7 pb-8">
-        <h1 ref={titleRef} tabIndex={-1} className="text-2xl sm:text-[28px] leading-tight font-semibold tracking-tight text-ink outline-none!">
+        <h1 ref={titleRef} tabIndex={-1} className="text-2xl sm:text-[1.75rem] leading-tight font-semibold tracking-tight text-ink">
           {t(`onboarding.title${step}`)}
         </h1>
         <p className="mt-1.5 mb-6 text-base text-ink-2">{t(`onboarding.text${step}`)}</p>
@@ -168,7 +168,7 @@ export default function Onboarding() {
           <div className="space-y-4">
             <Card title={t('plan.pagesTitle')}>
               <PagesPerDay value={dailyPages} onChange={setDailyPages} />
-              <p role="status" className="mt-4 text-[15px] text-ink-2">{finishText && t('onboarding.finishAt', { finish: finishText })}</p>
+              <p role="status" className="mt-4 text-ui text-ink-2">{finishText && t('onboarding.finishAt', { finish: finishText })}</p>
             </Card>
             <Card title={t('plan.daysTitle')}><PractiseDays offDays={offDays} onChange={setOffDays} /></Card>
             <Card title={t('plan.startTitle')}><StartFrom {...start} onChange={setStart} /></Card>
@@ -182,7 +182,7 @@ export default function Onboarding() {
                 {summary.map(({ label, value, to }) => (
                   <div key={label} className="relative ps-4 sm:ps-6 pe-24 min-h-14 py-2 flex flex-col justify-center sm:grid sm:grid-cols-[10rem_minmax(0,1fr)] sm:items-center sm:gap-4">
                     <dt className="text-sm text-muted">{label}</dt>
-                    <dd className="text-[15px] font-medium text-ink">
+                    <dd className="text-ui font-medium text-ink">
                       {value}
                       {to && (
                         <Button variant="ghost" size="sm" className="absolute end-2 sm:end-4 top-1/2 -translate-y-1/2" onClick={() => setStep(to)} aria-label={t('onboarding.changeItem', { item: label })}>

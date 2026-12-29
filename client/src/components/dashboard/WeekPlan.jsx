@@ -31,14 +31,14 @@ const DayRow = ({ date, isToday, isOffDay, newText, reviewCount }) => {
   return (
     <li data-testid="week-day" className="grid grid-cols-[6.5rem_minmax(0,1fr)] sm:grid-cols-[9rem_minmax(0,1fr)_auto] gap-x-4 gap-y-0.5 py-3.5">
       <div className="row-span-2 sm:row-span-1">
-        <p className={`text-[15px] ${isToday ? 'font-semibold text-brand-ink' : 'font-medium text-ink'}`}>{isToday ? t('dashboard.today') : weekday}</p>
-        <p className="text-[13px] text-muted">{shortDate}</p>
+        <p className={`text-ui ${isToday ? 'font-semibold text-brand-ink' : 'font-medium text-ink'}`}>{isToday ? t('dashboard.today') : weekday}</p>
+        <p className="text-caption text-muted">{shortDate}</p>
       </div>
       {isOffDay ? (
-        <p className="text-[15px] text-muted sm:col-span-2 self-center">{t('dashboard.week.restDay')}</p>
+        <p className="text-ui text-muted sm:col-span-2 self-center">{t('dashboard.week.restDay')}</p>
       ) : (
         <>
-          <p className="text-[15px] text-ink sm:self-center">{newText ?? <span className="text-muted">{t('dashboard.week.noNew')}</span>}</p>
+          <p className="text-ui text-ink sm:self-center">{newText ?? <span className="text-muted">{t('dashboard.week.noNew')}</span>}</p>
           <p className="text-sm text-review-ink sm:self-center sm:text-end">
             {reviewCount > 0 ? t('dashboard.week.toReview', { count: reviewCount }) : ''}
           </p>

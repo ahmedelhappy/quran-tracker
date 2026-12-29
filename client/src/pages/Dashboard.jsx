@@ -5,6 +5,7 @@ import { FiCheck, FiCheckCircle, FiHelpCircle, FiPauseCircle, FiZap } from 'reac
 import { LuLeaf } from 'react-icons/lu';
 import { useAuth } from '../hooks/useAuth';
 import { useFmtNum } from '../hooks/useFmtNum';
+import { useKeptState } from '../hooks/useKeptState';
 import { useToast } from '../hooks/useToast';
 import { useMediaQuery, BELOW_LG } from '../hooks/useMediaQuery';
 import { reportLoadFailure } from '../utils/reportError';
@@ -112,18 +113,23 @@ const ContinuationNote = ({ page }) => {
 };
 
 // A card beside the plan that folds: its name, and what matters of it on the same
-// line while it is folded. A crash inside it stays inside it.
-const ExtraCard = ({ title, summary, defaultOpen, testId, name, children }) => {
-  const [open, setOpen] = useState(defaultOpen);
+// line while it is folded. It opens the way it was left on this device
+// (`storageKey`); `defaultOpen` is for before that. A crash inside it stays inside it.
+const ExtraCard = ({ title, summary, storageKey, defaultOpen = false, testId, name, children }) => {
+  const [open, setOpen] = useState(() => {
+    const left = storage.get(storageKey);
+    return left === null ? defaultOpen : left === '1';
+  });
   return (
     <Disclosure
       title={title}
       summary={open ? null : summary}
       open={open}
-      onOpenChange={setOpen}
+      onOpenChange={(next) => { setOpen(next); storage.set(storageKey, next ? '1' : '0'); }}
       className={cardCls}
-      buttonClassName="px-4 sm:px-5 min-h-14 rounded-2xl"
-      bodyClassName="px-4 sm:px-5 pb-4"
+      titleClassName="text-base sm:text-lg"
+      buttonClassName="px-4 sm:px-6 min-h-14 sm:min-h-16 rounded-2xl"
+      bodyClassName="px-4 sm:px-6 pb-4 sm:pb-5"
       data-testid={testId}
     >
       <ErrorBoundary name={name} fallback={({ reset }) => <RegionFallback variant="inline" onRetry={reset} />}>
@@ -155,7 +161,7 @@ export default function Dashboard() {
   // page -> the keys of its 'new' tasks completed here, oldest first (see canUndo).
   const [newDoneOrder, setNewDoneOrder] = useState(() => new Map());
   const [cycleBannerDismissed, setCycleBannerDismissed] = useState(false);
-  const [showAllReview, setShowAllReview] = useState(false);
+  const [showAllReview, setShowAllReview] = useKeptState('all-reviews', false);
   const [reviewsTicked, setReviewsTicked] = useState(0);
   const [markingAll, setMarkingAll] = useState(false);
   const [weekData, setWeekData] = useState(null);
@@ -484,7 +490,7 @@ export default function Dashboard() {
 
   return (
     <PageShell>
-      <PageHeader title={t('dashboard.greeting', { name: firstName })} titleClassName="text-xl sm:text-[28px]" className="max-sm:flex-nowrap">
+      <PageHeader title={t('dashboard.greeting', { name: firstName })} titleClassName="text-xl sm:text-[1.75rem]" className="max-sm:flex-nowrap">
         {/* On a phone the pill is the number alone; the words are still there for a
             screen reader, and the hint explains it. */}
         <div
@@ -524,7 +530,7 @@ export default function Dashboard() {
           a phone. */}
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_21rem] gap-5 items-start">
         <section aria-label={t('dashboard.planLabel')} className="min-w-0">
-          <div className="flex items-center justify-between gap-3 mb-3">
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 mb-3">
             {/* Toggle buttons that say which view is showing (M-12) — not ARIA
                 tabs, whose arrow-key pattern these never had. */}
             <Segmented
@@ -536,7 +542,7 @@ export default function Dashboard() {
                 { value: 'week', label: t('dashboard.thisWeek') },
               ]}
             />
-            <Button variant="ghost" size="sm" icon={FiHelpCircle} onClick={() => setHowToOpen(true)}>{t('howTo.open')}</Button>
+            <Button variant="ghost" size="sm" icon={FiHelpCircle} className="-mx-3" onClick={() => setHowToOpen(true)}>{t('howTo.open')}</Button>
           </div>
 
           {/* A crash in the day's tasks stays here (M-14): the progress, timer
@@ -613,7 +619,7 @@ export default function Dashboard() {
                 {allDone && (
                   <div className="mt-4 flex items-center gap-3 rounded-xl bg-brand-soft px-4 py-3">
                     <FiCheckCircle className="w-5 h-5 shrink-0 text-brand-ink" aria-hidden="true" />
-                    <p className="text-[15px] text-ink">
+                    <p className="text-ui text-ink">
                       <span className="font-semibold">{t('dashboard.allDone')}</span>{' '}{t('dashboard.comeBack')}
                     </p>
                   </div>
@@ -622,7 +628,7 @@ export default function Dashboard() {
                 {!isHafiz && (newTasks.length > 0 || !allDone) && (
                   <div className="mt-5">
                     <div className="flex items-center gap-1 min-h-9" data-tour="new-mem">
-                      <h3 className="text-[15px] font-semibold text-ink">{t('dashboard.newMem')}</h3>
+                      <h3 className="text-ui font-semibold text-ink">{t('dashboard.newMem')}</h3>
                       <InfoHint text={t('hints.newMem')} label={t('dashboard.newMem')} />
                     </div>
                     {isPaused ? (
@@ -631,7 +637,7 @@ export default function Dashboard() {
                           <FiPauseCircle className="w-4 h-4 text-muted" aria-hidden="true" />
                           {t('dashboard.pausedTitle')}
                         </p>
-                        <Button variant="ghost" size="sm" to="/settings?tab=memorization">{t('dashboard.resumeMem')}</Button>
+                        <Button variant="ghost" size="sm" className="-ms-3" to="/settings?tab=memorization">{t('dashboard.resumeMem')}</Button>
                       </div>
                     ) : newTasks.length > 0 ? (
                       <ul className="-ms-2.5">
@@ -646,7 +652,7 @@ export default function Dashboard() {
                     ) : continuation ? (
                       <ContinuationNote page={continuation} />
                     ) : (
-                      <p className="py-1 text-[15px] text-muted">{t('dashboard.noNewToday')}</p>
+                      <p className="py-1 text-ui text-muted">{t('dashboard.noNewToday')}</p>
                     )}
                   </div>
                 )}
@@ -655,7 +661,7 @@ export default function Dashboard() {
                   <div className={newTasks.length > 0 || !allDone ? 'mt-4 pt-4 border-t border-line' : 'mt-5'}>
                     <div className="flex items-center justify-between gap-2 min-h-9">
                       <div className="flex items-center gap-1" data-tour="review">
-                        <h3 className="text-[15px] font-semibold text-ink">{t('dashboard.review')}</h3>
+                        <h3 className="text-ui font-semibold text-ink">{t('dashboard.review')}</h3>
                         <InfoHint text={reviewHint} label={t('dashboard.review')} />
                       </div>
                       {reviewsLeft.length > 2 && (
@@ -666,11 +672,11 @@ export default function Dashboard() {
                     </div>
                     {grouped ? (
                       <>
-                        <p className="mt-1 text-[13px] text-muted">{t('dashboard.recentGroup')}</p>
+                        <p className="mt-1 text-caption text-muted">{t('dashboard.recentGroup')}</p>
                         <ul className="-ms-2.5">{shownReviews.filter((p) => p.isRecent).map(reviewRow)}</ul>
                         {shownReviews.some((p) => !p.isRecent) && (
                           <>
-                            <p className="mt-2 text-[13px] text-muted">{t('dashboard.cycleGroup')}</p>
+                            <p className="mt-2 text-caption text-muted">{t('dashboard.cycleGroup')}</p>
                             <ul className="-ms-2.5">{shownReviews.filter((p) => !p.isRecent).map(reviewRow)}</ul>
                           </>
                         )}
@@ -690,10 +696,10 @@ export default function Dashboard() {
                   <Disclosure title={t('dashboard.wantMore')} level={3} className="mt-4 pt-1 border-t border-line" bodyClassName="pb-2">
                     {extraNew.length > 0 && (
                       <>
-                        <p className="mt-1 text-[13px] text-muted">{t('dashboard.memorizeMore')}</p>
+                        <p className="mt-1 text-caption text-muted">{t('dashboard.memorizeMore')}</p>
                         <ul className="-ms-2.5">
                           {extraNew.map((p) => (
-                            <TaskRow key={`extra-${taskKey('new', p.pageNumber, p.segment)}`} page={p} type="new"
+                            <TaskRow key={`extra-${taskKey('new', p.pageNumber, p.segment)}`} page={p} type="new" isExtra
                               {...taskState('new', p.pageNumber, p.segment)} onComplete={markComplete} onUndo={undoComplete} />
                           ))}
                         </ul>
@@ -701,7 +707,7 @@ export default function Dashboard() {
                     )}
                     {extraReview.length > 0 && (
                       <>
-                        <p className="mt-2 text-[13px] text-muted">{t('dashboard.reviewMore')}</p>
+                        <p className="mt-2 text-caption text-muted">{t('dashboard.reviewMore')}</p>
                         <ul className="-ms-2.5">{extraReview.map(reviewRow)}</ul>
                       </>
                     )}
@@ -719,14 +725,14 @@ export default function Dashboard() {
           {/* The session timer — the SAME one as the Library sidebar's (one shared
               timer, services/timerStore.js), so a run started there is running
               here, folded or not. */}
-          <ExtraCard key={`timer-${isNarrow}`} title={t('timer.cardTitle')} summary={<TimerSummary />} defaultOpen={!isNarrow} testId="dashboard-timer" name="dashboard timer">
+          <ExtraCard title={t('timer.cardTitle')} summary={<TimerSummary />} storageKey="dashboardTimer" testId="dashboard-timer" name="dashboard timer">
             <TimeTool />
           </ExtraCard>
 
           {/* "My to-do" — the same list as the Library sidebar's to-do tab: a
               personal list, not the daily plan. It grows to a point, then scrolls
               inside its card. */}
-          <ExtraCard key={`todo-${isNarrow}`} title={t('todo.cardTitle')} summary={<TodoSummary />} defaultOpen={!isNarrow} testId="dashboard-todo" name="dashboard to-do">
+          <ExtraCard key={`todo-${isNarrow}`} title={t('todo.cardTitle')} summary={<TodoSummary />} storageKey="dashboardTodo" defaultOpen={!isNarrow} testId="dashboard-todo" name="dashboard to-do">
             <div className="flex flex-col max-h-80"><TodoList variant="card" /></div>
           </ExtraCard>
         </div>
@@ -738,9 +744,9 @@ export default function Dashboard() {
         {dailyVerse?.lang === 'ar' ? (
           <blockquote dir="rtl" className="arabic text-ink-2 text-lg leading-loose">{dailyVerse.text}</blockquote>
         ) : (
-          <blockquote className="text-[15px] leading-relaxed text-ink-2">{(dailyVerse ?? quote).text}</blockquote>
+          <blockquote className="text-ui leading-relaxed text-ink-2">{(dailyVerse ?? quote).text}</blockquote>
         )}
-        <figcaption className="mt-1 text-[13px] text-muted">{(dailyVerse ?? quote).source}</figcaption>
+        <figcaption className="mt-1 text-caption text-muted">{(dailyVerse ?? quote).source}</figcaption>
       </figure>
 
       <HowToMemorizeModal isOpen={howToOpen} onClose={() => setHowToOpen(false)} />

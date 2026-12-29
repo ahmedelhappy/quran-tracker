@@ -20,7 +20,7 @@ export default function Practice({
   return (
     <div>
       <div className="flex items-center gap-1 min-h-9 mb-1">
-        <h2 id={`${id}-test`} className="text-[15px] font-semibold text-ink">{t('library.selfTest.label')}</h2>
+        <h2 id={`${id}-test`} className="text-ui font-semibold text-ink">{t('library.selfTest.label')}</h2>
         {/* Hiding also says how to use it while drawing, for anyone who can. */}
         <InfoHint
           text={selfTest === 'hide' && canDraw

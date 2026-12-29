@@ -55,7 +55,7 @@ export default function MushafZoomControl({ zoom, fmtNum, inline = false }) {
   return (
     <div ref={rootRef} className="relative shrink-0">
       <IconButton data-testid="zoom-toggle" active={open || zoomed} aria-expanded={open} label={label} tooltip={open ? null : label} onClick={() => setOpen((o) => !o)}>
-        <FiZoomIn className="w-[18px] h-[18px]" aria-hidden="true" />
+        <FiZoomIn className="w-4.5 h-4.5" aria-hidden="true" />
       </IconButton>
       {open && (
         <div

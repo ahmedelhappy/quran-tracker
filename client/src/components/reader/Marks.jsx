@@ -40,7 +40,7 @@ export default function Marks({
                         {KINDS.map(([kind, icon, color]) => {
                           const Icon = icon;
                           return p.counts[kind] > 0 && (
-                            <span key={kind} className="inline-flex items-center gap-1 text-[13px] text-muted">
+                            <span key={kind} className="inline-flex items-center gap-1 text-caption text-muted">
                               <Icon className={`w-3.5 h-3.5 ${color}`} aria-hidden="true" />
                               <span className="sr-only">{t(`library.annotations.kind.${kind}`)}</span>
                               {kind !== 'drawing' && fmtNum(p.counts[kind])}
@@ -48,7 +48,7 @@ export default function Marks({
                           );
                         })}
                       </span>
-                      {p.noteExcerpt && <span className="block truncate text-[13px] text-muted" dir="auto">{p.noteExcerpt}</span>}
+                      {p.noteExcerpt && <span className="block truncate text-caption text-muted" dir="auto">{p.noteExcerpt}</span>}
                     </button>
                   </li>
                 ))}

@@ -53,7 +53,7 @@ const ForgotPassword = () => {
   if (available === false) {
     return (
       <AuthCard title={t('auth.forgot.title')} after={backToLogin}>
-        <p className="text-[15px] text-ink-2">{t('auth.forgot.unavailable')}</p>
+        <p className="text-ui text-ink-2">{t('auth.forgot.unavailable')}</p>
       </AuthCard>
     );
   }
@@ -64,7 +64,7 @@ const ForgotPassword = () => {
         {/* The address on a line of its own, left to right: inside the Arabic
             sentence the bidi algorithm and line wrapping pulled it apart
             ("ar-123@…" broke after "ar-" and showed as "-ar"). */}
-        <div role="status" className="text-[15px] leading-relaxed text-ink-2">
+        <div role="status" className="text-ui leading-relaxed text-ink-2">
           <p dir="ltr" className="font-medium text-ink rtl:text-right break-all mb-2">{sentTo}</p>
           <p>{t('auth.forgot.sent')}</p>
         </div>

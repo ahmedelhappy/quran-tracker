@@ -68,10 +68,10 @@ const TabBar = ({ isActive }) => {
               <Link
                 to={to}
                 aria-current={on ? 'page' : undefined}
-                className={`h-full flex flex-col items-center justify-center gap-0.5 text-xs transition-colors ${on ? 'text-brand-ink font-semibold' : 'text-ink-2 font-medium'}`}
+                className={`h-full flex flex-col items-center justify-center gap-0.5 text-tab transition-colors ${on ? 'text-brand-ink font-semibold' : 'text-ink-2 font-medium'}`}
               >
                 <span className={`inline-flex items-center justify-center w-12 h-6 rounded-full transition-colors ${on ? 'bg-brand-soft' : ''}`}>
-                  <Icon className="w-[18px] h-[18px]" aria-hidden="true" />
+                  <Icon className="w-4.5 h-4.5" aria-hidden="true" />
                 </span>
                 {t(labelKey)}
               </Link>
@@ -137,7 +137,7 @@ const AccountMenu = ({ open, setOpen }) => {
           >
             <div className="px-3 pt-2 pb-3">
               <p className="text-sm font-semibold text-ink truncate">{user?.name}</p>
-              <p className="text-[13px] text-muted truncate">{user?.email}</p>
+              <p className="text-caption text-muted truncate">{user?.email}</p>
             </div>
             <Link to="/settings" onClick={() => setOpen(false)} className={rowItem}>
               <FiSettings className="w-4 h-4 text-muted" aria-hidden="true" /> {t('nav.settings')}

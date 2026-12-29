@@ -2,7 +2,7 @@
 // each. Toggle buttons in a named group (aria-pressed), so each option says
 // whether it is the one showing.
 const SIZE = {
-  sm: 'min-h-8 text-[13px] pointer-coarse:min-h-10',
+  sm: 'min-h-8 text-caption pointer-coarse:min-h-10',
   md: 'min-h-9 text-sm pointer-coarse:min-h-11',
 };
 // Sharing out a full row, the words get the room; on its own, the padding does.

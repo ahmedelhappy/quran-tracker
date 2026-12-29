@@ -17,7 +17,7 @@ test('a forgotten password is reset from the emailed link, and only the new one 
   await expect(page.getByLabel('Email')).toHaveValue(account.email)
   await page.getByRole('button', { name: 'Send reset link' }).click()
   const confirmation = page.getByRole('main').getByRole('status')
-  await expect(confirmation).toHaveText(`${account.email}If an account exists for this address, a link is on its way. It works once, for 30 minutes. Check your spam folder if it doesn't arrive.`)
+  await expect(confirmation).toHaveText(`${account.email}If an account exists for this address, a link is on its way. It works once, for 30 minutes. Check your spam folder if it doesn’t arrive.`)
   const known = await confirmation.textContent()
 
   // An address with no account gets the very same answer.
@@ -76,6 +76,6 @@ test('a forgotten password is reset from the emailed link, and only the new one 
   await page.getByLabel('New Password').fill('third-password-1')
   await page.getByLabel('Confirm Password').fill('third-password-1')
   await page.getByRole('button', { name: 'Set new password' }).click()
-  await expect(page.getByRole('heading', { name: "This link can't be used" })).toBeVisible()
+  await expect(page.getByRole('heading', { name: "This link can’t be used" })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Ask for a new link' })).toHaveAttribute('href', '/forgot-password')
 })

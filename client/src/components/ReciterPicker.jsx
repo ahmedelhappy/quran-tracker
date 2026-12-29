@@ -256,7 +256,7 @@ export default function ReciterPicker({ value, onChange, isArabic }) {
             )}
             {groups.map((g) => (
               <div key={g.key} role="group" aria-labelledby={`${uid}-${g.key}-h`}>
-                <p id={`${uid}-${g.key}-h`} className="sticky top-0 z-10 px-3.5 pt-2.5 pb-1 text-[13px] text-muted bg-surface">
+                <p id={`${uid}-${g.key}-h`} className="sticky top-0 z-10 px-3.5 pt-2.5 pb-1 text-caption text-muted bg-surface">
                   {g.label}
                 </p>
                 {g.items.map(({ r, optId, i }) => {
@@ -280,12 +280,12 @@ export default function ReciterPicker({ value, onChange, isArabic }) {
                         <span className="block truncate">{nameOf(r)}</span>
                         {/* The other script underneath, so either spelling is recognisable.
                             <bdi> isolates its direction without flipping its alignment. */}
-                        <span className="block truncate text-[13px] font-normal text-muted">
+                        <span className="block truncate text-caption font-normal text-muted">
                           <bdi>{isArabic ? r.nameEn : r.nameAr}</bdi>
                         </span>
                       </span>
                       {g.showStyle && (
-                        <span className="shrink-0 text-[13px] font-normal text-muted">{styleOf(r.style)}</span>
+                        <span className="shrink-0 text-caption font-normal text-muted">{styleOf(r.style)}</span>
                       )}
                       <FiCheck className={`w-4 h-4 shrink-0 text-brand-ink ${selected ? '' : 'invisible'}`} aria-hidden="true" />
                     </div>
@@ -295,7 +295,7 @@ export default function ReciterPicker({ value, onChange, isArabic }) {
             ))}
           </div>
 
-          <p className="px-3.5 py-2 border-t border-line text-[13px] text-muted">
+          <p className="px-3.5 py-2 border-t border-line text-caption text-muted">
             {t('library.reciters.hafsNote')}
           </p>
         </div>,

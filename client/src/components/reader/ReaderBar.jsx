@@ -28,6 +28,9 @@ function Transport({ player }) {
   );
 }
 
+// 44 px for a finger without room of its own in the line.
+const REACH = "pointer-coarse:before:absolute pointer-coarse:before:-inset-x-2 pointer-coarse:before:-inset-y-2.5 pointer-coarse:before:content-['']";
+
 function PlayStatus({ player }) {
   const { t } = useTranslation();
   return (
@@ -37,10 +40,10 @@ function PlayStatus({ player }) {
         // error is not a dead end (M-14).
         <p role="alert" className="text-sm text-danger-ink">
           {t('library.audioError')}{' '}
-          <button type="button" onClick={player.onRetry} className="font-semibold underline underline-offset-2">{t('common.retry')}</button>
+          <button type="button" onClick={player.onRetry} className={`relative min-h-6 font-semibold underline underline-offset-2 ${REACH}`}>{t('common.retry')}</button>
         </p>
       ) : <p className="truncate text-sm font-medium text-ink">{player.status}</p>}
-      <p data-testid="repeat-progress" className="truncate text-[13px] text-muted">{player.detail}</p>
+      <p data-testid="repeat-progress" className="truncate text-caption text-muted">{player.detail}</p>
     </div>
   );
 }
@@ -51,7 +54,7 @@ export function WideBar({ player, settings, zoom, fmtNum, panelOpen, onPanel, on
   const panelLabel = t(panelOpen ? 'library.sidebar.hide' : 'library.sidebar.show');
   return (
     <>
-      <IconButton data-testid="sidebar-toggle" icon={FiSidebar} iconClassName="w-[18px] h-[18px] rtl:-scale-x-100" active={panelOpen} aria-pressed={panelOpen} label={panelLabel} onClick={onPanel} />
+      <IconButton data-testid="sidebar-toggle" icon={FiSidebar} iconClassName="w-4.5 h-4.5 rtl:-scale-x-100" active={panelOpen} aria-pressed={panelOpen} label={panelLabel} onClick={onPanel} />
       {/* A running time would be out of sight with its panel hidden. */}
       {!panelOpen && <TimerChip onOpen={onTimer} />}
       <span className="w-px h-6 mx-1 bg-line shrink-0" aria-hidden="true" />

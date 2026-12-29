@@ -10,7 +10,7 @@ export default function TestBar({ hint, revealed, onShowAll, onHideAll, onStop, 
   const { t } = useTranslation();
   return (
     <div className={`flex items-center gap-1 ${className}`}>
-      <p className="min-w-0 truncate text-[13px] text-ink-2">{hint}</p>
+      <p className="min-w-0 truncate text-caption text-ink-2">{hint}</p>
       {onShowAll && <Button variant="ghost" size="sm" className="shrink-0 px-2!" onClick={onShowAll}>{t('library.selfTest.revealAll')}</Button>}
       {onHideAll && revealed && <Button variant="ghost" size="sm" className="shrink-0 px-2!" onClick={onHideAll}>{t('library.selfTest.hideAll')}</Button>}
       <IconButton size="sm" icon={FiX} label={t('library.selfTest.stop')} onClick={onStop} />

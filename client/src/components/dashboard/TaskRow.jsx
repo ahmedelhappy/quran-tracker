@@ -40,9 +40,10 @@ const CheckButton = ({ label, done, busy, disabled, onClick }) => (
 //            spending today's goal on it.
 //   review — the row itself opens the page.
 //
+// `isExtra` is a page past today's plan: an offer, so its button is a quieter one.
 // `done`, `busy` and `canUndo` are the caller's; without `onUndo` a done row
 // cannot be taken back (an earlier half of a page: see canUndo in Dashboard).
-export default function TaskRow({ page, type, done = false, busy = false, canUndo = true, onComplete, onUndo, onAlreadyKnow }) {
+export default function TaskRow({ page, type, isExtra = false, done = false, busy = false, canUndo = true, onComplete, onUndo, onAlreadyKnow }) {
   const { t, i18n } = useTranslation();
   const isAr = i18n.language === 'ar';
   const isNew = type === 'new';
@@ -73,11 +74,11 @@ export default function TaskRow({ page, type, done = false, busy = false, canUnd
         {check}
         <Link to={to} className="group min-w-0 grow flex items-center gap-2 min-h-11 ps-1.5 pe-2 rounded-xl hover:bg-subtle transition-colors">
           <span className="min-w-0 grow flex flex-wrap items-baseline gap-x-2">
-            <span className={`text-[15px] font-medium ${done ? 'text-muted' : 'text-ink'}`}>{title}</span>
+            <span className={`text-ui font-medium ${done ? 'text-muted' : 'text-ink'}`}>{title}</span>
             {detail && <span className="text-sm text-muted">{detail}</span>}
           </span>
           {done
-            ? <span className="shrink-0 text-[13px] text-muted">{t('dashboard.done')}</span>
+            ? <span className="shrink-0 text-caption text-muted">{t('dashboard.done')}</span>
             : <FiChevronRight className="w-4 h-4 shrink-0 text-muted rtl:rotate-180" aria-hidden="true" />}
         </Link>
       </li>
@@ -93,7 +94,7 @@ export default function TaskRow({ page, type, done = false, busy = false, canUnd
           {detail && <p className="text-sm text-muted">{detail}</p>}
         </div>
         {done ? (
-          <span className="shrink-0 pe-1 text-[13px] text-muted">{t('dashboard.done')}</span>
+          <span className="shrink-0 pe-1 text-caption text-muted">{t('dashboard.done')}</span>
         ) : (
           <div className="flex items-center max-sm:flex-row-reverse gap-1">
             {onAlreadyKnow && (
@@ -101,7 +102,7 @@ export default function TaskRow({ page, type, done = false, busy = false, canUnd
                 {t('dashboard.alreadyKnow')}
               </Button>
             )}
-            <Button size="sm" to={to}>
+            <Button size="sm" variant={isExtra ? 'secondary' : 'primary'} to={to}>
               {t('dashboard.memorize')}
             </Button>
           </div>

@@ -39,7 +39,7 @@ const Named = ({ icon, label, name = label, on = false, tone = '', ...rest }) =>
     <button
       type="button"
       aria-label={name}
-      className={`flex-1 min-w-0 h-13 rounded-xl inline-flex flex-col items-center justify-center gap-1 text-xs font-medium transition-colors disabled:opacity-40 ${on ? tone || 'bg-brand-soft text-brand-ink' : 'text-ink-2 hover:bg-subtle'}`}
+      className={`flex-1 min-w-0 h-13 rounded-xl inline-flex flex-col items-center justify-center gap-1 text-tab font-medium transition-colors disabled:opacity-40 ${on ? tone || 'bg-brand-soft text-brand-ink' : 'text-ink-2 hover:bg-subtle'}`}
       {...rest}
     >
       <Icon className={`w-5 h-5 ${on && tone ? 'fill-current' : ''}`} aria-hidden="true" />
@@ -65,15 +65,22 @@ export default function VerseActions({
     rowRef.current?.querySelector(colorsOpen ? 'button' : '[data-highlight]')?.focus({ preventScroll: true });
   }, [colorsOpen]);
   const marked = Object.values(colors).some((c) => c !== 'none');
+  // In a phone's bar a long name takes a second line rather than lose its verse.
   const heading = (
-    <span id="verse-actions-ref" data-testid="popover-verse-ref" className="min-w-0 truncate text-sm font-semibold text-ink">{title}</span>
+    <span
+      id="verse-actions-ref"
+      data-testid="popover-verse-ref"
+      className={`min-w-0 text-sm font-semibold text-ink ${layout === 'docked' ? 'line-clamp-2 leading-tight' : 'truncate'}`}
+    >
+      {title}
+    </span>
   );
   const close = <IconButton size="sm" icon={FiX} label={t('common.close')} onClick={onClose} />;
   const step = (dir) => (
     <IconButton
       size="sm"
       icon={dir < 0 ? FiChevronLeft : FiChevronRight}
-      iconClassName="w-[18px] h-[18px] rtl:rotate-180"
+      iconClassName="w-4.5 h-4.5 rtl:rotate-180"
       label={t(dir < 0 ? 'tooltips.prevVerse' : 'tooltips.nextVerse')}
       onClick={dir < 0 ? onPrev : onNext}
       disabled={dir < 0 ? atStart : atEnd}
@@ -96,7 +103,7 @@ export default function VerseActions({
           <div ref={rowRef} className="h-13 flex items-center justify-center gap-1">
             <Swatches colors={colors} onColor={(key) => { onColor(key); setColorsOpen(false); }} disabled={busy} />
             {marked && onClearColors && <IconButton size="sm" icon={FiSlash} label={t('library.annotations.removeHighlight')} disabled={busy} onClick={() => { onClearColors(); setColorsOpen(false); }} />}
-            <IconButton size="sm" icon={FiChevronLeft} iconClassName="w-[18px] h-[18px] rtl:rotate-180" label={t('onboarding.back')} onClick={() => setColorsOpen(false)} />
+            <IconButton size="sm" icon={FiChevronLeft} iconClassName="w-4.5 h-4.5 rtl:rotate-180" label={t('onboarding.back')} onClick={() => setColorsOpen(false)} />
           </div>
         ) : (
           <div ref={rowRef} className="flex gap-1">
@@ -144,7 +151,7 @@ export default function VerseActions({
           <IconButton
             size="sm"
             icon={FiFlag}
-            iconClassName={`w-[18px] h-[18px] ${hard === 'all' ? 'fill-current text-danger-ink' : hard === 'some' ? 'text-danger-ink' : ''}`}
+            iconClassName={`w-4.5 h-4.5 ${hard === 'all' ? 'fill-current text-danger-ink' : hard === 'some' ? 'text-danger-ink' : ''}`}
             label={hardLabel}
             aria-pressed={pressed(hard)}
             data-cover={hard}

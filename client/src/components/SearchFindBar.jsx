@@ -59,7 +59,7 @@ const SearchFindBar = forwardRef(function SearchFindBar(
           type="button"
           onClick={onEdit}
           aria-label={t('library.search.bar.edit', { q: query })}
-          className="min-w-0 flex-1 h-10 pointer-coarse:h-11 flex items-center gap-2 px-3 rounded-xl bg-subtle text-start text-[15px] text-ink hover:bg-sunken transition-colors"
+          className="min-w-0 flex-1 h-10 pointer-coarse:h-11 flex items-center gap-2 px-3 rounded-xl bg-subtle text-start text-ui text-ink hover:bg-sunken transition-colors"
         >
           <FiSearch className="w-4 h-4 shrink-0 text-muted" aria-hidden="true" />
           <span className="truncate" dir="auto">{query}</span>

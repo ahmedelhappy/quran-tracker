@@ -17,7 +17,7 @@ const VARIANT = {
 // name and the tooltip. `active` is the "on" look; pass aria-pressed or
 // aria-expanded along with it so it is not colour alone.
 export default function IconButton({
-  label, icon, size = 'md', variant = 'ghost', active = false, className = '', iconClassName = 'w-[18px] h-[18px]',
+  label, icon, size = 'md', variant = 'ghost', active = false, className = '', iconClassName = 'w-4.5 h-4.5',
   tooltip = label, placement, to, children, ref, ...rest
 }) {
   const Icon = icon;

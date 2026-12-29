@@ -75,7 +75,7 @@ class ErrorBoundary extends Component {
           <h1 className="text-xl font-semibold text-ink mb-1">
             {t('errorBoundary.title', 'Something went wrong')}
           </h1>
-          <p className="text-[15px] text-ink-2 mb-6 leading-relaxed">
+          <p className="text-ui text-ink-2 mb-6 leading-relaxed">
             {t('errorBoundary.message', 'Reloading the page usually fixes it.')}
           </p>
           <button type="button" onClick={() => window.location.reload()} className={buttonCls()}>

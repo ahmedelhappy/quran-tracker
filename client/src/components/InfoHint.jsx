@@ -136,7 +136,7 @@ export default function InfoHint({ text, label, className = '', size = 'sm' }) {
             onPointerEnter={hoverOn}
             onPointerLeave={hoverOff}
             style={{ position: 'fixed', top: pos?.top ?? -9999, left: pos?.left ?? -9999, width: pos?.width ?? WIDTH, zIndex: 999 }}
-            className={`rounded-xl bg-surface border border-line shadow-float px-3.5 py-2.5 text-[13px] leading-relaxed text-ink-2 text-start whitespace-normal normal-case tracking-normal font-normal transition-opacity duration-100 ${
+            className={`rounded-xl bg-surface border border-line shadow-float px-3.5 py-2.5 text-caption leading-relaxed text-ink-2 text-start whitespace-normal normal-case tracking-normal font-normal transition-opacity duration-100 ${
               pos ? 'opacity-100' : 'opacity-0'
             }`}
           >

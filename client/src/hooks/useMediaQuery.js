@@ -13,7 +13,9 @@ export function useMediaQuery(query) {
   return useSyncExternalStore(subscribe, () => !!window.matchMedia?.(query)?.matches, () => false);
 }
 
-// Tailwind's own breakpoints, upside down: "narrower than sm / md / lg".
-export const BELOW_SM = '(max-width: 639px)';
-export const BELOW_MD = '(max-width: 767px)';
-export const BELOW_LG = '(max-width: 1023px)';
+// Tailwind's own breakpoints, upside down: "narrower than sm / md / lg". In rem as
+// Tailwind has them, or the two would part ways for a reader who has set a larger
+// text size in the browser.
+export const BELOW_SM = 'not all and (min-width: 40rem)';
+export const BELOW_MD = 'not all and (min-width: 48rem)';
+export const BELOW_LG = 'not all and (min-width: 64rem)';

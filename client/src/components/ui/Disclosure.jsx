@@ -7,7 +7,7 @@ import { FiChevronDown } from 'react-icons/fi';
 // is folded (a running timer).
 export default function Disclosure({
   title, summary, open: controlled, onOpenChange, defaultOpen = false, icon: Icon, level = 2,
-  className = '', buttonClassName = '', bodyClassName = '', children, ...rest
+  className = '', titleClassName = 'text-ui', buttonClassName = '', bodyClassName = '', children, ...rest
 }) {
   const [own, setOwn] = useState(defaultOpen);
   const open = controlled ?? own;
@@ -25,8 +25,8 @@ export default function Disclosure({
           className={`w-full flex items-center gap-2 text-start min-h-11 ${buttonClassName}`}
         >
           {Icon && <Icon className="w-4 h-4 shrink-0 text-brand-ink" aria-hidden="true" />}
-          <span className="grow min-w-0 text-[15px] font-semibold text-ink">{title}</span>
-          {summary && <span className="shrink-0 text-[13px] text-muted">{summary}</span>}
+          <span className={`grow min-w-0 ${titleClassName} font-semibold text-ink`}>{title}</span>
+          {summary && <span className="shrink-0 text-caption text-muted">{summary}</span>}
           <FiChevronDown className={`w-4 h-4 shrink-0 text-muted transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
         </button>
       </Heading>

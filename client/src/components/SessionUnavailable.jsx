@@ -30,7 +30,7 @@ const SessionUnavailable = () => {
         <h1 className="text-xl font-semibold text-ink mb-1">
           {t(offline ? 'session.offlineTitle' : 'session.serverTitle')}
         </h1>
-        <p className="text-[15px] text-ink-2 mb-6 leading-relaxed">
+        <p className="text-ui text-ink-2 mb-6 leading-relaxed">
           {t(offline ? 'session.offlineBody' : 'session.serverBody')}
         </p>
         <div className="flex flex-col sm:flex-row items-center justify-center gap-2">

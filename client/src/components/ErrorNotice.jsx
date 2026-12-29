@@ -18,7 +18,7 @@ export default function ErrorNotice({ message, onRetry, onDismiss, variant = 'bl
 
   if (variant === 'inline') {
     return (
-      <div role="alert" className={`flex items-center gap-2 text-[13px] text-danger-ink ${className}`}>
+      <div role="alert" className={`flex items-center gap-2 text-caption text-danger-ink ${className}`}>
         <FiAlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
         <span className="flex-1 min-w-0">{text}</span>
         {onRetry && (

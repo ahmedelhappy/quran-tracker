@@ -110,7 +110,7 @@ export default function AudioSettings({ compact, reciter, onReciter, speed, onSp
           <Count label={t('library.audio.repeatEachVerse')} counts={VERSE_COUNTS} value={inRange} onChange={onInRange} fmtNum={fmtNum} data-testid="repeat-range-verse-count" />
           <Count label={t('library.audio.repeatWholeRange')} counts={REPEAT_COUNTS} value={whole} onChange={onWhole} fmtNum={fmtNum} data-testid="repeat-range-count" />
           <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-            <p className="text-[13px] text-muted">
+            <p className="text-caption text-muted">
               {t(pages[0] === pages[1] ? 'library.audio.rangeSpanOnePage' : 'library.audio.rangeSpan', {
                 verses: t('library.span.verses', { count: end - start + 1, n: fmtNum(end - start + 1) }),
                 from: fmtNum(pages[0]), to: fmtNum(pages[1]),

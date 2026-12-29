@@ -26,7 +26,7 @@ export default function Bookmarks({ bm, targetPage, onGo, fmtNum }) {
   return (
     <section aria-labelledby={`${id}-h`}>
       <div className="flex items-center gap-1 min-h-9">
-        <h2 id={`${id}-h`} className="grow text-[15px] font-semibold text-ink">{t('library.bookmarks.title')}</h2>
+        <h2 id={`${id}-h`} className="grow text-ui font-semibold text-ink">{t('library.bookmarks.title')}</h2>
         {bookmarks.length > 0 && (
           <Button variant="ghost" size="sm" aria-pressed={managing} onClick={() => setEditing((v) => !v)}>
             {t(managing ? 'library.bookmarks.done' : 'library.bookmarks.edit')}
@@ -87,11 +87,11 @@ export default function Bookmarks({ bm, targetPage, onGo, fmtNum }) {
                         type="button"
                         onClick={() => onGo(b.pageNumber)}
                         aria-current={here ? 'page' : undefined}
-                        className={`grow min-w-0 min-h-10 pointer-coarse:min-h-11 px-2 rounded-lg flex items-center gap-2.5 text-start text-[15px] hover:bg-subtle transition-colors ${here ? 'text-brand-ink font-medium' : 'text-ink'}`}
+                        className={`grow min-w-0 min-h-10 pointer-coarse:min-h-11 px-2 rounded-lg flex items-center gap-2.5 text-start text-ui hover:bg-subtle transition-colors ${here ? 'text-brand-ink font-medium' : 'text-ink'}`}
                       >
                         <FiBookmark className={`w-4 h-4 shrink-0 ${here ? 'fill-current' : 'text-muted'}`} aria-hidden="true" />
                         <span className="grow truncate" dir="auto">{name}</span>
-                        {b.label && <span className="shrink-0 text-[13px] text-muted tabular-nums">{fmtNum(b.pageNumber)}</span>}
+                        {b.label && <span className="shrink-0 text-caption text-muted tabular-nums">{fmtNum(b.pageNumber)}</span>}
                       </button>
                       {managing && (
                         <span className="flex shrink-0">

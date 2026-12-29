@@ -7,7 +7,7 @@ export default function DayPicker({ days, label }) {
       {days.map(({ key, label: text, on, onToggle }) => (
         <label
           key={key}
-          className={`relative flex items-center justify-center h-11 rounded-xl border text-[13px] font-semibold cursor-pointer select-none transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand-ink ${
+          className={`relative flex items-center justify-center h-11 rounded-xl border text-caption font-semibold cursor-pointer select-none transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand-ink ${
             on ? 'bg-brand text-white border-brand' : 'bg-surface text-muted border-line-strong hover:bg-subtle'
           }`}
         >

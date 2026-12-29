@@ -27,14 +27,14 @@ export default function ChoiceList({ name, label, options, value, onChange, colu
               checked={on}
               onChange={() => onChange(v)}
               aria-describedby={description ? `${id}-desc` : undefined}
-              className="mt-0.5 w-[18px] h-[18px] shrink-0 accent-brand outline-none!"
+              className="mt-0.5 w-4.5 h-4.5 shrink-0 accent-brand outline-none!"
             />
             <span className="min-w-0 grow">
               <span className="flex items-baseline justify-between gap-3">
-                <span className="text-[15px] font-medium text-ink">{text}</span>
-                {meta && <span className="shrink-0 text-[13px] text-ink-2">{meta}</span>}
+                <span className="text-ui font-medium text-ink">{text}</span>
+                {meta && <span className="shrink-0 text-caption text-ink-2">{meta}</span>}
               </span>
-              {description && <span id={`${id}-desc`} className="block mt-0.5 text-[13px] leading-snug text-ink-2">{description}</span>}
+              {description && <span id={`${id}-desc`} className="block mt-0.5 text-caption leading-snug text-ink-2">{description}</span>}
             </span>
           </label>
         );

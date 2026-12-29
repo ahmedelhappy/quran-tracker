@@ -15,7 +15,7 @@ export default function RecentPagesRow({ exclude, onPick, onMore }) {
   if (!recent.length) return null;
   return (
     <div role="group" aria-label={t('library.recent.chipsLabel')} data-testid="recent-row" className="flex items-center gap-1.5 min-w-0">
-      <span className="text-[13px] text-muted me-auto" aria-hidden="true">{t('library.recent.short')}</span>
+      <span className="text-caption text-muted me-auto" aria-hidden="true">{t('library.recent.short')}</span>
       {recent.slice(0, MAX_CHIPS).map((r) => (
         <Tooltip key={r.key} label={t('library.recent.chip', { label: r.label, surah: r.surah, ago: r.ago })}>
           <button type="button" onClick={() => onPick(r.entry)} data-recent={r.key} className={`${CHIP} bg-subtle text-ink tabular-nums hover:bg-sunken`}>

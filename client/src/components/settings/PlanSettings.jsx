@@ -154,7 +154,7 @@ export default function PlanSettings({ progressLoad, onRetryLoad, onEditProgress
         {progressLoad === 'error'
           ? <ErrorNotice message={t('settings.progressLoadFailed')} onRetry={onRetryLoad} />
           : (
-            <p className="-mt-2 text-[15px] text-ink-2">
+            <p className="-mt-2 text-ui text-ink-2">
               {progressLoad === 'loading'
                 ? t('common.loading')
                 : total > 0
@@ -184,7 +184,7 @@ export default function PlanSettings({ progressLoad, onRetryLoad, onEditProgress
         <Switch checked={paused} onChange={togglePause} disabled={pausing} label={t('settings.pauseMemTitle')} description={t('settings.pauseMemDesc')} />
         <div className="flex items-center justify-between gap-4">
           <div className="min-w-0">
-            <label htmlFor={`${id}-recent`} className="text-[15px] font-medium text-ink">{t('settings.recentReviewLabel')}</label>
+            <label htmlFor={`${id}-recent`} className="text-ui font-medium text-ink">{t('settings.recentReviewLabel')}</label>
             <p id={`${id}-recent-hint`} className="text-sm text-muted">{t('settings.recentReviewHint')}</p>
           </div>
           <WholeNumber
@@ -193,7 +193,7 @@ export default function PlanSettings({ progressLoad, onRetryLoad, onEditProgress
           />
         </div>
         <div>
-          <label htmlFor={`${id}-cycle`} className="text-[15px] font-medium text-ink">{t('settings.cycleStartTitle')}</label>
+          <label htmlFor={`${id}-cycle`} className="text-ui font-medium text-ink">{t('settings.cycleStartTitle')}</label>
           <p id={`${id}-cycle-hint`} className="mb-2 text-sm text-muted">{t('settings.cycleStartDesc')}</p>
           <CycleStart id={`${id}-cycle`} page={plan.cycleStart} memorizedPages={memorizedPages} onChange={(cycleStart) => set({ cycleStart })} />
         </div>

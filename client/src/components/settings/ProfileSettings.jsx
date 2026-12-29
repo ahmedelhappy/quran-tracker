@@ -18,7 +18,7 @@ import SaveBar from './SaveBar';
 const DangerRow = ({ title, text, action, onClick }) => (
   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-x-6 gap-y-3 py-4 first:pt-0 last:pb-0">
     <div>
-      <p className="text-[15px] font-medium text-ink">{title}</p>
+      <p className="text-ui font-medium text-ink">{title}</p>
       <p className="text-sm text-muted">{text}</p>
     </div>
     <Button variant="dangerOutline" size="sm" className="self-start sm:self-auto shrink-0" onClick={onClick}>{action}</Button>

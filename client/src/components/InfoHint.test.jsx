@@ -4,7 +4,6 @@ import { render, screen, cleanup, fireEvent, act } from '@testing-library/react'
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key, o) => (o?.topic ? `${key} ${o.topic}` : key) }) }));
 
 const { default: InfoHint } = await import('./InfoHint');
-const { default: Tooltip } = await import('./Tooltip');
 
 const button = () => screen.getByRole('button', { name: 'hints.about Daily target' });
 const renderHint = () => render(<InfoHint text="Pages to memorize per day." label="Daily target" />);
@@ -69,27 +68,6 @@ describe('InfoHint — one hint, reachable by hover, tap and keyboard', () => {
     fireEvent.click(button());
     const catcher = document.querySelector('.fixed.inset-0');
     fireEvent.click(catcher);
-    expect(screen.queryByRole('tooltip')).toBeNull();
-  });
-});
-
-describe('Tooltip — names icon buttons, never sticks after a tap', () => {
-  afterEach(cleanup);
-  const renderTip = () => render(<Tooltip label="Close menu"><button type="button">×</button></Tooltip>);
-
-  it('gives the trigger an aria-label and shows on mouse hover', () => {
-    renderTip();
-    const btn = screen.getByRole('button', { name: 'Close menu' });
-    fireEvent.pointerEnter(btn.parentElement, { pointerType: 'mouse' });
-    expect(screen.getByRole('tooltip').textContent).toBe('Close menu');
-    fireEvent.pointerLeave(btn.parentElement, { pointerType: 'mouse' });
-    expect(screen.queryByRole('tooltip')).toBeNull();
-  });
-
-  it('a touch pointer does not open it', () => {
-    renderTip();
-    const btn = screen.getByRole('button', { name: 'Close menu' });
-    fireEvent.pointerEnter(btn.parentElement, { pointerType: 'touch' });
     expect(screen.queryByRole('tooltip')).toBeNull();
   });
 });

@@ -243,8 +243,8 @@ export default function TafsirPanel({
               with the panel — crossing to the next page when it runs off
               the end of the visible one. */}
           <div className="flex items-center shrink-0">
-            <IconButton icon={FiChevronLeft} iconClassName="w-[18px] h-[18px] rtl:rotate-180" label={t('tooltips.prevVerse')} onClick={() => onStep(-1)} disabled={stepOrd == null || stepOrd === 1} />
-            <IconButton icon={FiChevronRight} iconClassName="w-[18px] h-[18px] rtl:rotate-180" label={t('tooltips.nextVerse')} onClick={() => onStep(1)} disabled={stepOrd == null || stepOrd === TOTAL_AYAHS} />
+            <IconButton icon={FiChevronLeft} iconClassName="w-4.5 h-4.5 rtl:rotate-180" label={t('tooltips.prevVerse')} onClick={() => onStep(-1)} disabled={stepOrd == null || stepOrd === 1} />
+            <IconButton icon={FiChevronRight} iconClassName="w-4.5 h-4.5 rtl:rotate-180" label={t('tooltips.nextVerse')} onClick={() => onStep(1)} disabled={stepOrd == null || stepOrd === TOTAL_AYAHS} />
             <IconButton icon={FiX} label={t('tooltips.close')} onClick={onClose} />
           </div>
         </div>
@@ -255,7 +255,7 @@ export default function TafsirPanel({
               still arriving — a cross-page step — keeps the skeleton,
               because that one really IS loading.) */}
           {!verse && !panelVerseKey ? (
-            <p data-testid="tafsir-empty" className="py-10 text-center text-[15px] text-muted">{t('library.tafsirPickVerse')}</p>
+            <p data-testid="tafsir-empty" className="py-10 text-center text-ui text-muted">{t('library.tafsirPickVerse')}</p>
           ) : !verse ? tafsirSkeleton : (
             <>
               {/* The verse, mushaf-styled — only once its text is known, never an empty frame */}
@@ -293,7 +293,7 @@ export default function TafsirPanel({
                           the same text for every verse in it. Say so, rather than
                           let it look as though the wrong verse loaded. */}
                       {run && (
-                        <p data-testid="tafsir-run" dir={isArabic ? 'rtl' : 'ltr'} className="rounded-xl bg-review-soft px-3.5 py-2.5 text-[13px] text-review-ink">
+                        <p data-testid="tafsir-run" dir={isArabic ? 'rtl' : 'ltr'} className="rounded-xl bg-review-soft px-3.5 py-2.5 text-caption text-review-ink">
                           {t('library.tafsirCovers', { from: fmtNum(run.from), to: fmtNum(run.to) })}
                         </p>
                       )}

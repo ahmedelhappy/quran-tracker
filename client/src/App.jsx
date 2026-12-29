@@ -1,4 +1,4 @@
-import { BrowserRouter as Router, Routes, Route, Navigate, useSearchParams, useLocation } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, useSearchParams } from 'react-router-dom';
 import { useEffect, useState, lazy, Suspense, Fragment } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AuthProvider } from './context/AuthContext';
@@ -18,6 +18,7 @@ import ErrorBoundary from './components/ErrorBoundary';
 import { RegionFallback } from './components/ErrorNotice';
 import { usePageTitle } from './hooks/usePageTitle';
 import SkipLink from './components/SkipLink';
+import NewPage from './components/NewPage';
 import PageLoader from './components/ui/PageLoader';
 
 // Pages are lazy-loaded so each route ships its own chunk — this keeps heavy,
@@ -69,19 +70,9 @@ const PersistentChatbot = () => {
   );
 };
 
-// A new page starts at its top. Only a change of PAGE counts: the reader moves
-// around the Library with ?page=…, and yanking that back to the top on every turn
-// would fight them. Instant, because this is a new page appearing, not a journey
-// across the current one — and a smooth ride would be one more thing to wait for.
 // The tab title of whichever route is showing, in the reader's language (L-09).
 const PageTitle = () => {
   usePageTitle();
-  return null;
-};
-
-const ScrollToTop = () => {
-  const { pathname } = useLocation();
-  useEffect(() => { window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); }, [pathname]);
   return null;
 };
 
@@ -102,7 +93,7 @@ const LanguageLoadNotice = () => {
       const language = i18n.t(`common.languageNames.${lng}`, { defaultValue: lng === 'ar' ? 'Arabic' : 'English' });
       showToast(i18n.t('common.languageUnavailable', {
         language,
-        defaultValue: "Couldn't load {{language}}. Check your connection and try again.",
+        defaultValue: "Couldn’t load {{language}}. Check your connection and try again.",
       }), 'error');
     });
   }, [i18n, showToast]);
@@ -164,7 +155,7 @@ function App() {
       <TimerProvider>
         <Router>
           <SkipLink />
-          <ScrollToTop />
+          <NewPage />
           <PageTitle />
           <AccountScope>
           <AssistantProvider>

@@ -16,7 +16,7 @@ export function PageHead({ surah, juz, bookmarked, tools, pencilRef, fmtNum }) {
   const { t } = useTranslation();
   const stop = (fn) => (e) => { e.stopPropagation(); fn(); };
   return (
-    <div className="flex items-center justify-between gap-2 min-h-8 mb-1 px-1.5 text-[13px] font-medium text-review-ink select-none" dir="rtl">
+    <div className="flex items-center justify-between gap-2 min-h-8 mb-1 px-1.5 text-caption font-medium text-review-ink select-none" dir="rtl">
       <span className="min-w-0 flex items-center gap-1.5">
         {bookmarked && <FiBookmark className="w-3.5 h-3.5 shrink-0 text-brand-ink fill-current" role="img" aria-label={t('library.bookmarks.marked')} />}
         <span className="truncate">{surah}</span>
@@ -65,7 +65,7 @@ export function PageFoot({ page, fmtNum, memorized, hard }) {
   const partly = done && pct != null;
   return (
     // Its own direction: a spread lays its two pages out right to left.
-    <div dir={i18n.dir?.()} className="mt-1 grid grid-cols-[1fr_auto_1fr] items-center min-h-9 text-[13px] text-review-ink select-none">
+    <div dir={i18n.dir?.()} className="mt-1 grid grid-cols-[1fr_auto_1fr] items-center min-h-9 text-caption text-review-ink select-none">
       <div className="justify-self-start">
         {memorized && (load === 'error' ? (
           <button type="button" data-tour="lib-mark" onClick={memorized.onRetry} className={`${FOOT_BTN} text-danger-ink`}>

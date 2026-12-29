@@ -45,22 +45,22 @@ export default function Chatbot() {
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const bottomRef = useRef(null);
-  // Named by its title, the message box takes focus on open, Escape closes it
-  // and focus goes back to the header's button (M-12). Only the full screen of a
-  // phone is modal: beside the page nothing is trapped, and the page stays usable
+  // Named by its title, the message box takes focus on open (not on a phone, where
+  // the keyboard would come up over the suggestions), Escape closes it and focus goes
+  // back to the header's button (M-12). Only the full screen of a phone is modal: beside the page nothing is trapped, and the page stays usable
   // with the conversation open.
   const inputRef = useRef(null);
   const { dialogProps, titleId } = useDialog({
     open,
     onClose: () => setOpen(false),
     modal: isPhone,
-    initialFocusRef: inputRef,
+    initialFocusRef: isPhone ? undefined : inputRef,
     returnFocus: () => buttonRef.current,
   });
 
   useEffect(() => {
     if (open) {
-      bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
+      bottomRef.current?.scrollIntoView({ block: 'nearest' });
     }
   }, [messages, open]);
 
@@ -159,12 +159,12 @@ export default function Chatbot() {
 
       {/* Messages — a log, so a screen reader reads each reply as it arrives
           without the reader having to go looking for it (M-12). */}
-      <div role="log" aria-live="polite" aria-labelledby={titleId} className="flex-1 overflow-y-auto p-4 space-y-3">
+      <div role="log" aria-live="polite" aria-labelledby={titleId} className="flex-1 overflow-y-auto motion-safe:scroll-smooth p-4 space-y-3">
         {messages.map((msg, i) => (
           <div key={i} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
             <div
               dir="auto"
-              className={`max-w-[88%] px-3.5 py-2.5 rounded-2xl text-[15px] leading-relaxed whitespace-pre-wrap ${
+              className={`max-w-[88%] px-3.5 py-2.5 rounded-2xl text-ui leading-relaxed whitespace-pre-wrap ${
                 msg.role === 'user' ? 'bg-brand text-white' : 'bg-subtle text-ink'
               }`}
             >

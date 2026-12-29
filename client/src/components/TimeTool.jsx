@@ -51,7 +51,7 @@ function Readout({ mode, done }) {
       role="timer"
       aria-atomic="true"
       dir={mode === 'clock' ? undefined : 'ltr'}
-      className={`text-[40px] font-semibold tabular-nums leading-none tracking-tight ${done ? 'text-review-ink timer-done' : 'text-ink'}`}
+      className={`text-[2.5rem] font-semibold tabular-nums leading-none tracking-tight ${done ? 'text-review-ink timer-done' : 'text-ink'}`}
     >
       {text}
     </div>
@@ -74,7 +74,7 @@ function PhaseLabel() {
   if (!key) return null;
   const [kind, n, total] = key.split('|');
   return (
-    <p className="text-[13px] text-muted">
+    <p className="text-caption text-muted">
       {t(`timer.phase.${kind}`, { n: digits(n), total: digits(total) })}
     </p>
   );
@@ -82,7 +82,7 @@ function PhaseLabel() {
 
 // ── Small controls ──────────────────────────────────────────────────────────
 const fieldCls = 'h-8 pointer-coarse:h-11 rounded-lg border border-field bg-surface px-1 text-sm text-center tabular-nums text-ink focus:border-brand-ink focus-visible:outline-offset-[-1px]! disabled:opacity-50';
-const chipCls = (on) => `min-h-8 px-2 pointer-coarse:min-h-11 rounded-lg text-[13px] font-semibold tabular-nums border transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
+const chipCls = (on) => `min-h-8 px-2 pointer-coarse:min-h-11 rounded-lg text-caption font-semibold tabular-nums border transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
   on ? 'bg-brand-soft border-brand-line text-brand-ink' : 'border-line text-ink-2 hover:bg-subtle'}`;
 
 function Check({ checked, onChange, label, disabled = false, note }) {
@@ -93,11 +93,11 @@ function Check({ checked, onChange, label, disabled = false, note }) {
         checked={checked}
         disabled={disabled}
         onChange={(e) => onChange(e.target.checked)}
-        className="w-[18px] h-[18px] shrink-0 accent-brand"
+        className="w-4.5 h-4.5 shrink-0 accent-brand"
       />
       <span className="text-ink">
         {label}
-        {note && <span className="block text-[13px] text-muted mt-0.5">{note}</span>}
+        {note && <span className="block text-caption text-muted mt-0.5">{note}</span>}
       </span>
     </label>
   );
@@ -220,7 +220,7 @@ function AdvancedPanel({ id, showRecitationOption }) {
 
   const iv = settings.intervals;
   const sectionCls = 'flex flex-col gap-1 py-3 first:pt-0 last:pb-0';
-  const headCls = 'text-[13px] font-semibold text-muted';
+  const headCls = 'text-caption font-semibold text-muted';
   return (
     <div id={id} className="flex flex-col divide-y divide-line border-t border-line pt-3">
       <div className={sectionCls}>
@@ -272,7 +272,7 @@ function AdvancedPanel({ id, showRecitationOption }) {
               <NumberField value={iv.rounds} min={1} max={20} disabled={timer.run != null}
                 label={t('timer.adv.rounds')} onCommit={(n) => set({ intervals: { rounds: n } })} />
             </label>
-            <p className="w-full text-[13px] text-muted">
+            <p className="w-full text-caption text-muted">
               {t('timer.adv.intervalsSummary', {
                 focus: digits(formatDuration(timer.duration)),
                 brk: digits(iv.breakMin),
@@ -391,7 +391,7 @@ export default function TimeTool({ showRecitationOption = false }) {
         onClick={() => store.updateSettings({ advancedOpen: !settings.advancedOpen })}
         aria-expanded={settings.advancedOpen}
         aria-controls={settings.advancedOpen ? advancedId : undefined}
-        className={`inline-flex items-center gap-1 self-start min-h-8 text-[13px] font-medium text-muted hover:text-ink transition-colors ${TOUCH}`}
+        className={`inline-flex items-center gap-1 self-start min-h-8 text-caption font-medium text-muted hover:text-ink transition-colors ${TOUCH}`}
       >
         {t('timer.advanced')}
         <FiChevronDown className={`w-4 h-4 transition-transform ${settings.advancedOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
@@ -426,7 +426,7 @@ export function TimerSummary({ onlyLive = false, plain = false }) {
     ? 'text-review-ink'
     : status === 'running' ? 'text-brand-ink' : 'text-muted';
   return (
-    <span className={`inline-flex items-center gap-1 font-medium tabular-nums ${plain ? 'text-xs' : 'text-[13px]'} ${tone}`}>
+    <span className={`inline-flex items-center gap-1 font-medium tabular-nums ${plain ? 'text-xs' : 'text-caption'} ${tone}`}>
       {status === 'running' && !plain && <span className="w-1.5 h-1.5 rounded-full bg-current timer-live-dot" aria-hidden="true" />}
       {!plain && (status === 'done' ? <FiBell className="w-3.5 h-3.5" aria-hidden="true" /> : <Icon className="w-3.5 h-3.5" aria-hidden="true" />)}
       <span dir={which === 'clock' ? undefined : 'ltr'}>{status === 'done' ? t('timer.ended.short') : text}</span>
@@ -458,7 +458,7 @@ export function TimerChip({ onOpen }) {
         onClick={onOpen}
         aria-label={label}
         data-testid="timer-chip"
-        className={`shrink-0 h-9 px-2 inline-flex items-center gap-1.5 rounded-xl text-[13px] font-semibold tabular-nums transition-colors ${
+        className={`shrink-0 h-9 px-2 inline-flex items-center gap-1.5 rounded-xl text-caption font-semibold tabular-nums transition-colors ${
           done ? 'bg-review-soft text-review-ink timer-done' : 'text-brand-ink hover:bg-brand-soft'}`}
       >
         <Icon className="w-4 h-4" aria-hidden="true" />

@@ -88,7 +88,7 @@ function Calendar({ byDate }) {
             : <span key={`later-${i}`} />))}
         </div>
       </div>
-      <div className="mt-3 flex items-center justify-between gap-3 min-h-9 text-[13px] text-muted">
+      <div className="mt-3 flex items-center justify-between gap-3 min-h-9 text-caption text-muted">
         <div className="flex items-center gap-1">
           {(page > 0 || hasEarlier(byDate, options)) && (
             <>

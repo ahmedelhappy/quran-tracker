@@ -94,3 +94,28 @@ test('a verse is selected, its actions opened and put away, and the page turned,
   await page.keyboard.press('ArrowLeft')
   await expect(page).toHaveURL(/page=51/)
 })
+
+test('a link leads to the top of the next page and its heading; Back, to where the page was left', async ({ page, request }) => {
+  const memorizedPages = Array.from({ length: 200 }, (_, i) => i + 1)
+  const account = await createAccount(request, { label: 'keyboard-pages', onboard: { memorizedPages, dailyNewPages: 1 } })
+  await signIn(page, account)
+  await page.goto('/dashboard')
+
+  // The whole list of reviews, and a page from the end of it.
+  await page.getByRole('button', { name: /^Show all \d+ pages$/ }).click()
+  const last = page.locator('[data-testid="task-row"] a[href^="/library"]').last()
+  await last.scrollIntoViewIfNeeded()
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(100)
+  const left = await page.evaluate(() => window.scrollY)
+  const rows = await page.locator('[data-testid="task-row"]').count()
+
+  await last.focus()
+  await page.keyboard.press('Enter')
+  await expect(page).toHaveURL(/\/library\?page=/)
+  await expect(page.getByRole('heading', { level: 1, name: 'Library' })).toBeFocused()
+  expect(await page.evaluate(() => window.scrollY)).toBe(0)
+
+  await page.goBack()
+  await expect(page.locator('[data-testid="task-row"]')).toHaveCount(rows)
+  await expect.poll(async () => Math.abs(await page.evaluate(() => window.scrollY) - left)).toBeLessThan(4)
+})

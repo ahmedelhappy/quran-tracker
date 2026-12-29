@@ -9,7 +9,7 @@ const BUTTON_BASE =
   'inline-flex items-center justify-center font-semibold rounded-xl whitespace-nowrap select-none transition-colors ' +
   'disabled:opacity-50 disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:cursor-not-allowed';
 const BUTTON_SIZE = {
-  sm: 'h-9 px-3 text-[13px] gap-1.5 pointer-coarse:h-11',
+  sm: 'h-9 px-3 text-caption gap-1.5 pointer-coarse:h-11',
   md: 'h-10 px-4 text-sm gap-2 pointer-coarse:h-11',
   lg: 'h-12 px-6 text-base gap-2',
 };
@@ -28,7 +28,7 @@ export const cardCls = 'bg-surface border border-line rounded-2xl';
 
 // 16 px text on touch: iOS zooms the page into any field with smaller text.
 export const inputCls =
-  'w-full h-11 rounded-xl border border-field bg-surface px-3.5 text-[15px] pointer-coarse:text-base text-ink ' +
+  'w-full h-11 rounded-xl border border-field bg-surface px-3.5 text-ui pointer-coarse:text-base text-ink ' +
   'placeholder:text-muted focus:border-brand-ink focus-visible:outline-offset-[-1px]! ' +
   'aria-invalid:border-danger [&[readonly]]:bg-subtle [&[readonly]]:text-ink-2';
 

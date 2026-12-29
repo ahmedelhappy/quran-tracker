@@ -34,12 +34,12 @@ export default function Badges({ pages, juz, streak }) {
                   <li key={badge} className="flex items-start gap-3">
                     <span className={`w-10 h-10 shrink-0 rounded-full inline-flex items-center justify-center text-xl ${got ? 'bg-brand-soft' : 'bg-subtle grayscale opacity-60'}`} aria-hidden="true">{picture}</span>
                     <div className="grow min-w-0">
-                      <p className="text-[15px] leading-snug font-medium text-ink">{t(`achievements.${badge}_name`)}</p>
-                      <p className="text-[13px] leading-snug text-muted">{t(`achievements.${badge}_desc`)}</p>
+                      <p className="text-ui leading-snug font-medium text-ink">{t(`achievements.${badge}_name`)}</p>
+                      <p className="text-caption leading-snug text-muted">{t(`achievements.${badge}_desc`)}</p>
                       {i === earned && (
                         <>
                           <ProgressBar className="h-1.5 mt-2" value={have} max={goal} label={t(`achievements.${badge}_name`)} />
-                          <p className="mt-1 text-[13px] text-ink-2">{t(`progress.toGo.${id}`, { count: round1(goal - have) })}</p>
+                          <p className="mt-1 text-caption text-ink-2">{t(`progress.toGo.${id}`, { count: round1(goal - have) })}</p>
                         </>
                       )}
                     </div>

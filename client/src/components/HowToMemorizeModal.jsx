@@ -20,8 +20,8 @@ export default function HowToMemorizeModal({ isOpen, onClose }) {
               {fmtNum(i + 1)}
             </span>
             <div className="pt-0.5">
-              <p className="text-[15px] font-semibold text-ink">{step.title}</p>
-              <p className="text-[15px] leading-relaxed text-ink-2">{step.body}</p>
+              <p className="text-ui font-semibold text-ink">{step.title}</p>
+              <p className="text-ui leading-relaxed text-ink-2">{step.body}</p>
             </div>
           </li>
         ))}

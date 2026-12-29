@@ -39,7 +39,7 @@ export default function ProgressCard({ loading, total, juzList, hard, className 
       ) : (
         <>
           <p className="flex items-baseline gap-1.5">
-            <span className="text-[28px] leading-none font-semibold text-ink tabular-nums">{fmtNum(round1(total))}</span>
+            <span className="text-[1.75rem] leading-none font-semibold text-ink tabular-nums">{fmtNum(round1(total))}</span>
             <span className="text-sm text-muted">{t('dashboard.ofPages', { total: TOTAL_PAGES })}</span>
           </p>
           <ProgressBar className="h-2 mt-3" value={total} max={TOTAL_PAGES} label={t('dashboard.progressTitle')} />

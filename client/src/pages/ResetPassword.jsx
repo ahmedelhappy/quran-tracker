@@ -105,7 +105,7 @@ const ResetPassword = () => {
   if (linkDead) {
     return (
       <AuthCard title={t('auth.reset.invalidTitle')} titleRef={titleRef} after={backToLogin}>
-        <p className="text-[15px] leading-relaxed text-ink-2">{t('auth.reset.invalid')}</p>
+        <p className="text-ui leading-relaxed text-ink-2">{t('auth.reset.invalid')}</p>
         <Button size="lg" to="/forgot-password" className="mt-5 w-full">{t('auth.reset.requestNew')}</Button>
       </AuthCard>
     );

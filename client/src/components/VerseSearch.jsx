@@ -241,7 +241,7 @@ export default function VerseSearch({ open, query, onQueryChange, onClose, onPic
   const noResults = typed && debounced === query && !jumps.length && (
     letters === 0 || (letters >= MIN_LETTERS && engineState.status === 'ready' && !result?.occurrences.length));
   const occCount = result?.occurrences.length ?? 0;
-  const groupHead = 'px-4 pt-3 pb-1 text-[13px] text-muted';
+  const groupHead = 'px-4 pt-3 pb-1 text-caption text-muted';
 
   const optionCls = (i, layout = 'flex items-start gap-3') => `w-full text-start ${layout} px-4 py-2.5 cursor-pointer transition-colors ${
     i === activeIndex ? 'bg-subtle' : 'hover:bg-subtle'
@@ -313,11 +313,11 @@ export default function VerseSearch({ open, query, onQueryChange, onClose, onPic
                         onMouseMove={() => { if (recentIndex !== i) setRecentActive(i); }}
                         onClick={() => onPickRecent(r.entry)}>
                         <FiClock className="w-4 h-4 shrink-0 text-muted" aria-hidden="true" />
-                        <span className="flex-1 min-w-0 flex items-baseline gap-2 text-[15px]">
+                        <span className="flex-1 min-w-0 flex items-baseline gap-2 text-ui">
                           <span className="font-medium text-ink whitespace-nowrap">{r.label}</span>
                           {r.surah && <span className="truncate text-muted">{r.surah}</span>}
                         </span>
-                        <span className="shrink-0 text-[13px] text-muted">{r.ago}</span>
+                        <span className="shrink-0 text-caption text-muted">{r.ago}</span>
                         <button
                           type="button"
                           tabIndex={-1}
@@ -365,8 +365,8 @@ export default function VerseSearch({ open, query, onQueryChange, onClose, onPic
                         onMouseMove={() => { if (activeIndex !== i) setActive(i); }}
                         onClick={() => choose(items[i])}>
                         <Icon className="w-4 h-4 mt-1 shrink-0 text-muted" aria-hidden="true" />
-                        <span className="flex-1 min-w-0 text-[15px] font-medium text-ink">{r.title}</span>
-                        {r.meta && <span className="mt-0.5 text-[13px] text-muted shrink-0">{r.meta}</span>}
+                        <span className="flex-1 min-w-0 text-ui font-medium text-ink">{r.title}</span>
+                        {r.meta && <span className="mt-0.5 text-caption text-muted shrink-0">{r.meta}</span>}
                       </div>
                     );
                   })}
@@ -408,7 +408,7 @@ export default function VerseSearch({ open, query, onQueryChange, onClose, onPic
                         onMouseDown={keepFocus}
                         onMouseMove={() => { if (activeIndex !== i) setActive(i); }}
                         onClick={() => choose(items[i])}>
-                        <span className="w-full flex items-center gap-2 text-[13px]">
+                        <span className="w-full flex items-center gap-2 text-caption">
                           <span className="font-medium text-ink">
                             {t('library.search.verseRef', { surah: surahName(v.surahNumber), ayah: fmtNum(v.ayahNumber) })}
                           </span>
@@ -438,7 +438,7 @@ export default function VerseSearch({ open, query, onQueryChange, onClose, onPic
 
               {noResults && (
                 <div className="px-4 py-6 text-center" role="status">
-                  <p className="text-[15px] font-semibold text-ink">{t('library.search.noResults', { q: query.trim() })}</p>
+                  <p className="text-ui font-semibold text-ink">{t('library.search.noResults', { q: query.trim() })}</p>
                   <p className="mt-1 text-sm text-muted">{t('library.search.noResultsHint')}</p>
                 </div>
               )}
@@ -447,7 +447,7 @@ export default function VerseSearch({ open, query, onQueryChange, onClose, onPic
         </div>
 
         {/* The key legend is one hint, for whoever has the keys. */}
-        <div className="hidden sm:flex pointer-coarse:hidden items-center justify-end gap-1 px-4 py-1 border-t border-line text-[13px] text-muted">
+        <div className="hidden sm:flex pointer-coarse:hidden items-center justify-end gap-1 px-4 py-1 border-t border-line text-caption text-muted">
           <span>{t('library.search.keys.title')}</span>
           <InfoHint
             label={t('library.search.keys.title')}

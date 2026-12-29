@@ -1,7 +1,8 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useFmtNum } from '../../hooks/useFmtNum';
+import { useKeptState } from '../../hooks/useKeptState';
 import { JUZ_RANGES } from '../../data/juzRanges';
 import { SURAH_PAGES } from '../../data/surahPages';
 import { coverageFromProgress, pageOrdRange, pagesCovered, percent, shareOf, surahOrdRange } from '../../utils/unitRanges';
@@ -24,8 +25,9 @@ export default function ProgressMap({ loading, memorizedPages = [], partialPages
   const { t, i18n } = useTranslation();
   const isArabic = i18n.language === 'ar';
   const fmtNum = useFmtNum();
-  const [view, setView] = useState('juz');
-  const [allSurahs, setAllSurahs] = useState(false);
+  // Back from the page a piece opened: the same view, as far down as it was.
+  const [view, setView] = useKeptState('map', 'juz');
+  const [allSurahs, setAllSurahs] = useKeptState('all-surahs', false);
   // Counted in VERSES: a surah's first and last pages usually hold a neighbour's
   // verses too, so "every page touched" called a surah finished when only its
   // neighbour's half of the shared page was memorized (M-13).
@@ -64,7 +66,7 @@ export default function ProgressMap({ loading, memorizedPages = [], partialPages
       {loading ? <Skeleton className="h-52 w-full" /> : (
         <>
           {view === 'juz' && (
-            <ul className="grid gap-2 grid-cols-6 sm:grid-cols-10">
+            <ul className="grid gap-2 grid-cols-5 min-[360px]:grid-cols-6 sm:grid-cols-10">
               {juz.map(({ n, start, share }) => (
                 <li key={n}>
                   <Link
@@ -73,7 +75,7 @@ export default function ProgressMap({ loading, memorizedPages = [], partialPages
                     className={`aspect-square rounded-xl border flex flex-col items-center justify-center gap-0.5 text-sm font-semibold tabular-nums transition-colors ${LOOK[lookOf(share)]}`}
                   >
                     <span>{fmtNum(n)}</span>
-                    {lookOf(share) === 'part' && <>{' '}<span className="text-[11px] leading-none font-medium" aria-hidden="true">{t('common.percent', { n: percent(share) })}</span></>}
+                    {lookOf(share) === 'part' && <>{' '}<span className="text-xs leading-none font-medium" aria-hidden="true">{t('common.percent', { n: percent(share) })}</span></>}
                   </Link>
                 </li>
               ))}
@@ -91,9 +93,9 @@ export default function ProgressMap({ loading, memorizedPages = [], partialPages
                       aria-label={nameOf(`${fmtNum(number)} ${isArabic ? arabic : name}`, share)}
                       className={`min-h-11 h-full px-3 py-2 rounded-xl border flex items-center gap-2 transition-colors ${LOOK[lookOf(share)]}`}
                     >
-                      <span className="w-6 shrink-0 text-[13px] tabular-nums opacity-80">{fmtNum(number)}</span>{' '}
+                      <span className="w-6 shrink-0 text-caption tabular-nums opacity-80">{fmtNum(number)}</span>{' '}
                       <span className="grow min-w-0 text-sm font-medium leading-tight wrap-break-word">{isArabic ? arabic : name}</span>
-                      {lookOf(share) === 'part' && <>{' '}<span className="text-[12px] font-medium tabular-nums" aria-hidden="true">{t('common.percent', { n: percent(share) })}</span></>}
+                      {lookOf(share) === 'part' && <>{' '}<span className="text-[0.75rem] font-medium tabular-nums" aria-hidden="true">{t('common.percent', { n: percent(share) })}</span></>}
                     </Link>
                   </li>
                 ))}
@@ -131,7 +133,7 @@ export default function ProgressMap({ loading, memorizedPages = [], partialPages
             </ul>
           )}
 
-          <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-muted">
+          <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-caption text-muted">
             {[
               ['bg-brand', t('settings.legend.all')],
               [view === 'page' ? 'bg-review' : 'bg-review-soft border border-review-line', t('settings.legend.part')],

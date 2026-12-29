@@ -66,7 +66,7 @@ test('Escape keeps an unsaved note, from the note and from the page', async ({ p
 
   await page.keyboard.press('Escape')
   await expect(note).toHaveValue('Not saved yet')
-  await expect(hint).toHaveText("This note isn't saved. Save it, or close to discard it.")
+  await expect(hint).toHaveText("This note isn’t saved. Save it, or close to discard it.")
 
   // Focus out on the page (a blank strip of it), then Escape from there.
   await page.mouse.click(8, 400)

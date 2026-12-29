@@ -183,7 +183,7 @@ export default function MemorizedUnitPicker({ coverage, setCoverage, original, o
         : s.isPartial ? t('onboarding.tilePartial', { unit: name, pct })
           : name);
   const pctBadge = (s, pct) => (editor && s.isPartial && (
-    <>{' '}<span className="text-[11px] leading-none font-medium" aria-hidden="true">{t('common.percent', { n: pct })}</span></>
+    <>{' '}<span className="text-xs leading-none font-medium" aria-hidden="true">{t('common.percent', { n: pct })}</span></>
   ));
 
   const fullJuzCount = JUZ_RANGES.filter(({ start, end }) => countIn(selectedPages, start, end) === (end - start + 1)).length;
@@ -215,7 +215,7 @@ export default function MemorizedUnitPicker({ coverage, setCoverage, original, o
 
       {selectionMode === 'juz' && (
         <>
-          <div className="grid gap-2 grid-cols-6 sm:grid-cols-10">
+          <div className="grid gap-2 grid-cols-5 min-[360px]:grid-cols-6 sm:grid-cols-10">
             {JUZ_RANGES.map(({ juz, start, end }) => {
               const size = end - start + 1;
               const sel = pagesCovered(coverage, start, end);
@@ -252,7 +252,7 @@ export default function MemorizedUnitPicker({ coverage, setCoverage, original, o
 
       {selectionMode === 'hizb' && (
         <>
-          <div className="grid gap-2 grid-cols-6 sm:grid-cols-10">
+          <div className="grid gap-2 grid-cols-5 min-[360px]:grid-cols-6 sm:grid-cols-10">
             {HIZB_RANGES.map(({ hizb, start, end }) => {
               const range = hizbOrdRange(hizb);
               const s = unitState(range, start, end);
@@ -346,7 +346,7 @@ export default function MemorizedUnitPicker({ coverage, setCoverage, original, o
                   aria-label={tileName(`${fmtNum(surah.number)} ${name}`, s, pct)}
                   className={`min-h-11 px-3 py-2 rounded-xl flex items-center gap-2 text-start ${tileClass(s)}`}
                 >
-                  <span className="w-6 shrink-0 text-[13px] tabular-nums opacity-80">{fmtNum(surah.number)}</span>{' '}
+                  <span className="w-6 shrink-0 text-caption tabular-nums">{fmtNum(surah.number)}</span>{' '}
                   <span className="grow min-w-0 text-sm font-medium leading-tight wrap-break-word">{name}</span>
                   {pctBadge(s, pct)}
                 </button>

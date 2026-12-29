@@ -27,17 +27,22 @@ export default function DrawTools({ docked = false, tool, onTool, color, onColor
             variant={tool === tl.k ? 'solid' : 'ghost'}
             onClick={() => onTool(tl.k)}
           >
-            <Icon className="w-[18px] h-[18px]" aria-hidden="true" />
+            <Icon className="w-4.5 h-4.5" aria-hidden="true" />
           </IconButton>
         );
       })}
     </div>
   );
-  // An eraser has no colour, but the row keeps its place so nothing jumps.
+  // An eraser has no colour, but the row keeps its place so nothing jumps. In the
+  // phone's bar the colours give way to the buttons beside them on a narrow screen.
   const colors = (
-    <div role="group" aria-label={t('library.draw.colors')} className={`flex items-center ${tool === 'eraser' ? 'invisible' : ''}`}>
+    <div
+      role="group"
+      aria-label={t('library.draw.colors')}
+      className={`${docked ? 'min-w-0 grid grid-flow-col auto-cols-[minmax(2rem,2.75rem)]' : 'flex items-center'} ${tool === 'eraser' ? 'invisible' : ''}`}
+    >
       {INK_COLORS.map(({ key, cls, labelKey }) => (
-        <IconButton key={key} size="sm" label={t(labelKey)} aria-pressed={color === key} onClick={() => onColor(key)}>
+        <IconButton key={key} size="sm" className={docked ? 'w-full!' : ''} label={t(labelKey)} aria-pressed={color === key} onClick={() => onColor(key)}>
           <span aria-hidden="true" className={`w-5 h-5 rounded-full border border-black/10 dark:border-white/25 ${cls} ${color === key ? 'outline-2 outline-offset-2 outline-brand-ink' : ''}`} />
         </IconButton>
       ))}

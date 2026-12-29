@@ -26,7 +26,7 @@ test('a failed plan shows an error with Retry, and Retry loads it', async ({ pag
   })
   await page.goto('/dashboard')
 
-  const alert = page.getByRole('alert').filter({ hasText: "Couldn't load today's plan" })
+  const alert = page.getByRole('alert').filter({ hasText: "Couldn’t load today’s plan" })
   await expect(alert).toBeVisible()
   await expect(page.getByText('No new pages today.')).toHaveCount(0)
 

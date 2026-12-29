@@ -29,6 +29,14 @@
    control or a graphic (WCAG 1.4.3, 1.4.11). Change a value here only with a
    contrast checker open. */
 @theme {
+  /* Two sizes between Tailwind's own: what a control or a row says (15 px) and the small
+     print beside it (13 px). In rem like the rest, so all text follows the size the
+     reader has set in the browser. */
+  --text-ui: 0.9375rem;
+  --text-caption: 0.8125rem;
+  /* Under an icon in a phone's bar, where it cannot outgrow its share of the width. */
+  --text-tab: min(0.75rem, 4vw);
+
   --color-canvas: #f8f8f4;
   --color-surface: #ffffff;
   --color-subtle: #f2f4ef;
@@ -110,7 +118,7 @@
    is there with data-tabbar). Whatever else sits at the bottom, a save bar or the
    reader's player, stands on it: `bottom-(--tabbar)`. */
 :root { --tabbar: 0px; }
-@media (max-width: 767px) {
+@media (width < 48rem) {
   :root[data-tabbar] { --tabbar: calc(3.5rem + env(safe-area-inset-bottom)); }
 }
 
@@ -179,15 +187,21 @@ html.dark { color-scheme: dark; }
 /* A dialog takes focus itself when it has nothing better to focus (useDialog):
    that is a place to start from, not a control, so it gets no ring. */
 :where([role="dialog"], [role="alertdialog"])[tabindex="-1"]:focus { outline: none; }
-/* The skip link focuses <main> itself (SkipLink): the whole page is not a
-   control either. */
-:where(main)[tabindex="-1"]:focus { outline: none; }
+/* Nor do the page and its heading: focus lands there from the skip link (SkipLink)
+   and on a new page (NewPage). */
+:where(main, main h1)[tabindex="-1"]:focus { outline: none; }
 
 body {
   font-family: 'Inter', sans-serif;
   background-color: var(--color-canvas);
   color: var(--color-ink);
 }
+
+/* No word left alone on the last line of a heading or a sentence. (A browser that
+   does not know the property breaks lines as it always did.) The -style longhand,
+   because `text-wrap` also resets nowrap, and with it every truncated line. */
+:where(h1, h2, h3) { text-wrap-style: balance; }
+:where(p, li) { text-wrap-style: pretty; }
 
 .arabic {
   font-family: 'Amiri', serif;
@@ -200,6 +214,9 @@ body {
 html[lang='ar'] body {
   font-family: 'Noto Sans Arabic', 'Inter', sans-serif;
 }
+/* A joined script takes no letter-spacing: the headings' tight tracking pulls its
+   joins into each other. */
+html[lang='ar'] { --tracking-tight: 0em; }
 
 /* Mushaf page text — Quranic script with full tashkeel (NFR-07) */
 .mushaf-text {
@@ -288,7 +305,7 @@ html[lang='ar'] body {
 }
 /* On a tablet the bar is one row at the window's bottom: the navbar and its gap
    (72px), the card's 92px, that row (57px) and a gap. */
-@media (max-width: 1023px) {
+@media (width < 64rem) {
   .mushaf-page-cap { --mushaf-chrome: calc(230px + var(--reader-notice, 0px) + var(--tabbar)); }
 }
 .mushaf-page-cap { --mushaf-fit-w: min(920px, calc(var(--mushaf-avail-h) * 0.8245 + 32px)); }
@@ -299,7 +316,7 @@ html[lang='ar'] body {
   .mushaf-page-cap { --mushaf-fit-w: min(100%, 640px); }
 }
 /* A phone held upright: the page is the width of the screen, whatever the height. */
-@media (max-width: 639px) {
+@media (width < 40rem) {
   .mushaf-page-cap { --mushaf-fit-w: 100%; }
 }
 /* The part of that width that is NOT page and must not grow with the zoom: the
@@ -308,7 +325,7 @@ html[lang='ar'] body {
    "150%" mean the text is exactly 1.5x — not 1.54x. (The spread only exists from
    lg up, so it only needs the sm+ padding.) */
 .mushaf-page-cap { --mushaf-fixed-w: 16px; }
-@media (min-width: 640px) { .mushaf-page-cap { --mushaf-fixed-w: 32px; } }
+@media (width >= 40rem) { .mushaf-page-cap { --mushaf-fixed-w: 32px; } }
 .mushaf-spread-cap { --mushaf-fixed-w: 76px; }
 
 /* ── Zoom ─────────────────────────────────────────────────────────────────────
@@ -360,7 +377,7 @@ html[lang='ar'] body {
 }
 /* On a phone the outer gutters give way to larger text, and the ornaments hang
    closer in (MushafMarks). */
-@media (max-width: 639px) {
+@media (width < 40rem) {
   .mushaf-canvas-frame { padding-inline: 5%; --mark-hang: 68px; }
 }
 .mushaf-canvas {
@@ -595,7 +612,7 @@ html[lang='ar'] body {
   border: 1px solid var(--color-line-strong);
   border-bottom-width: 2px;
   border-radius: 5px;
-  font: 600 11px/1.5 'Inter', sans-serif;
+  font: 600 0.75rem/1.5 'Inter', sans-serif;
   text-align: center;
   color: var(--color-ink-2);
   background: var(--color-surface);
@@ -659,12 +676,12 @@ html[lang='ar'] body {
   min-height: 100dvh;
   padding: calc(3.5rem + 8px) 8px calc(var(--tabbar) + 7.5rem);
 }
-@media (min-width: 640px) { .reader-column { padding-inline: 16px; } }
-@media (min-width: 768px) { .reader-column { padding-top: calc(4rem + 8px); } }
-@media (min-width: 1024px) { .reader-column { padding: 76px 24px 12px; } }
+@media (width >= 40rem) { .reader-column { padding-inline: 16px; } }
+@media (width >= 48rem) { .reader-column { padding-top: calc(4rem + 8px); } }
+@media (width >= 64rem) { .reader-column { padding: 76px 24px 12px; } }
 /* Out from under the notch of a phone on its side. */
 .reader-bar { padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); }
-@media (min-width: 768px) { .reader-bar { padding-bottom: env(safe-area-inset-bottom); } }
+@media (width >= 48rem) { .reader-bar { padding-bottom: env(safe-area-inset-bottom); } }
 
 /* ── Time tool (components/TimeTool.jsx) ── */
 /* An ended countdown pulses until it is dismissed; a running one shows a
@@ -1024,16 +1041,11 @@ html[lang='ar'] body {
 }
 /* At a phone's size the words would be 5px tall: the ornament alone, larger. (Its
    accessible name still says which quarter, Hizb or Juz begins.) */
-@media (max-width: 639px) {
+@media (width < 40rem) {
   .mushaf-mark-label { display: none; }
   .mushaf-mark-star { font-size: 30px; }
   .mushaf-mark--juz .mushaf-mark-star { font-size: 38px; }
   .mushaf-mark--sajda .mushaf-mark-star { font-size: 28px; }
-}
-
-/* Sacred geometric star pattern — used as page background texture */
-.sacred-pattern {
-  background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23064e3b' fill-opacity='0.04'%3E%3Cpath d='M29 5.834V0h2v5.834l4.127-4.127 1.414 1.414-4.127 4.127H38v2h-5.586l4.127 4.127-1.414 1.414L31 10.66V16h-2v-5.339l-4.127 4.127-1.414-1.414 4.127-4.127H22v-2h5.586l-4.127-4.127 1.414-1.414L29 5.834zM0 31v-2h5.586l-4.127-4.127 1.414-1.414 4.127 4.127V22h2v5.586l4.127-4.127 1.414 1.414-4.127 4.127H16v2h-5.586l4.127 4.127-1.414 1.414-4.127-4.127V38h-2v-5.586l-4.127 4.127-1.414-1.414 4.127-4.127H0zm60 0h-5.586l4.127 4.127-1.414 1.414-4.127-4.127V38h-2v-5.586l-4.127 4.127-1.414-1.414 4.127-4.127H44v-2h5.586l-4.127-4.127 1.414-1.414 4.127 4.127V22h2v5.586l4.127-4.127 1.414 1.414-4.127 4.127H60v2zM29 65.834V60h2v5.834l4.127-4.127 1.414 1.414-4.127 4.127H38v2h-5.586l4.127 4.127-1.414 1.414L31 70.66V76h-2v-5.339l-4.127 4.127-1.414-1.414 4.127-4.127H22v-2h5.586l-4.127-4.127 1.414-1.414L29 65.834z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
 }
 
 /* ── Guided tour (driver.js) — themed to match the app ───────────────── */

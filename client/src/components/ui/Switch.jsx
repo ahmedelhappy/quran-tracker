@@ -10,7 +10,7 @@ export default function Switch({ checked, onChange, label, description, quiet = 
     <div className={`flex items-center justify-between gap-4 ${className}`}>
       <div className="min-w-0">
         <div className="flex items-center gap-1">
-          <p id={`${id}-label`} className="text-[15px] font-medium text-ink">{label}</p>
+          <p id={`${id}-label`} className="text-ui font-medium text-ink">{label}</p>
           {quiet && description && <InfoHint text={description} label={label} />}
         </div>
         {description && (
@@ -32,7 +32,7 @@ export default function Switch({ checked, onChange, label, description, quiet = 
         <span className={`block h-6 w-11 rounded-full transition-colors ${checked ? 'bg-brand' : 'bg-field'}`} aria-hidden="true" />
         <span
           aria-hidden="true"
-          className={`absolute top-1/2 -translate-y-1/2 start-[5px] h-[18px] w-[18px] rounded-full bg-white shadow transition-transform ${
+          className={`absolute top-1/2 -translate-y-1/2 start-[5px] h-4.5 w-4.5 rounded-full bg-white shadow transition-transform ${
             checked ? 'translate-x-5 rtl:-translate-x-5' : ''}`}
         />
       </button>

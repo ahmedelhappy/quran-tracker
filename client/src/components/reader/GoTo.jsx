@@ -59,13 +59,13 @@ export default function GoTo({
 
       <div className="grid grid-cols-[5fr_7fr] gap-3">
         <div className="min-w-0">
-          <label htmlFor={`${id}-juz`} className="block mb-1 text-[13px] text-muted">{t('progress.juz')}</label>
+          <label htmlFor={`${id}-juz`} className="block mb-1 text-caption text-muted">{t('progress.juz')}</label>
           <select id={`${id}-juz`} value={juz} onChange={(e) => onGo(JUZ_START_PAGES[Number(e.target.value) - 1])} className={selectCls}>
             {JUZ_START_PAGES.map((_, i) => <option key={i} value={i + 1}>{t('library.juzInfoLabel', { n: fmtNum(i + 1) })}</option>)}
           </select>
         </div>
         <div className="min-w-0">
-          <label htmlFor={`${id}-surah`} className="block mb-1 text-[13px] text-muted">{t('library.surahLabel')}</label>
+          <label htmlFor={`${id}-surah`} className="block mb-1 text-caption text-muted">{t('library.surahLabel')}</label>
           <select
             id={`${id}-surah`}
             value={surah ?? ''}
@@ -84,7 +84,7 @@ export default function GoTo({
         data-testid="search-open"
         aria-keyshortcuts="/ Control+K"
         aria-haspopup="dialog"
-        className="w-full h-11 px-3.5 rounded-xl border border-field flex items-center gap-2.5 text-start text-[15px] text-muted hover:bg-subtle transition-colors"
+        className="w-full h-11 px-3.5 rounded-xl border border-field flex items-center gap-2.5 text-start text-ui text-muted hover:bg-subtle transition-colors"
       >
         <FiSearch className="w-4 h-4 shrink-0" aria-hidden="true" />
         <span className="grow truncate">{t('library.search.button')}</span>

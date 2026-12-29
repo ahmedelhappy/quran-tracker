@@ -4353,7 +4353,7 @@ export default function Library() {
             <div className="absolute inset-x-0 top-10 z-30 flex justify-center px-3 pointer-events-none">
               <div
                 role={annoFailed ? 'alert' : 'status'}
-                className={`pointer-events-auto inline-flex items-center gap-2 rounded-2xl ps-3.5 pe-3 py-2 text-[13px] shadow-float border ${
+                className={`pointer-events-auto inline-flex items-center gap-2 rounded-2xl ps-3.5 pe-3 py-2 text-caption shadow-float border ${
                   annoFailed ? 'bg-danger-soft border-danger-line text-danger-ink' : 'bg-surface border-line text-ink-2'}`}
               >
                 {annoFailed
@@ -4768,7 +4768,7 @@ export default function Library() {
   // ARE signed in, and the bar above the page says so.
   const signInNudge = !signedIn && !authLoading && !sessionError && (
     <div className="rounded-xl bg-subtle p-4">
-      <p className="text-[15px] font-semibold text-ink">{t('library.signedOut.title')}</p>
+      <p className="text-ui font-semibold text-ink">{t('library.signedOut.title')}</p>
       <p className="mt-1 text-sm text-ink-2">{t('library.signedOut.body')}</p>
       <div className="mt-3 flex flex-wrap gap-2">
         <Button size="sm" to={loginPathFor(location)}>{t('library.signedOut.signIn')}</Button>
@@ -4880,7 +4880,7 @@ export default function Library() {
               be tapped. */}
           {cue && (
             <div className="min-h-11 flex items-center justify-center text-center">
-              {cue === 'test' ? testBar() : <p className="text-[13px] text-ink-2">{t('hints.libraryVerseTap')}</p>}
+              {cue === 'test' ? testBar() : <p className="text-caption text-ink-2">{t('hints.libraryVerseTap')}</p>}
             </div>
           )}
 
@@ -4933,7 +4933,7 @@ export default function Library() {
               )}
               {pageError ? (
                 <div role="alert" className="mushaf-card min-h-[50vh] rounded-xl sm:rounded-2xl ring-1 ring-review-line bg-paper px-6 flex flex-col items-center justify-center gap-4 text-center">
-                  <p className="max-w-[32ch] text-[15px] text-ink">{t('library.loadError')}</p>
+                  <p className="max-w-[32ch] text-ui text-ink">{t('library.loadError')}</p>
                   <Button icon={FiRefreshCw} onClick={() => setReloadKey(k => k + 1)}>{t('common.retry')}</Button>
                 </div>
               ) : pagesData.length === 0 ? (
@@ -5032,6 +5032,23 @@ export default function Library() {
         {/* Beside the pointer after a right-click (or Enter on the verse), on a
             computer. The bar has the same actions the rest of the time. */}
         {popoverUp && verseActions('popover', { style: { transform: `translate(${popoverPos.x}px, ${popoverPos.y}px)` }, ref: attachPopover })}
+
+        {/* The drawing tools hang under the page's pencil on a computer (on a phone they
+            are the bottom bar). Folding them does NOT stop drawing: the page keeps
+            taking strokes, and the pencil brings them back. */}
+        {drawMenuUp && (
+          <div
+            ref={drawMenuRef}
+            data-testid="draw-menu"
+            data-keeps-selection
+            style={{ top: drawMenuPos.top, left: drawMenuPos.left }}
+            className="fixed z-40 bg-surface rounded-2xl border border-line shadow-float p-2 flex flex-col gap-1.5 select-none"
+            onPointerDown={(e) => e.stopPropagation()}
+            onClick={(e) => e.stopPropagation()}
+          >
+            {drawTools}
+          </div>
+        )}
       </main>
 
       {/* Below lg: the panel, as sheets. */}
@@ -5044,7 +5061,7 @@ export default function Library() {
       <Modal open={!isWide && sheet === 'tools'} onClose={closeSheet} title={t('library.tools.title')}>
         <div className="space-y-5">
           <div className="flex items-center justify-between gap-3">
-            <p className="text-[15px] font-medium text-ink">{t('library.zoom.group')}</p>
+            <p className="text-ui font-medium text-ink">{t('library.zoom.group')}</p>
             <MushafZoomControl inline zoom={zoom} fmtNum={fmtNum} />
           </div>
           {signedIn && (
@@ -5093,12 +5110,12 @@ export default function Library() {
                 className={`${inputCls} h-auto! py-3 leading-relaxed resize-none`}
               />
               {/* Always in the DOM, so the hint is announced when it appears. */}
-              <p role="status" className="min-h-5 mt-1 text-[13px] text-review-ink">
+              <p role="status" className="min-h-5 mt-1 text-caption text-review-ink">
                 {noteHint && noteDirty ? t('library.annotations.unsavedHint') : ''}
               </p>
               <div className="mt-2 flex items-center gap-2">
                 {/* Only once the end is in sight. */}
-                <span className="grow text-[13px] text-muted tabular-nums">
+                <span className="grow text-caption text-muted tabular-nums">
                   {noteDraft.length > NOTE_MAX * 0.9 ? `${fmtNum(noteDraft.length)} / ${fmtNum(NOTE_MAX)}` : ''}
                 </span>
                 {notePanel.id && <Button variant="dangerOutline" onClick={deleteNote} disabled={savingNote}>{t('library.annotations.delete')}</Button>}
@@ -5112,25 +5129,8 @@ export default function Library() {
       {/* A free-form text note, read (its icon was tapped outside drawing). Its text
           never shows on the page itself, only here. */}
       <Modal open={readTextNote != null} onClose={() => setReadTextNote(null)} title={t('library.draw.noteTitle')}>
-        <p dir="auto" className="text-[15px] leading-relaxed text-ink whitespace-pre-wrap break-words">{readTextNote?.text}</p>
+        <p dir="auto" className="text-ui leading-relaxed text-ink whitespace-pre-wrap break-words">{readTextNote?.text}</p>
       </Modal>
-
-      {/* The drawing tools hang under the page's pencil on a computer (on a phone they
-          are the bottom bar). Folding them does NOT stop drawing: the page keeps
-          taking strokes, and the pencil brings them back. */}
-      {drawMenuUp && (
-        <div
-          ref={drawMenuRef}
-          data-testid="draw-menu"
-          data-keeps-selection
-          style={{ top: drawMenuPos.top, left: drawMenuPos.left }}
-          className="fixed z-40 bg-surface rounded-2xl border border-line shadow-float p-2 flex flex-col gap-1.5 select-none"
-          onPointerDown={(e) => e.stopPropagation()}
-          onClick={(e) => e.stopPropagation()}
-        >
-          {drawTools}
-        </div>
-      )}
 
       {/* Confirm changing a bookmark's page (a replace when an unnamed one would
           land on another unnamed one), or removing a bookmark */}

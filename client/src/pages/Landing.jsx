@@ -26,9 +26,9 @@ const SampleDay = () => {
           <p className="text-sm text-ink-2 tabular-nums">{t('dashboard.doneOf', { done: 2, total: 4 })}</p>
         </div>
         <ProgressBar className="h-1.5 mt-2.5" value={2} max={4} label={t('dashboard.planLabel')} />
-        <p className="mt-5 text-[15px] font-semibold text-ink">{t('dashboard.newMem')}</p>
+        <p className="mt-5 text-ui font-semibold text-ink">{t('dashboard.newMem')}</p>
         <ul className="-ms-2.5"><TaskRow page={SAMPLE_NEW} type="new" /></ul>
-        <p className="mt-3 pt-4 border-t border-line text-[15px] font-semibold text-ink">{t('dashboard.review')}</p>
+        <p className="mt-3 pt-4 border-t border-line text-ui font-semibold text-ink">{t('dashboard.review')}</p>
         <ul className="-ms-2.5">
           {SAMPLE_REVIEW.map((p, i) => <TaskRow key={p.pageNumber} page={p} type="review" done={i < 2} />)}
         </ul>
@@ -37,7 +37,7 @@ const SampleDay = () => {
   );
 };
 
-const h2Cls = 'text-[26px] sm:text-[32px] leading-tight font-semibold tracking-tight text-ink';
+const h2Cls = 'text-[1.625rem] sm:text-[2rem] leading-tight font-semibold tracking-tight text-ink';
 
 const Landing = () => {
   const { t } = useTranslation();
@@ -64,7 +64,7 @@ const Landing = () => {
       <main id="main-content" className="grow pt-14 md:pt-16">
         <section className="max-w-6xl mx-auto px-4 sm:px-6 pt-10 sm:pt-16 lg:pt-20 pb-16 sm:pb-24 grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
           <div>
-            <h1 className="text-[34px] sm:text-5xl leading-[1.12] rtl:leading-[1.35] font-semibold tracking-tight text-ink text-balance">{t('landing.hero.title')}</h1>
+            <h1 className="text-[2.125rem] sm:text-5xl leading-[1.12] rtl:leading-[1.35] font-semibold tracking-tight text-ink text-balance">{t('landing.hero.title')}</h1>
             <p className="mt-4 text-lg leading-relaxed text-ink-2 max-w-md">{t('landing.hero.subtitle')}</p>
             <div className="mt-7 flex flex-wrap gap-3">
               <Button size="lg" to="/register">{t('landing.hero.cta')}</Button>
@@ -77,7 +77,9 @@ const Landing = () => {
           <SampleDay />
         </section>
 
-        <section id="how" className="bg-surface border-y border-line scroll-mt-14">
+        {/* The negative margins take back what the page's scroll-padding leaves over the
+            bar's height, so a section starts right under the bar. */}
+        <section id="how" className="bg-surface border-y border-line -scroll-mt-6 md:-scroll-mt-4">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-20">
             <h2 className={h2Cls}>{t('landing.how.title')}</h2>
             <ol className="mt-8 grid md:grid-cols-3 gap-8 md:gap-10">
@@ -94,7 +96,7 @@ const Landing = () => {
           </div>
         </section>
 
-        <section id="mushaf" className="max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-24 grid lg:grid-cols-2 gap-10 lg:gap-16 items-center scroll-mt-14">
+        <section id="mushaf" className="max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-24 grid lg:grid-cols-2 gap-10 lg:gap-16 items-center -scroll-mt-6 md:-scroll-mt-4">
           <div className="lg:order-2">
             <h2 className={h2Cls}>{t('landing.mushaf.title')}</h2>
             <ul className="mt-6 space-y-4">
@@ -127,7 +129,7 @@ const Landing = () => {
           </div>
         </section>
 
-        <section id="faq" className="bg-surface border-t border-line scroll-mt-14">
+        <section id="faq" className="bg-surface border-t border-line -scroll-mt-6 md:-scroll-mt-4">
           <div className="max-w-3xl mx-auto px-4 sm:px-6 py-16 sm:py-20">
             <h2 className={h2Cls}>{t('landing.faq.title')}</h2>
             <div className="mt-6 divide-y divide-line border-y border-line">

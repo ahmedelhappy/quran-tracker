@@ -12,7 +12,7 @@ export default function Card({
   // A card may be its heading row alone (a folded form): no gap for a body then.
   const hasBody = Children.toArray(children).length > 0;
   return (
-    <Tag className={`${cardCls} ${padded ? 'p-4 sm:p-6' : ''} ${className}`} {...rest}>
+    <Tag className={`${cardCls} ${padded ? `p-4 sm:p-6 ${title ? 'sm:pt-5' : ''}` : ''} ${className}`} {...rest}>
       {(title || action) && (
         <div className={`flex items-center justify-between gap-3 min-h-9 ${!padded ? 'px-4 sm:px-6 pt-4 sm:pt-5' : hasBody ? 'mb-4' : ''}`}>
           <div className="flex items-center gap-1.5 min-w-0">

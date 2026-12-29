@@ -15,7 +15,7 @@ import Switch from '../ui/Switch';
 // on a phone; a button always fits beside it.
 const Row = ({ label, wide = false, children }) => (
   <div className={`flex justify-between gap-x-6 gap-y-2 py-4 first:pt-0 last:pb-0 ${wide ? 'flex-col sm:flex-row sm:items-center' : 'items-center'}`}>
-    <p className="text-[15px] font-medium text-ink">{label}</p>
+    <p className="text-ui font-medium text-ink">{label}</p>
     {children}
   </div>
 );

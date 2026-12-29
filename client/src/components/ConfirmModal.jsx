@@ -40,7 +40,7 @@ const ConfirmModal = ({ isOpen, onClose, onConfirm, title, message, confirmText,
         )}
         <h2 id={titleId} className="text-lg font-semibold text-ink">{title}</h2>
         {message && (
-          <p id={messageId} className="mt-1 text-[15px] leading-relaxed text-ink-2 wrap-break-word">{message}</p>
+          <p id={messageId} className="mt-1 text-ui leading-relaxed text-ink-2 wrap-break-word">{message}</p>
         )}
         <div className="mt-5 grid grid-cols-2 gap-2">
           <button ref={cancelRef} type="button" onClick={onClose} className={buttonCls({ variant: 'secondary' })}>

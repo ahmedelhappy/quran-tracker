@@ -5,7 +5,7 @@ import { PAGE_CHOICES, parsePages } from '../../utils/planOptions';
 import NumberInput from '../ui/NumberInput';
 import { inputCls } from '../ui/styles';
 
-const chipCls = (on) => `h-11 min-w-12 px-3 sm:min-w-14 sm:px-4 rounded-xl border text-[15px] font-semibold tabular-nums transition-colors ${
+const chipCls = (on) => `h-11 min-w-12 px-3 sm:min-w-14 sm:px-4 rounded-xl border text-ui font-semibold tabular-nums transition-colors ${
   on ? 'bg-brand border-brand text-white' : 'border-line-strong text-ink hover:bg-subtle'}`;
 
 // New pages a day: the usual four, or any half step up to ten. The chosen number

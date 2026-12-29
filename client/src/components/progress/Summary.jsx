@@ -47,12 +47,12 @@ export default function Summary({ loading, total, percentage, juzComplete, surah
       <dl className="mt-5 grid grid-cols-3 gap-4">
         {figures.map(({ label, value }) => (
           <div key={label} className="flex flex-col-reverse justify-end">
-            <dt className="text-[13px] leading-snug text-muted">{label}</dt>
+            <dt className="text-caption leading-snug text-muted">{label}</dt>
             <dd className="text-lg leading-snug font-semibold text-ink tabular-nums">{value}</dd>
           </div>
         ))}
       </dl>
-      {note && <p className="mt-4 text-[13px] text-muted">{note}</p>}
+      {note && <p className="mt-4 text-caption text-muted">{note}</p>}
     </Card>
   );
 }

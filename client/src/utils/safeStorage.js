@@ -86,6 +86,7 @@ export const TOKEN_KEY = 'token';
 //   tafsirEdition, tafsirPanelWidth, mushafView, mushafSidebar,
 //   mushafAnnoVisible, mushafZoom, readerTools,
 //   singleKeyShortcuts                               reader and layout settings
+//   dashboardTimer, dashboardTodo                    the dashboard's cards, folded or open
 //   seenLibraryTour, seenVerseTapCue,
 //   seenDashboardTour                                first-run hints shown here
 //   timerState, timerSettings                        the timer — a device tool

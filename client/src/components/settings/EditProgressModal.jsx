@@ -140,7 +140,7 @@ export default function EditProgressModal({ isOpen, onClose, onSave, onRetryLoad
       />
       {/* What the three colours mean, once there are any to explain. */}
       {original.coverage.length > 0 && (
-        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-muted">
+        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-caption text-muted">
           {[['bg-brand', 'all'], ['bg-review-soft border border-review-line', 'part'], ['bg-danger-soft border border-danger-line', 'removed']].map(([cls, key]) => (
             <span key={key} className="inline-flex items-center gap-1.5">
               <span className={`w-3.5 h-3.5 rounded ${cls}`} aria-hidden="true" />{t(`settings.legend.${key}`)}
