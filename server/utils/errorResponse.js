@@ -85,4 +85,4 @@ const logError = (label, error) => {
   console.error(label, `${name} ${what}${fields.length ? ` (${fields.join(', ')})` : ''}; value not logged${frames ? `\n${frames}` : ''}`);
 };
 
-module.exports = { serverError, classifyError, logError };
+module.exports = { serverError, classifyError, isDuplicateKey, logError };

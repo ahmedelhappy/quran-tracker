@@ -8,7 +8,7 @@ const {
 } = require('./helpers');
 const app = require('../app');
 const Annotation = require('../models/Annotation');
-const { MAX_BATCH_OPS } = require('../controllers/annotationController');
+const { MAX_BATCH_OPS } = require('../utils/annotationRules');
 
 // Verse-on-page validation reads the committed mushaf structure (segments.js), not
 // the seeded test metadata — so real verse keys work regardless of seedMetadata.
