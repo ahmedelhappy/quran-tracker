@@ -57,7 +57,7 @@ async function getJson(url) {
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       return await res.json();
     } catch (err) {
-      if (attempt > MAX_RETRIES) throw new Error(`${url} failed after ${MAX_RETRIES} retries: ${err.message}`);
+      if (attempt > MAX_RETRIES) throw new Error(`${url} failed after ${MAX_RETRIES} retries: ${err.message}`, { cause: err });
       await sleep(THROTTLE_MS * attempt * 2);
     }
   }

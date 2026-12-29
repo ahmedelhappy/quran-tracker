@@ -1,3 +1,5 @@
+const { stackFrames } = require('../utils/errorResponse');
+
 // What an upstream failure leaves in the server log. Groq's error body is its
 // own text and can quote the request back — a failed generation carries the
 // model's output, which repeats the user's words — so an HTTP error is logged by
@@ -14,11 +16,6 @@ const LOGGED_GROQ_HEADERS = [
 ];
 
 const errorName = (e) => e?.constructor?.name || e?.name || 'Error';
-
-// The "    at …" lines of a stack, without the message line(s) above them.
-const stackFrames = (e) => (typeof e?.stack === 'string'
-  ? e.stack.split('\n').filter((line) => /^\s+at /.test(line)).join('\n')
-  : '');
 
 const describeLocalError = (e) => {
   const name = errorName(e);

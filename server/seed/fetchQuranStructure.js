@@ -39,7 +39,7 @@ async function fetchPageVerses(pageNumber) {
         break;
       } catch (err) {
         if (attempt > MAX_RETRIES) {
-          throw new Error(`page ${pageNumber} (chunk ${page}) failed after ${MAX_RETRIES} retries: ${err.message}`);
+          throw new Error(`page ${pageNumber} (chunk ${page}) failed after ${MAX_RETRIES} retries: ${err.message}`, { cause: err });
         }
         await sleep(THROTTLE_MS * attempt * 2); // linear backoff
       }

@@ -63,6 +63,7 @@ const juzRange = (n) => {
   const startRub = 8 * (n - 1) + 1;
   return { from: rubRange(startRub).from, to: rubRange(startRub + 7).to };
 };
+const surahRange = (n) => ({ from: SURAH_FIRST.get(n), to: SURAH_LAST.get(n) });
 
 const isPlainObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 
@@ -77,44 +78,38 @@ const toRangeInt = (ref, min, max, label) => {
   return n;
 };
 
-const UNIT_TYPES = ['juz', 'hizb', 'rub', 'surah', 'page', 'verses'];
+const pageRange = (n) => {
+  const { firstVerseKey, lastVerseKey } = PAGE_BY_NUMBER.get(n);
+  return { from: firstVerseKey, to: lastVerseKey };
+};
+
+const versesRange = (ref) => {
+  if (!isPlainObject(ref) || typeof ref.from !== 'string' || typeof ref.to !== 'string') {
+    throw badRequest('verses ref must be an object with string from/to verse keys');
+  }
+  const fromIdx = VERSE_GLOBAL_INDEX.get(ref.from);
+  const toIdx = VERSE_GLOBAL_INDEX.get(ref.to);
+  if (fromIdx === undefined || toIdx === undefined) throw badRequest('Unknown verse key');
+  // Normalize order — the two tapped words needn't be tapped start-then-end.
+  return fromIdx <= toIdx ? { from: ref.from, to: ref.to } : { from: ref.to, to: ref.from };
+};
+
+// Each unit's verse range, from its ref: a number, or { from, to } for verses.
+const UNITS = {
+  juz: (ref) => juzRange(toRangeInt(ref, 1, 30, 'juz')),
+  hizb: (ref) => hizbRange(toRangeInt(ref, 1, 60, 'hizb')),
+  rub: (ref) => rubRange(toRangeInt(ref, 1, RUB_BOUNDARIES.length, 'rub')),
+  surah: (ref) => surahRange(toRangeInt(ref, 1, SURAH_FIRST.size, 'surah')),
+  page: (ref) => pageRange(toRangeInt(ref, 1, PAGE_BY_NUMBER.size, 'page')),
+  verses: versesRange,
+};
+const UNIT_TYPES = Object.keys(UNITS);
 
 // Compiles a { unit, ref } selection into an inclusive global verse-key range.
 // Anything invalid is refused with a 400 that says why.
 const compileUnitRange = (unit, ref) => {
-  switch (unit) {
-    case 'juz':
-      return juzRange(toRangeInt(ref, 1, 30, 'juz'));
-    case 'hizb':
-      return hizbRange(toRangeInt(ref, 1, 60, 'hizb'));
-    case 'rub':
-      return rubRange(toRangeInt(ref, 1, 240, 'rub'));
-    case 'surah': {
-      const n = toRangeInt(ref, 1, 114, 'surah');
-      const from = SURAH_FIRST.get(n);
-      const to = SURAH_LAST.get(n);
-      if (!from || !to) throw badRequest('Unknown surah');
-      return { from, to };
-    }
-    case 'page': {
-      const n = toRangeInt(ref, 1, 604, 'page');
-      const meta = PAGE_BY_NUMBER.get(n);
-      if (!meta) throw badRequest('Unknown page');
-      return { from: meta.firstVerseKey, to: meta.lastVerseKey };
-    }
-    case 'verses': {
-      if (!isPlainObject(ref) || typeof ref.from !== 'string' || typeof ref.to !== 'string') {
-        throw badRequest('verses ref must be an object with string from/to verse keys');
-      }
-      const fromIdx = VERSE_GLOBAL_INDEX.get(ref.from);
-      const toIdx = VERSE_GLOBAL_INDEX.get(ref.to);
-      if (fromIdx === undefined || toIdx === undefined) throw badRequest('Unknown verse key');
-      // Normalize order — the two tapped words needn't be tapped start-then-end.
-      return fromIdx <= toIdx ? { from: ref.from, to: ref.to } : { from: ref.to, to: ref.from };
-    }
-    default:
-      throw badRequest(`unit must be one of ${UNIT_TYPES.join(', ')}`);
-  }
+  if (!UNIT_TYPES.includes(unit)) throw badRequest(`unit must be one of ${UNIT_TYPES.join(', ')}`);
+  return UNITS[unit](ref);
 };
 
 // Splits a global verse-key range across the pages it touches. Each entry's
