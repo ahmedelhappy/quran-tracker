@@ -145,3 +145,5 @@ export const SURAH_PAGES = _raw.map((s) => {
 });
 
 export const SURAH_BY_NUMBER = Object.fromEntries(SURAH_PAGES.map((s) => [s.number, s]));
+
+export const surahName = (number, isArabic) => SURAH_BY_NUMBER[number]?.[isArabic ? 'arabic' : 'name'] ?? '';

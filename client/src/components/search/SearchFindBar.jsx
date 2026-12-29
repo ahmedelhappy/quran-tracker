@@ -1,8 +1,8 @@
 import { forwardRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FiSearch, FiChevronLeft, FiChevronRight } from 'react-icons/fi';
-import Button from './ui/Button';
-import IconButton from './ui/IconButton';
+import Button from '../ui/Button';
+import IconButton from '../ui/IconButton';
 
 // The occurrence bar: where in a search's hits the reader is ("3 / 47"), a step
 // either way, and Done.

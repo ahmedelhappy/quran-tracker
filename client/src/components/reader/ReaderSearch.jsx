@@ -7,11 +7,11 @@ import { isChunkLoadError } from '../../utils/staleChunkReload';
 import { verseOfOrd } from '../../utils/verseIndex';
 import ErrorBoundary from '../ErrorBoundary';
 import { RegionFallback } from '../ErrorNotice';
-import SearchFindBar from '../SearchFindBar';
+import SearchFindBar from '../search/SearchFindBar';
 
 // The box, and the matching it pulls in, load the first time it is opened; the index of words it
 // searches loads after that (services/quranSearch.js).
-const VerseSearch = lazy(() => import('../VerseSearch'));
+const VerseSearch = lazy(() => import('../search/VerseSearch'));
 
 // While a search is stepped through, its bar takes the navbar's place (SearchFindBar says why).
 export function FindBar() {
@@ -40,8 +40,7 @@ export function FindBar() {
 
 // Drawn from the first opening on, so that its index and last query are still there the next time.
 export function SearchBox() {
-  const fmtNum = useFmtNum();
-  const { names, nav, search } = useReaderContext();
+  const { nav, search } = useReaderContext();
   const { isOpen } = search;
   return (
     <ErrorBoundary
@@ -66,8 +65,6 @@ export function SearchBox() {
           onClose={search.close}
           onPickOccurrence={search.pickOccurrence}
           onJump={search.jump}
-          fmtNum={fmtNum}
-          isArabic={names.isArabic}
           recentExclude={nav.visiblePages}
           onPickRecent={search.pickRecent}
           onRemoveRecent={removeRecentPage}

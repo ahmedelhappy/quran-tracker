@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { SURAH_PAGES } from '../../data/surahPages';
+import { SURAH_PAGES, surahName } from '../../data/surahPages';
 import { joinParts, partSeparator } from '../../utils/formatNumber';
 import { ordOfKey, verseOfOrd } from '../../utils/verseIndex';
 import { useFmtNum } from '../useFmtNum';
@@ -12,10 +12,7 @@ export function useVerseNames() {
   const isArabic = i18n.language === 'ar';
   return useMemo(() => {
     const line = (...parts) => joinParts(parts, isArabic);
-    const surah = (number) => {
-      const s = SURAH_PAGES.find((x) => x.number === number);
-      return (isArabic ? s?.arabic : s?.name) ?? '';
-    };
+    const surah = (number) => surahName(number, isArabic);
     const verseNumber = (number) => t('library.verseLabel', { n: fmtNum(number) });
     // "Al-Baqarah · Verse 255", for any verse of the Quran.
     const verse = ({ surahNumber, ayahNumber }) => line(surah(surahNumber), verseNumber(ayahNumber));

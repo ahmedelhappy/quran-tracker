@@ -9,7 +9,7 @@
 // is therefore reported as { ord, from, to } word positions and lands on the exact
 // glyphs (the generator checks that alignment against the reader's own data).
 //
-// Matching, on normalised tokens (utils/quranSearchQuery.js):
+// Matching, on normalised tokens (utils/arabicText.js):
 //   - the query's words must appear CONSECUTIVELY, inside one verse;
 //   - every word but the last must match a whole word; the LAST may be the start of
 //     one, so results keep up while a word is still being typed;
@@ -20,150 +20,130 @@
 // Each place the phrase matches is one OCCURRENCE; a verse that matches twice
 // contributes two.
 
-import { arabicTokens, uthmaniQuerySlots } from '../utils/quranSearchQuery';
+import { arabicTokens, uthmaniQuerySlots } from '../utils/arabicText';
 import { fetchJSON } from '../utils/fetchWithTimeout';
 
 const INDEX_URL = '/data/search-index.json';
 
-// Turn the index into flat typed arrays: one entry per TOKEN, in reading order.
-// Normalising 77k words takes ~170 ms, so `pause` (a () => Promise) is awaited every
-// BUILD_CHUNK verses to hand the main thread back — no single step is a long task,
-// even on the first run, before the code has been optimised.
+// The index as flat typed arrays, one entry per TOKEN in reading order: which token it is (an id in
+// the vocabulary), and the verse and the word position it is in.
+//
+// Normalising 77k words takes ~170 ms, so `pause` (a () => Promise) is awaited every BUILD_CHUNK
+// verses to hand the main thread back: no single step is a long task, even on the first run, before
+// the code has been optimised.
 const BUILD_CHUNK = 250;
-export const buildSearchEngine = async (json, { pause } = {}) => {
-  const verses = json.verses;
-  const vocab = new Map();   // token → id
-  const vocabList = [];      // id → token
-  const ids = [];            // token ids, the whole Quran in order
-  const tokVerse = [];       // the verse (ord) each token is in
-  const tokPos = [];         // the word position each token is in
+const indexTokens = async (verses, pause) => {
+  const idOf = new Map();
+  const [ids, verseOf, positionOf] = [[], [], []];
   for (let v = 0; v < verses.length; v++) {
     if (pause && v > 0 && v % BUILD_CHUNK === 0) await pause();
-    const words = verses[v].split('|');
-    for (let w = 0; w < words.length; w++) {
-      for (const tok of arabicTokens(words[w])) {
-        let id = vocab.get(tok);
-        if (id === undefined) { id = vocabList.length; vocab.set(tok, id); vocabList.push(tok); }
-        ids.push(id);
-        tokVerse.push(v + 1);
-        tokPos.push(w + 1);
+    verses[v].split('|').forEach((word, w) => {
+      for (const token of arabicTokens(word)) {
+        if (!idOf.has(token)) idOf.set(token, idOf.size);
+        ids.push(idOf.get(token));
+        verseOf.push(v + 1);
+        positionOf.push(w + 1);
       }
-    }
+    });
   }
-  const tokens = Int32Array.from(ids);
-  const verseOf = Uint16Array.from(tokVerse);
-  const posOf = Uint16Array.from(tokPos);
+  return {
+    idOf,
+    vocabulary: [...idOf.keys()], // id → token
+    ids: Int32Array.from(ids),
+    verseOf: Uint16Array.from(verseOf),
+    positionOf: Uint16Array.from(positionOf),
+  };
+};
+
+// 1 for each id of the vocabulary the test accepts: one array read per token of the Quran, however
+// the test itself works.
+const accept = (vocabulary, test) => {
+  const accepted = new Uint8Array(vocabulary.length);
+  for (let id = 0; id < vocabulary.length; id++) if (test(vocabulary[id], id)) accepted[id] = 1;
+  return accepted;
+};
+
+// The query's words, ready to be compared with ids: for each word its possible spellings, and for
+// each spelling one test per token, an id or, for the last token of all, the ids it can be the
+// start of (it may be half-typed). A spelling with a token the Quran never uses is dropped; null
+// when a word has none left, so there is nothing to find.
+const compile = (slots, { idOf, vocabulary }) => {
+  const startedBy = new Map();
+  const idsStarting = (text) => {
+    if (!startedBy.has(text)) startedBy.set(text, accept(vocabulary, (token) => token.startsWith(text)));
+    return startedBy.get(text);
+  };
+  const compiled = slots.map((spellings, s) => spellings
+    .map((tokens) => tokens.map((token, t) => {
+      const isLast = s === slots.length - 1 && t === tokens.length - 1;
+      return isLast ? idsStarting(token) : idOf.get(token);
+    }))
+    .filter((tests) => tests.every((test) => (typeof test === 'object' ? test.includes(1) : test !== undefined))));
+  return compiled.every((spellings) => spellings.length) ? compiled : null;
+};
+
+const passes = (test, id) => (typeof test === 'number' ? test === id : test[id] === 1);
+
+// { ord, from, to } of every place the words occur in, in mushaf order.
+//
+// Tried over every choice of spelling, depth first, from each token that a first word can be: a
+// mismatch there ends that place at once.
+const findPlaces = (slots, { ids, verseOf, positionOf, vocabulary }) => {
+  const matches = (tests, at) => {
+    if (at + tests.length > ids.length) return false;
+    for (let i = 0; i < tests.length; i++) if (!passes(tests[i], ids[at + i])) return false;
+    return true;
+  };
+  // The index just past word `s` matched from token `at`, or -1.
+  const matchFrom = (s, at) => {
+    if (s === slots.length) return at;
+    for (const tests of slots[s]) {
+      const end = matches(tests, at) ? matchFrom(s + 1, at + tests.length) : -1;
+      if (end >= 0) return end;
+    }
+    return -1;
+  };
+  const canStart = accept(vocabulary, (_, id) => slots[0].some(([first]) => passes(first, id)));
+
+  const places = [];
+  for (let at = 0; at < ids.length; at++) {
+    const end = canStart[ids[at]] ? matchFrom(0, at) : -1;
+    if (end < 0 || verseOf[end - 1] !== verseOf[at]) continue; // never across two verses
+    const place = { ord: verseOf[at], from: positionOf[at], to: positionOf[end - 1] };
+    // Two tokens of ONE word can both match a one-word query; that word is one hit.
+    const last = places.at(-1);
+    if (last?.ord === place.ord && last.from === place.from && last.to === place.to) continue;
+    places.push(place);
+  }
+  return places;
+};
+
+const measured = (name, run) => {
+  const start = performance.now();
+  const result = run();
+  performance.measure?.(name, { start, end: performance.now() });
+  return result;
+};
+
+export const buildSearchEngine = async ({ verses }, { pause } = {}) => {
+  const index = await indexTokens(verses, pause);
   const wordCache = new Map();
-
-  // Uthmani text pasted in: each slot is a word's possible spellings, each spelling
-  // one or two tokens. Same rules as a typed phrase — consecutive, inside one
-  // verse, the very last token may be a prefix — tried over every choice of
-  // spelling, depth first, so a mismatch on the first word ends a start position.
-  const searchSlots = (slots) => {
-    const k = slots.length;
-    const lastSlot = k - 1;
-    // Spellings as token ids; one with a token the Quran never uses is dropped.
-    // The last token of the last slot keeps its text for the prefix test.
-    const alts = slots.map((slot, s) => slot.flatMap((spelling) => {
-      const head = s === lastSlot ? spelling.slice(0, -1) : spelling;
-      const ids = head.map((t) => vocab.get(t));
-      if (ids.some((id) => id === undefined)) return [];
-      return [{ ids, last: s === lastSlot ? spelling[spelling.length - 1] : null }];
-    }));
-    if (alts.some((a) => a.length === 0)) return [];
-    const prefixOk = new Map(); // last token text → Uint8Array over the vocabulary
-    for (const a of alts[lastSlot]) {
-      if (prefixOk.has(a.last)) continue;
-      const ok = new Uint8Array(vocabList.length);
-      for (let i = 0; i < vocabList.length; i++) if (vocabList[i].startsWith(a.last)) ok[i] = 1;
-      prefixOk.set(a.last, ok);
-    }
-    // The token index just past slot s matched from token j, or -1.
-    const matchFrom = (s, j) => {
-      if (s === k) return j;
-      for (const a of alts[s]) {
-        const n = a.ids.length + (a.last != null ? 1 : 0);
-        if (j + n > tokens.length) continue;
-        let ok = true;
-        for (let i = 0; i < a.ids.length && ok; i++) ok = tokens[j + i] === a.ids[i];
-        if (ok && a.last != null) ok = prefixOk.get(a.last)[tokens[j + a.ids.length]] === 1;
-        if (!ok) continue;
-        const end = matchFrom(s + 1, j + n);
-        if (end >= 0) return end;
-      }
-      return -1;
-    };
-    // The tokens a match can start on, so the depth-first walk runs only there.
-    const startOk = new Uint8Array(vocabList.length);
-    for (const a of alts[0]) {
-      if (a.ids.length) startOk[a.ids[0]] = 1;
-      else for (let i = 0; i < vocabList.length; i++) startOk[i] |= prefixOk.get(a.last)[i];
-    }
-    const occurrences = [];
-    let prevKey = -1;
-    for (let j = 0; j < tokens.length; j++) {
-      if (!startOk[tokens[j]]) continue;
-      const end = matchFrom(0, j);
-      if (end < 0) continue;
-      const ord = verseOf[j];
-      if (verseOf[end - 1] !== ord) continue;           // never across two verses
-      const from = posOf[j];
-      const to = posOf[end - 1];
-      const key = ord * 1e6 + from * 1e3 + to;
-      if (key === prevKey) continue;
-      prevKey = key;
-      occurrences.push({ ord, from, to });
-    }
-    return occurrences;
+  return {
+    // Timed with the User Timing API, so that its cost per keystroke can be read off the browser's
+    // performance timeline.
+    search: (query) => measured('quran-search', () => {
+      // Typed words are one spelling each; text pasted from a mushaf offers several.
+      const slots = uthmaniQuerySlots(query) ?? arabicTokens(query).map((token) => [[token]]);
+      const compiled = slots.length ? compile(slots, index) : null;
+      return compiled ? findPlaces(compiled, index) : [];
+    }),
+    // The words of a verse, with their tashkeel, for the suggestions.
+    words: (ord) => {
+      if (!wordCache.has(ord)) wordCache.set(ord, verses[ord - 1]?.split('|') ?? []);
+      return wordCache.get(ord);
+    },
+    size: { verses: verses.length, tokens: index.ids.length, vocabulary: index.vocabulary.length },
   };
-
-  // { tokens, occurrences: [{ ord, from, to }] } in mushaf order.
-  const search = (query) => {
-    const slots = uthmaniQuerySlots(query);
-    if (slots) {
-      const first = slots.flatMap((slot) => slot[0]);
-      return { tokens: first, occurrences: slots.length ? searchSlots(slots) : [] };
-    }
-    const q = arabicTokens(query);
-    if (!q.length) return { tokens: q, occurrences: [] };
-    const k = q.length;
-    const exact = q.slice(0, -1).map((t) => vocab.get(t));
-    if (exact.some((id) => id === undefined)) return { tokens: q, occurrences: [] };
-    // Which vocabulary entries the last word can be (it may be half-typed).
-    const last = q[k - 1];
-    const lastOk = new Uint8Array(vocabList.length);
-    let any = false;
-    for (let i = 0; i < vocabList.length; i++) {
-      if (vocabList[i].startsWith(last)) { lastOk[i] = 1; any = true; }
-    }
-    const occurrences = [];
-    if (!any) return { tokens: q, occurrences };
-    const n = tokens.length - k + 1;
-    let prevKey = -1;
-    outer: for (let j = 0; j < n; j++) {
-      for (let i = 0; i < k - 1; i++) if (tokens[j + i] !== exact[i]) continue outer;
-      if (!lastOk[tokens[j + k - 1]]) continue;
-      const ord = verseOf[j];
-      if (verseOf[j + k - 1] !== ord) continue;           // never across two verses
-      const from = posOf[j];
-      const to = posOf[j + k - 1];
-      // Two tokens of ONE word can both match a one-word query; that word is one hit.
-      const key = ord * 1e6 + from * 1e3 + to;
-      if (key === prevKey) continue;
-      prevKey = key;
-      occurrences.push({ ord, from, to });
-    }
-    return { tokens: q, occurrences };
-  };
-
-  // The words of a verse, with their tashkeel, for the suggestion snippets.
-  const words = (ord) => {
-    let w = wordCache.get(ord);
-    if (!w) { w = verses[ord - 1]?.split('|') ?? []; wordCache.set(ord, w); }
-    return w;
-  };
-
-  return { search, words, size: { verses: verses.length, tokens: tokens.length, vocabulary: vocabList.length } };
 };
 
 // Let input and paint in between build steps: scheduler.yield() where the browser

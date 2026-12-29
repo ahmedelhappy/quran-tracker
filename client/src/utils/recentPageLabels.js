@@ -1,7 +1,7 @@
 // How a recently read page is named in the lists: "Page 291" / "صفحة ٢٩١" (or the
 // two pages of a spread), the surah at the top of it, and how long ago it was read.
 import { PAGE_FIRST_AYAH } from '../data/pageAyahStarts';
-import { SURAH_BY_NUMBER } from '../data/surahPages';
+import { surahName } from '../data/surahPages';
 import { verseOfOrd } from './verseIndex';
 import { intlLocale } from './intlLocale';
 import { recentKeyOf } from '../services/recentPages';
@@ -37,14 +37,12 @@ export const formatAgo = (at, now, { t, fmtNum, isArabic }) => {
 // Everything a row or a chip shows for an entry.
 export const describeRecent = (entry, now, { t, fmtNum, isArabic }) => {
   const [a, b] = entry.pages;
-  const surahNumber = surahAtTopOf(a);
-  const s = SURAH_BY_NUMBER[surahNumber];
   return {
     entry,
     key: recentKeyOf(entry),
     short: b ? `${fmtNum(a)}–${fmtNum(b)}` : fmtNum(a),
     label: b ? t('library.recent.pages', { a: fmtNum(a), b: fmtNum(b) }) : t('library.recent.page', { n: fmtNum(a) }),
-    surah: s ? (isArabic ? s.arabic : s.name) : '',
+    surah: surahName(surahAtTopOf(a), isArabic),
     ago: formatAgo(entry.at, now, { t, fmtNum, isArabic }),
   };
 };

@@ -98,7 +98,7 @@ export function useVerseSearch({ findBarRef, goToPage, pickVerse }) {
       takesFocusRef.current = true;
       show(next);
     },
-    // (`jump`: see utils/quranSearchQuery.js. A verse, a surah, or something with a page.)
+    // (`jump`: see utils/searchJumps.js. A verse, a surah, or something with a page.)
     jump: ({ page, surahNumber, ayahNumber = 1 }) =>
       leaveFor(() => (surahNumber ? pickVerse(`${surahNumber}:${ayahNumber}`) : goToPage(page))),
     pickRecent: ({ page }) => leaveFor(() => goToPage(page)),
