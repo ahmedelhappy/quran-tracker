@@ -1,11 +1,10 @@
 import { useState, useEffect, useMemo, useRef, useCallback, useLayoutEffect, useReducer, lazy, Suspense } from 'react';
-import { Link, useLocation, useSearchParams } from 'react-router-dom';
+import { useLocation, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
   FiAlertCircle, FiChevronLeft, FiChevronRight, FiEdit2, FiRefreshCw, FiSliders, FiX,
 } from 'react-icons/fi';
 import Navbar from '../components/Navbar';
-import Tooltip from '../components/Tooltip';
 import HowToMemorizeModal from '../components/HowToMemorizeModal';
 import ConfirmModal from '../components/ConfirmModal';
 import MushafPage from '../components/MushafPage';
@@ -24,7 +23,6 @@ import TestBar from '../components/reader/TestBar';
 import VerseActions from '../components/reader/VerseActions';
 import { DRAW_TOOLS, HIGHLIGHT_COLORS, JUZ_START_PAGES, SPEEDS } from '../components/reader/options';
 import Button from '../components/ui/Button';
-import Disclosure from '../components/ui/Disclosure';
 import IconButton from '../components/ui/IconButton';
 import Modal from '../components/ui/Modal';
 import Switch from '../components/ui/Switch';
@@ -56,7 +54,7 @@ import { fetchMushafPage, ensurePageFont, decodePageFont, takeReadyPages, mushaf
 import { setPrefetchFocus, holdPrefetch, resumePrefetch, stopPrefetch } from '../services/pagePrefetch';
 import { fetchWithTimeout } from '../utils/fetchWithTimeout';
 import ErrorBoundary from '../components/ErrorBoundary';
-import ErrorNotice, { RegionFallback } from '../components/ErrorNotice';
+import { RegionFallback } from '../components/ErrorNotice';
 import { SURAH_PAGES } from '../data/surahPages';
 import { TOTAL_AYAHS, ordOfKey, keyOfOrd, verseOfOrd, pageOfOrd } from '../utils/verseIndex';
 import { useDialog } from '../hooks/useDialog';

@@ -75,7 +75,7 @@ function readHead(b) {
   if (!f) return null;
   const x = o + f.sideInfo;
   const tag = String.fromCharCode(b[x], b[x + 1], b[x + 2], b[x + 3]);
-  let frames = null;
+  let frames;
   let padding = 0;
   if ((tag === 'Xing' || tag === 'Info') && (b[x + 7] & 1)) {
     // The count is of AUDIO frames — the Info frame itself is not in it.
@@ -178,7 +178,7 @@ async function measure(url) {
 
   // TAIL: back from the end while it stays silent. Decoded on its own, the chunk keeps
   // a LAME file's end padding, which the element never plays — so that is cut first.
-  let tailSilenceMs = 0;
+  let tailSilenceMs;
   if (tail !== head) {
     const tb = await decode(tail.buffer.slice(0), info.rate);
     const end = Math.max(0, tb.length - info.padding);
