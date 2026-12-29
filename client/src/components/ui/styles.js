@@ -30,7 +30,11 @@ export const cardCls = 'bg-surface border border-line rounded-2xl';
 export const inputCls =
   'w-full h-11 rounded-xl border border-field bg-surface px-3.5 text-[15px] pointer-coarse:text-base text-ink ' +
   'placeholder:text-muted focus:border-brand-ink focus-visible:outline-offset-[-1px]! ' +
-  'aria-invalid:border-danger read-only:bg-subtle read-only:text-ink-2';
+  'aria-invalid:border-danger [&[readonly]]:bg-subtle [&[readonly]]:text-ink-2';
+
+// A native <select>: the platform's own list, with our outline and one chevron
+// (.select-chevron in index.css; the browsers' own arrows differ and ignore RTL).
+export const selectCls = `${inputCls} select-chevron appearance-none pe-10 cursor-pointer`;
 
 // A text link that sits in a sentence or under a form.
 export const linkCls = 'font-semibold text-brand-ink underline underline-offset-4 decoration-brand-line hover:decoration-brand-ink transition-colors';

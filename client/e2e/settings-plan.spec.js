@@ -29,7 +29,7 @@ test('a new daily goal and rest day show up in the week plan', async ({ page, re
   await expect(tomorrowBox).toBeChecked()
   await tomorrowBox.uncheck()
   await page.getByRole('button', { name: 'Save', exact: true }).click()
-  await expect(page.getByText('Plan updated!')).toBeVisible()
+  await expect(page.getByText('Plan updated')).toBeVisible()
 
   // Saved on the server, not just on screen.
   const me = await request.get(`${API}/auth/me`, { headers: { Authorization: `Bearer ${account.token}` } })
@@ -59,12 +59,12 @@ test("without today's stats, Fixed number keeps the count already there", async 
     : route.fallback()))
   await page.goto('/settings?tab=memorization')
 
-  await page.getByRole('button', { name: /Fixed number/ }).click()
+  await page.getByRole('radio', { name: /Fixed number/ }).check()
   // The review count's box (0–40), not the custom daily goal's.
   const count = page.locator('input[type="number"][max="40"]')
   await count.fill('12')
-  await page.getByRole('button', { name: /Relaxed/ }).click()
+  await page.getByRole('radio', { name: /Relaxed/ }).check()
   await expect(count).toHaveCount(0)
-  await page.getByRole('button', { name: /Fixed number/ }).click()
+  await page.getByRole('radio', { name: /Fixed number/ }).check()
   await expect(count).toHaveValue('12')
 })

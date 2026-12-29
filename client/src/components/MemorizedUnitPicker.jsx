@@ -1,44 +1,39 @@
 import { useState, useMemo, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FiPlus, FiX } from 'react-icons/fi';
-import Tooltip from './Tooltip';
-import InfoHint from './InfoHint';
+import { FiPlus, FiSearch, FiX } from 'react-icons/fi';
+import Button from './ui/Button';
+import IconButton from './ui/IconButton';
+import Segmented from './ui/Segmented';
+import { inputCls } from './ui/styles';
 import { SURAH_PAGES } from '../data/surahPages';
 import { HIZB_RANGES, RUB_RANGES } from '../data/hizbRanges';
 import { JUZ_RANGES } from '../data/juzRanges';
 import {
   hizbOrdRange, rubOrdRange, surahOrdRange, pageOrdRange, mergeOrdRanges, subtractOrdRanges,
-  coverageOf, fullyCoveredPages,
+  coverageOf, fullyCoveredPages, shareOf,
 } from '../utils/unitRanges';
 import { toPageRanges, rangesToPages, validateRanges, countIn } from '../utils/pageRanges';
 import { useDragSelect } from '../hooks/useDragSelect';
 
+// The most used first; Hizb and its quarters are for those who count that way.
 const MODES = [
   { mode: 'juz',   labelKey: 'onboarding.byJuz' },
-  { mode: 'hizb',  labelKey: 'onboarding.byHizb' },
-  { mode: 'rub',   labelKey: 'onboarding.byQuarterHizb' },
   { mode: 'surah', labelKey: 'onboarding.bySurah' },
   { mode: 'range', labelKey: 'onboarding.byRange' },
+  { mode: 'hizb',  labelKey: 'onboarding.byHizb' },
+  { mode: 'rub',   labelKey: 'onboarding.byQuarterHizb' },
 ];
 
+const TILE = 'border cursor-pointer transition-colors touch-pan-y select-none';
 const TILE_FULL = 'bg-brand text-white border-brand';
-const TILE_REMOVED = 'bg-danger-soft border-danger-line text-danger-ink ';
-const TILE_PARTIAL = 'bg-review-soft border-review text-review-ink ';
-const TILE_NONE = 'bg-subtle border-line-strong text-ink-2 hover:border-brand hover:text-brand-ink  ';
+const TILE_REMOVED = 'bg-danger-soft border-danger-line text-danger-ink';
+const TILE_PARTIAL = 'bg-review-soft border-review-line text-review-ink';
+const TILE_NONE = 'bg-surface border-line-strong text-ink hover:bg-subtle';
 const tileClass = ({ isFull, isPartial, isRemoved }) =>
-  isFull ? TILE_FULL : isRemoved ? TILE_REMOVED : isPartial ? TILE_PARTIAL : TILE_NONE;
+  `${TILE} ${isFull ? TILE_FULL : isRemoved ? TILE_REMOVED : isPartial ? TILE_PARTIAL : TILE_NONE}`;
 
 // Percentage of a unit's VERSES that are covered, for the editor's tile badge.
-const verseCoveragePct = (merged, range) => {
-  if (!range) return 0;
-  let covered = 0;
-  for (const m of merged) {
-    if (m.to < range.from) continue;
-    if (m.from > range.to) break;
-    covered += Math.min(m.to, range.to) - Math.max(m.from, range.from) + 1;
-  }
-  return Math.round((covered / (range.to - range.from + 1)) * 100);
-};
+const verseCoveragePct = (merged, range) => Math.round(shareOf(merged, range) * 100);
 
 // "Which parts have you memorized?" — the five-tab selector (Juz, Hizb, quarter
 // Hizb, Surah, page Range) shared by Onboarding and the Settings progress editor.
@@ -52,28 +47,23 @@ const verseCoveragePct = (merged, range) => {
 // sub-page coverage they cannot show — rebuilding from pages alone once dropped
 // it (toggling Juz 1 deleted a half-memorized page 22).
 //
-//   variant         'onboarding' | 'editor'. The editor also shows what the
-//                   change removes (red, against `original`), each unit's
-//                   percentage, and asks before deleting a range row.
 //   coverage        the selection, as merged verse ranges
 //   setCoverage     the parent's state setter (takes a value or an updater)
-//   original        editor: { pages: Set, coverage } as loaded
-//   onRangeErrorsChange(hasErrors)  the Range tab's rows became (in)valid
-//   tabsExtra       editor: a control at the end of the tab row (Restore)
+//   original        the Settings editor's: { pages: Set, coverage } as loaded.
+//                   With it the picker also shows what the change removes (red)
+//                   and how much of a partly memorized unit is.
+//   onRangeErrorsChange(hasErrors)  the Pages tab's rows became (in)valid
 //
 // The tab, the surah search and the range rows are this component's own state;
 // remount it (a new `key`) to start them over.
-export default function MemorizedUnitPicker({
-  variant, coverage, setCoverage, original, onRangeErrorsChange, tabsExtra,
-}) {
+export default function MemorizedUnitPicker({ coverage, setCoverage, original, onRangeErrorsChange }) {
   const { t, i18n } = useTranslation();
   const isArabic = i18n.language === 'ar';
-  const editor = variant === 'editor';
+  const editor = original != null;
   const [selectionMode, setSelectionMode] = useState('juz');
   const [surahSearch, setSurahSearch] = useState('');
   const [pageRanges, setPageRanges] = useState([{ start: '', end: '' }]);
   const [rangeErrors, setRangeErrorsState] = useState([{}]);
-  const [pendingDeleteIdx, setPendingDeleteIdx] = useState(null);
   const ds = useDragSelect(); // drag across tiles to toggle the whole swept range
 
   const setRangeErrors = (next) => {
@@ -144,7 +134,6 @@ export default function MemorizedUnitPicker({
       const derived = toPageRanges(Array.from(selectedPages).sort((a, b) => a - b));
       setPageRanges(derived);
       setRangeErrors(derived.map(() => ({})));
-      setPendingDeleteIdx(null);
     }
     setSurahSearch('');
     setSelectionMode(newMode);
@@ -154,8 +143,10 @@ export default function MemorizedUnitPicker({
     setPageRanges(r => [...r, { start: '', end: '' }]);
     setRangeErrors([...rangeErrors, {}]);
   };
+  // Taking the last row out leaves an empty one to type in.
   const removeRange = (i) => {
-    const updated = pageRanges.filter((_, idx) => idx !== i);
+    const rest = pageRanges.filter((_, idx) => idx !== i);
+    const updated = rest.length ? rest : [{ start: '', end: '' }];
     setPageRanges(updated);
     // Checked again: a row that overlapped only the one removed is fine now.
     setRangeErrors(validateRanges(updated));
@@ -167,10 +158,7 @@ export default function MemorizedUnitPicker({
     setRangeErrors(validateRanges(updated));
     setSelectedPages(rangesToPages(updated));
   };
-  // A row's error line gives way to its delete confirm, and its fields point at
-  // the line only while it is there (M-12: a describedby to a missing id).
-  const rangeErrorShown = (i) => !!(rangeErrors[i]?.start || rangeErrors[i]?.end) && pendingDeleteIdx !== i;
-  const errorIdPrefix = editor ? 'settings-range-error' : 'onboarding-range-error';
+  const rangeErrorShown = (i) => !!(rangeErrors[i]?.start || rangeErrors[i]?.end);
 
   // A tile's state. "Removed" (red) is the editor's: the unit had something
   // memorized when the editor opened and has nothing now.
@@ -184,8 +172,15 @@ export default function MemorizedUnitPicker({
     return { isFull, isPartial, isRemoved };
   };
   const pressed = ({ isFull, isPartial }) => (isFull ? true : isPartial ? 'mixed' : false);
-  const pctBadge = (s, pct, className = 'text-[9px] leading-none opacity-80') => (editor && (s.isFull || s.isPartial || s.isRemoved) && (
-    <span className={className}>{s.isFull ? '100' : s.isRemoved ? '0' : pct}%</span>
+  // What a tile is called: its unit, and in the editor what is happening to it,
+  // which is otherwise only a colour.
+  const tileName = (name, s, pct) => (
+    !editor ? name
+      : s.isRemoved ? t('onboarding.tileRemoved', { unit: name })
+        : s.isPartial ? t('onboarding.tilePartial', { unit: name, pct })
+          : name);
+  const pctBadge = (s, pct) => (editor && s.isPartial && (
+    <>{' '}<span className="text-[11px] leading-none font-medium" aria-hidden="true">{pct}%</span></>
   ));
 
   const fullJuzCount = JUZ_RANGES.filter(({ start, end }) => countIn(selectedPages, start, end) === (end - start + 1)).length;
@@ -194,45 +189,30 @@ export default function MemorizedUnitPicker({
   const fullRubCount = RUB_RANGES.filter(({ rub }) => coverageOf(coverage, rubOrdRange(rub)) === 'full').length;
   const allJuzSelected = fullJuzCount === JUZ_RANGES.length;
   const selectAll = () => setSelectedPages(allJuzSelected ? new Set() : new Set(Array.from({ length: 604 }, (_, i) => i + 1)));
-  // The count under a grid. The editor always says something; onboarding only
-  // once something is picked.
-  const countLine = (count, key) => (editor ? (
-    <p className="text-xs text-muted mt-2">
-      {count > 0 ? t(key, { count }) : t('settings.noJuzSelected')}
-    </p>
-  ) : count > 0 && (
-    <p className="text-xs text-brand-ink font-medium mt-2">{t(key, { count })}</p>
-  ));
+  // What is picked, in the units of the tab that is showing, and the one shortcut
+  // each tab may have at the other end.
+  const footer = (count, key, action) => (
+    <div className="mt-3 min-h-9 flex items-center justify-between gap-3">
+      <p role="status" className="text-sm text-ink-2">{count > 0 ? t(key, { count }) : ''}</p>
+      {action}
+    </div>
+  );
+  const squareTile = 'aspect-square rounded-xl flex flex-col items-center justify-center gap-0.5 text-sm font-semibold tabular-nums';
 
   return (
-    <>
-      <div className="flex flex-col gap-1">
-        <p className="text-xs font-medium text-ink-2 flex items-center gap-1">
-          {t('onboarding.selectMode')}
-          {!editor && <InfoHint text={t('hints.juz')} label={t('progress.juz')} size="xs" />}
-        </p>
-        <div className="flex items-center gap-2 flex-wrap">
-          {MODES.map(({ mode, labelKey }) => (
-            <button
-              key={mode}
-              onClick={() => handleTabSwitch(mode)}
-              aria-pressed={selectionMode === mode}
-              className={`px-4 py-2 rounded-lg text-sm font-medium border transition-colors ${
-                selectionMode === mode
-                  ? 'bg-brand text-white border-brand'
-                  : 'bg-subtle border-line-strong text-ink-2 hover:border-brand hover:text-brand-ink  '
-              }`}
-            >
-              {t(labelKey)}
-            </button>
-          ))}
-          {tabsExtra}
-        </div>
-      </div>
+    <div>
+      <Segmented
+        full
+        label={t('onboarding.selectMode')}
+        value={selectionMode}
+        onChange={handleTabSwitch}
+        options={MODES.map(({ mode, labelKey }) => ({ value: mode, label: t(labelKey) }))}
+        className="mb-4"
+      />
 
       {selectionMode === 'juz' && (
-        <div>
-          <div className={`grid gap-2 ${editor ? 'grid-cols-5' : 'grid-cols-5 md:grid-cols-10'}`}>
+        <>
+          <div className="grid gap-2 grid-cols-6 sm:grid-cols-10">
             {JUZ_RANGES.map(({ juz, start, end }) => {
               const size = end - start + 1;
               const sel = countIn(selectedPages, start, end);
@@ -241,233 +221,171 @@ export default function MemorizedUnitPicker({
                 isPartial: sel > 0 && sel < size,
                 isRemoved: editor && sel === 0 && countIn(origPages, start, end) > 0,
               };
+              const pct = Math.round((sel / size) * 100);
               return (
                 <button
                   key={juz}
+                  type="button"
                   data-tile-id={juz}
                   onPointerDown={(e) => ds.start(e, juz, toggleJuz)}
                   onClick={() => ds.handleClick(juz, toggleJuz)}
                   aria-pressed={pressed(s)}
-                  // The editor's tile reads its number and percentage; Onboarding's
-                  // shows just the number, so it is named in full.
-                  aria-label={editor ? undefined : t('common.juzN', { n: juz })}
-                  className={`aspect-square rounded-lg flex flex-col items-center justify-center text-xs font-medium cursor-pointer transition-colors border touch-pan-y select-none ${tileClass(s)}`}
+                  aria-label={tileName(t('common.juzN', { n: juz }), s, pct)}
+                  className={`${squareTile} ${tileClass(s)}`}
                 >
                   <span>{juz}</span>
-                  {pctBadge(s, Math.round((sel / size) * 100))}
+                  {pctBadge(s, pct)}
                 </button>
               );
             })}
           </div>
-          {editor ? (
-            <>
-              <div className="flex items-center gap-1">
-                {countLine(fullJuzCount, 'settings.juzSelected')}
-                {/* The three-tap cycle and the colours are explained in the hint. */}
-                <InfoHint text={t('settings.juzGridNote')} label={t('hints.howToSelect')} size="xs" className="mt-2" />
-              </div>
-            </>
-          ) : (
-            <div className="flex items-center justify-between mt-2">
-              {fullJuzCount > 0 && (
-                <p className="text-xs text-brand-ink font-medium">{t('onboarding.juzSelected', { count: fullJuzCount })}</p>
-              )}
-              <button onClick={selectAll} className="ms-auto text-xs font-medium text-brand-ink hover:text-brand-ink transition-colors flex items-center gap-1">
-                {allJuzSelected ? t('onboarding.deselectAll') : t('onboarding.selectAll')}
-              </button>
-            </div>
-          )}
-        </div>
+          {footer(fullJuzCount, 'onboarding.juzSelected', (
+            <Button variant="ghost" size="sm" className="-me-3" onClick={selectAll}>
+              {allJuzSelected ? t('onboarding.deselectAll') : t('onboarding.selectAll')}
+            </Button>
+          ))}
+        </>
       )}
 
       {selectionMode === 'hizb' && (
-        <div>
-          <div className="grid grid-cols-6 sm:grid-cols-10 gap-2">
+        <>
+          <div className="grid gap-2 grid-cols-6 sm:grid-cols-10">
             {HIZB_RANGES.map(({ hizb, start, end }) => {
               const range = hizbOrdRange(hizb);
               const s = unitState(range, start, end);
+              const pct = editor ? verseCoveragePct(coverage, range) : 0;
               return (
                 <button
                   key={hizb}
+                  type="button"
                   data-tile-id={hizb}
                   onPointerDown={(e) => ds.start(e, hizb, toggleHizb)}
                   onClick={() => ds.handleClick(hizb, toggleHizb)}
                   aria-pressed={pressed(s)}
-                  // The editor's tile reads its number and percentage; Onboarding's
-                  // shows just the number, so it is named in full.
-                  aria-label={editor ? undefined : t('common.hizbN', { n: hizb })}
-                  className={`aspect-square rounded-lg flex flex-col items-center justify-center text-xs font-medium cursor-pointer transition-colors border touch-pan-y select-none ${tileClass(s)}`}
+                  aria-label={tileName(t('common.hizbN', { n: hizb }), s, pct)}
+                  className={`${squareTile} ${tileClass(s)}`}
                 >
                   <span>{hizb}</span>
-                  {pctBadge(s, editor ? verseCoveragePct(coverage, range) : 0)}
+                  {pctBadge(s, pct)}
                 </button>
               );
             })}
           </div>
-          {countLine(fullHizbCount, 'onboarding.hizbSelected')}
-        </div>
+          {footer(fullHizbCount, 'onboarding.hizbSelected')}
+        </>
       )}
 
       {selectionMode === 'rub' && (
-        <div>
-          <div className="grid grid-cols-8 sm:grid-cols-12 gap-1.5">
-            {RUB_RANGES.map(({ rub, hizb, quarter, start, end }) => {
-              const s = unitState(rubOrdRange(rub), start, end);
-              return (
-                <Tooltip key={rub} label={t('onboarding.quarterHizbTooltip', { hizb, quarter })}>
-                  <button
-                    data-tile-id={rub}
-                    onPointerDown={(e) => ds.start(e, rub, toggleRub)}
-                    onClick={() => ds.handleClick(rub, toggleRub)}
-                    aria-pressed={pressed(s)}
-                    className={`aspect-square w-full rounded-md flex items-center justify-center text-[10px] font-medium cursor-pointer transition-colors border touch-pan-y select-none ${tileClass(s)}`}
-                  >
-                    {hizb}.{quarter}
-                  </button>
-                </Tooltip>
-              );
-            })}
+        <>
+          {/* A Hizb to a row, its four quarters across: 240 loose tiles had to be
+              read one number at a time to find one. */}
+          <div className="grid sm:grid-cols-2 gap-x-6 gap-y-1.5">
+            {HIZB_RANGES.map(({ hizb }) => (
+              <div key={hizb} className="flex items-center gap-2">
+                <span className="w-16 shrink-0 text-sm text-ink-2">{t('common.hizbN', { n: hizb })}</span>
+                <div className="grow grid grid-cols-4 gap-1.5">
+                  {RUB_RANGES.slice((hizb - 1) * 4, hizb * 4).map(({ rub, quarter, start, end }) => {
+                    const range = rubOrdRange(rub);
+                    const s = unitState(range, start, end);
+                    return (
+                      <button
+                        key={rub}
+                        type="button"
+                        data-tile-id={rub}
+                        onPointerDown={(e) => ds.start(e, rub, toggleRub)}
+                        onClick={() => ds.handleClick(rub, toggleRub)}
+                        aria-pressed={pressed(s)}
+                        aria-label={tileName(t('onboarding.quarterHizbTooltip', { hizb, quarter }), s, editor ? verseCoveragePct(coverage, range) : 0)}
+                        className={`h-9 pointer-coarse:h-11 rounded-lg text-sm font-semibold tabular-nums ${tileClass(s)}`}
+                      >
+                        {quarter}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
           </div>
-          {countLine(fullRubCount, 'onboarding.quarterHizbSelected')}
-        </div>
+          {footer(fullRubCount, 'onboarding.quarterHizbSelected')}
+        </>
       )}
 
       {selectionMode === 'surah' && (
-        <div>
-          <input
-            type="text"
-            aria-label={t('onboarding.surahSearchPlaceholder')}
-            placeholder={t('onboarding.surahSearchPlaceholder')}
-            value={surahSearch}
-            onChange={e => setSurahSearch(e.target.value)}
-            className="w-full border border-line-strong rounded-lg px-3 py-2 text-sm bg-subtle dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-brand dark:placeholder:text-gray-500 mb-3"
-          />
-          <div className={`grid gap-2 grid-cols-2 sm:grid-cols-3 md:grid-cols-4 ${editor ? '' : 'lg:grid-cols-5'}`}>
+        <>
+          <div className="relative mb-3">
+            <FiSearch className="absolute start-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted pointer-events-none" aria-hidden="true" />
+            <input
+              type="search"
+              aria-label={t('onboarding.surahSearchPlaceholder')}
+              placeholder={t('onboarding.surahSearchPlaceholder')}
+              value={surahSearch}
+              onChange={e => setSurahSearch(e.target.value)}
+              className={`${inputCls} ps-10`}
+            />
+          </div>
+          <div className="grid gap-2 grid-cols-2 sm:grid-cols-3">
             {filteredSurahs.map(surah => {
               const range = surahOrdRange(surah.number);
               // The editor's "removed" is against the VERSES held when it opened:
               // a surah's first and last pages are shared, so "a page of it was
               // memorized" would flag a surah none of whose verses were.
               const s = unitState(range, 0, -1, true);
+              const pct = editor ? verseCoveragePct(coverage, range) : 0;
+              const name = isArabic ? surah.arabic : surah.name;
               return (
                 <button
                   key={surah.number}
+                  type="button"
                   data-tile-id={surah.number}
                   onPointerDown={(e) => ds.start(e, surah.number, toggleSurah)}
                   onClick={() => ds.handleClick(surah.number, toggleSurah)}
                   aria-pressed={pressed(s)}
-                  className={`${editor
-                    ? 'relative flex flex-col items-center justify-center h-[76px] px-2 pt-4 pb-1'
-                    : 'flex flex-col items-center justify-center p-2'} rounded-lg border text-center transition-colors touch-pan-y select-none ${tileClass(s)}`}
+                  aria-label={tileName(`${surah.number} ${name}`, s, pct)}
+                  className={`min-h-11 px-3 py-2 rounded-xl flex items-center gap-2 text-start ${tileClass(s)}`}
                 >
-                  {pctBadge(s, editor ? verseCoveragePct(coverage, range) : 0, 'absolute top-1 end-1 text-[9px] leading-none opacity-80')}
-                  <span className={`text-xs font-medium leading-tight${editor ? ' line-clamp-2 w-full' : ''}`}>
-                    {surah.number}. {isArabic ? surah.arabic : surah.name}
-                  </span>
-                  <span className={`text-[10px] mt-0.5 leading-tight${editor ? ' line-clamp-1 w-full' : ''} ${
-                    s.isFull ? 'text-white/70'
-                      : s.isRemoved ? 'text-danger-ink '
-                        : s.isPartial ? 'text-review-ink '
-                          : 'text-muted '}`}
-                  >
-                    {isArabic ? surah.name : surah.arabic}
-                  </span>
+                  <span className="w-6 shrink-0 text-[13px] tabular-nums opacity-80">{surah.number}</span>{' '}
+                  <span className="grow min-w-0 text-sm font-medium leading-tight wrap-break-word">{name}</span>
+                  {pctBadge(s, pct)}
                 </button>
               );
             })}
           </div>
-          {fullSurahCount > 0 && (
-            <p className="text-xs text-brand-ink font-medium mt-2">{t('onboarding.surahsSelected', { count: fullSurahCount })}</p>
-          )}
-        </div>
+          {filteredSurahs.length === 0 && <p className="py-6 text-center text-sm text-muted">{t('onboarding.surahNone')}</p>}
+          {footer(fullSurahCount, 'onboarding.surahsSelected')}
+        </>
       )}
 
       {selectionMode === 'range' && (
-        <div>
-          {editor ? (
-            <>
-              <p className="text-sm font-medium text-ink mb-3 flex items-center gap-1.5">
-                {t('settings.rangeTabTitle')}
-                <InfoHint text={t('settings.rangeTabHint')} label={t('settings.rangeTabTitle')} size="xs" />
-              </p>
-            </>
-          ) : (
-            <p className="text-sm font-medium text-ink mb-3">
-              {t('onboarding.addPageRanges')} <span className="text-xs font-normal text-ink-2 ">{t('onboarding.optional')}</span>
-            </p>
-          )}
-          <div className="space-y-2">
-            {pageRanges.map((r, i) => {
-              const field = (key, labelKey) => (
-                <input
-                  type="number" min="1" max="604" value={r[key]}
-                  onChange={e => { updateRange(i, key, e.target.value); setPendingDeleteIdx(null); }}
-                  aria-label={t(labelKey)}
-                  aria-invalid={!!rangeErrors[i]?.[key]}
-                  aria-describedby={rangeErrorShown(i) ? `${errorIdPrefix}-${i}` : undefined}
-                  placeholder={t(labelKey)}
-                  className={`${editor ? 'flex-1 ' : 'w-full '}border rounded-lg px-3 py-2 text-sm bg-subtle dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-brand dark:placeholder:text-gray-500 ${rangeErrors[i]?.[key] ? 'border-danger' : 'border-line-strong '}`}
-                />
-              );
-              const startField = field('start', editor ? 'settings.rangeStart' : 'onboarding.rangeStart');
-              const endField = field('end', editor ? 'settings.rangeEnd' : 'onboarding.rangeEnd');
-              return (
-                <div key={i} className="flex flex-col gap-1">
-                  <div className="flex items-center gap-2">
-                    {editor ? startField : <div className="flex-1 relative">{startField}</div>}
-                    <span className="text-ink-2 text-sm shrink-0">{t(editor ? 'settings.to' : 'onboarding.to')}</span>
-                    {editor ? endField : <div className="flex-1 relative">{endField}</div>}
-                    {editor ? (
-                      // Removing a row of an existing selection asks first.
-                      <Tooltip label={t('tooltips.removeRange')}>
-                        <button
-                          onClick={() => setPendingDeleteIdx(pendingDeleteIdx === i ? null : i)}
-                          className={`shrink-0 transition-colors ${pendingDeleteIdx === i ? 'text-danger-ink' : 'text-muted hover:text-danger-ink '}`}
-                        >
-                          <FiX className="w-4 h-4" />
-                        </button>
-                      </Tooltip>
-                    ) : pageRanges.length > 1 && (
-                      <Tooltip label={t('tooltips.removeRange')} className="flex-shrink-0">
-                        <button onClick={() => removeRange(i)} className="text-ink-2 hover:text-danger-ink">
-                          <FiX className="w-4 h-4" />
-                        </button>
-                      </Tooltip>
-                    )}
-                  </div>
-                  {pendingDeleteIdx === i && (
-                    <div className="flex items-center justify-between gap-3 px-3 py-2 bg-danger-soft border border-danger-line rounded-lg">
-                      <p className="text-xs text-danger-ink ">
-                        {t('settings.rangeDeleteConfirm', { start: r.start || '?', end: r.end || '?' })}
-                      </p>
-                      <div className="flex items-center gap-3 shrink-0">
-                        <button onClick={() => setPendingDeleteIdx(null)} className="text-xs text-muted hover:text-ink transition-colors">
-                          {t('settings.cancel')}
-                        </button>
-                        <button
-                          onClick={() => {
-                            removeRange(i);
-                            setPendingDeleteIdx(null);
-                          }}
-                          className="text-xs font-semibold text-danger-ink hover:text-danger-ink transition-colors"
-                        >
-                          {t('settings.rangeDeleteConfirmBtn')}
-                        </button>
-                      </div>
-                    </div>
-                  )}
-                  {rangeErrorShown(i) && (
-                    <p id={`${errorIdPrefix}-${i}`} className="text-xs text-danger-ink">{t(rangeErrors[i]?.end || rangeErrors[i]?.start)}</p>
-                  )}
+        <div className="space-y-2">
+          {pageRanges.map((r, i) => {
+            const field = (key, labelKey) => (
+              <input
+                type="number" inputMode="numeric" min="1" max="604" value={r[key]}
+                onChange={e => updateRange(i, key, e.target.value)}
+                aria-label={t(labelKey)}
+                aria-invalid={!!rangeErrors[i]?.[key]}
+                aria-describedby={rangeErrorShown(i) ? `page-range-error-${i}` : undefined}
+                placeholder={key === 'start' ? '1' : '604'}
+                className={`${inputCls} text-center tabular-nums`}
+              />
+            );
+            return (
+              <div key={i}>
+                <div className="flex items-center gap-2">
+                  {field('start', 'onboarding.rangeStart')}
+                  <span className="shrink-0 text-sm text-ink-2">{t('onboarding.to')}</span>
+                  {field('end', 'onboarding.rangeEnd')}
+                  <IconButton icon={FiX} variant="danger" label={t('tooltips.removeRange')} onClick={() => removeRange(i)} disabled={pageRanges.length === 1 && !r.start && !r.end} />
                 </div>
-              );
-            })}
-            <button onClick={addRange} className="flex items-center gap-1.5 text-xs text-brand-ink font-medium hover:underline mt-1">
-              <FiPlus className="w-3 h-3" /> {t(editor ? 'settings.addRange' : 'onboarding.addRange')}
-            </button>
-          </div>
+                {rangeErrorShown(i) && (
+                  <p id={`page-range-error-${i}`} className="mt-1 text-sm text-danger-ink">{t(rangeErrors[i]?.end || rangeErrors[i]?.start)}</p>
+                )}
+              </div>
+            );
+          })}
+          <Button variant="ghost" size="sm" icon={FiPlus} className="-ms-3" onClick={addRange}>{t('onboarding.addRange')}</Button>
         </div>
       )}
-    </>
+    </div>
   );
 }

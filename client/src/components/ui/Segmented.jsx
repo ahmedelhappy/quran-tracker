@@ -1,10 +1,12 @@
 // A short row of choices of which one is on: 2 to 5 options, one or two words
 // each. Toggle buttons in a named group (aria-pressed), so each option says
 // whether it is the one showing.
-const PAD = {
-  sm: 'min-h-8 px-3 text-[13px] pointer-coarse:min-h-10',
-  md: 'min-h-9 px-4 text-sm pointer-coarse:min-h-11',
+const SIZE = {
+  sm: 'min-h-8 text-[13px] pointer-coarse:min-h-10',
+  md: 'min-h-9 text-sm pointer-coarse:min-h-11',
 };
+// Sharing out a full row, the words get the room; on its own, the padding does.
+const PAD = { sm: 'px-3', md: 'px-4' };
 
 export default function Segmented({ options, value, onChange, label, size = 'md', full = false, className = '', disabled = false, ...rest }) {
   return (
@@ -24,7 +26,7 @@ export default function Segmented({ options, value, onChange, label, size = 'md'
             onClick={() => onChange(v)}
             aria-pressed={on}
             aria-label={ariaLabel}
-            className={`${full ? 'flex-1 min-w-0' : ''} inline-flex items-center justify-center gap-1.5 rounded-lg font-semibold transition-colors disabled:opacity-50 ${PAD[size]} ${
+            className={`${full ? 'flex-1 min-w-0 px-1' : PAD[size]} inline-flex items-center justify-center gap-1.5 rounded-lg font-semibold transition-colors disabled:opacity-50 ${SIZE[size]} ${
               on ? 'bg-raised text-ink shadow-sm' : 'text-ink-2 hover:text-ink'
             }`}
           >

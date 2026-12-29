@@ -22,9 +22,10 @@ test('deleting the account signs out, blocks sign-in and leaves no data behind',
   expect(before).toMatchObject({ User: 1, UserProgress: 3, Annotation: 1, Bookmark: 1, Todo: 1 })
 
   await signIn(page, account)
-  await page.goto('/settings')
-  await page.getByRole('button', { name: 'Delete Account' }).click()
-  await page.getByRole('button', { name: 'Yes, Delete' }).click()
+  await page.goto('/settings?tab=profile')
+  await page.getByRole('button', { name: 'Delete', exact: true }).click()
+  await page.getByRole('button', { name: 'Delete account' }).click()
+  await expect(page.getByText('Your account was deleted')).toBeVisible()
 
   // Signed out and off the protected page. Where it lands races: the app
   // navigates to the landing page while the protected route, seeing no user,
