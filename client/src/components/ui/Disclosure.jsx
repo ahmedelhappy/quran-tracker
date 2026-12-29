@@ -26,7 +26,7 @@ export default function Disclosure({
         >
           {Icon && <Icon className="w-4 h-4 shrink-0 text-brand-ink" aria-hidden="true" />}
           <span className={`grow min-w-0 ${titleClassName} font-semibold text-ink`}>{title}</span>
-          {summary && <span className="shrink-0 text-caption text-muted">{summary}</span>}
+          {summary && <span className="shrink-0 inline-flex items-center text-caption text-muted">{summary}</span>}
           <FiChevronDown className={`w-4 h-4 shrink-0 text-muted transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
         </button>
       </Heading>

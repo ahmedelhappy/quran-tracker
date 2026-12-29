@@ -238,7 +238,7 @@ function AdvancedPanel({ id, showRecitationOption }) {
             onChange={(e) => set({ volume: Number(e.target.value) / 100 })}
             aria-label={t('timer.adv.volume')}
             aria-valuetext={`${digits(Math.round(settings.volume * 100))}%`}
-            className="flex-1 min-w-0 accent-brand disabled:opacity-40"
+            className="flex-1 min-w-0 h-6 pointer-coarse:h-11 accent-brand disabled:opacity-40"
           />
           <button
             type="button"

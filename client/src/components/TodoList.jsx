@@ -292,13 +292,17 @@ export default function TodoList({ variant = 'sidebar' }) {
                 <LuGripVertical className="w-4 h-4" aria-hidden="true" />
               </button>
               </Tooltip>
-              <input
-                type="checkbox"
-                checked={item.done}
-                onChange={() => toggle(item)}
-                aria-labelledby={textId}
-                className="shrink-0 mt-[7px] pointer-coarse:mt-3 w-4.5 h-4.5 accent-brand cursor-pointer"
-              />
+              {/* The label is only room for the pointer around the box: 28 px, 44 under
+                  a finger. The item's text names it (a double click there edits). */}
+              <label className="shrink-0 inline-flex items-center justify-center w-7 h-7 mt-0.5 -ms-[5px] -me-1 pointer-coarse:w-11 pointer-coarse:h-11 pointer-coarse:mt-0 pointer-coarse:-mx-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={item.done}
+                  onChange={() => toggle(item)}
+                  aria-labelledby={textId}
+                  className="w-4.5 h-4.5 pointer-coarse:w-5 pointer-coarse:h-5 accent-brand cursor-pointer"
+                />
+              </label>
               {editing === key ? (
                 <EditField item={item} label={t('todo.editField')} textDir={textDir} onDone={(text, keepFocus) => endEdit(item, text, keepFocus)} />
               ) : (

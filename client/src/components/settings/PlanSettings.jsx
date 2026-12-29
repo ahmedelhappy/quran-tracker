@@ -116,6 +116,7 @@ export default function PlanSettings({ progressLoad, onRetryLoad, onEditProgress
   // A switch takes effect at once, so it is not part of the Save bar.
   const paused = user?.pauseNewMemorization === true;
   const [pausing, setPausing] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
   const togglePause = async (next) => {
     setPausing(true);
     try {
@@ -180,7 +181,17 @@ export default function PlanSettings({ progressLoad, onRetryLoad, onEditProgress
         <StartFrom direction={plan.direction} startPage={plan.startPage} onChange={set} />
       </Card>
 
-      <Disclosure title={t('settings.advanced')} className={cardCls} buttonClassName="px-4 sm:px-6 min-h-14 rounded-2xl" bodyClassName="px-4 sm:px-6 pb-5 space-y-6">
+      {/* New pages paused is the one thing in here that changes the whole plan, so the
+          folded row says it. */}
+      <Disclosure
+        title={t('settings.advanced')}
+        summary={paused && !moreOpen ? t('settings.pauseMemTitle') : null}
+        open={moreOpen}
+        onOpenChange={setMoreOpen}
+        className={cardCls}
+        buttonClassName="px-4 sm:px-6 min-h-14 rounded-2xl"
+        bodyClassName="px-4 sm:px-6 pb-5 space-y-6"
+      >
         <Switch checked={paused} onChange={togglePause} disabled={pausing} label={t('settings.pauseMemTitle')} description={t('settings.pauseMemDesc')} />
         <div className="flex items-center justify-between gap-4">
           <div className="min-w-0">
