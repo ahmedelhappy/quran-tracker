@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const Groq = require('groq-sdk');
-const { buildProgressSummary } = require('./progressController');
+const { buildProgressSummary } = require('../services/progressStats');
 const { tryConsume } = require('../utils/chatBudget');
 
 // The app's own guide (server/chat/appGuide.md), read once when the server boots.

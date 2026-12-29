@@ -44,7 +44,7 @@ const {
 const app = require('../app');
 const User = require('../models/User');
 const UserProgress = require('../models/UserProgress');
-const { buildProgressSummary } = require('../controllers/progressController');
+const { buildProgressSummary } = require('../services/progressStats');
 const { PAGE_BY_NUMBER } = require('../utils/segments');
 // The SDK's real error classes (only its entry point is faked above), so the
 // log tests throw exactly what production sees.

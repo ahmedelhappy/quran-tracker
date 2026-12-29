@@ -5,10 +5,10 @@
 //
 // All of the geometry here is pure and derived once from the committed mushaf
 // structure file (server/seed/data/quranStructure.json) — the same file
-// QuranMetadata is seeded from (see seed/quranData.js) and the same pattern
-// progressController.js already uses for FROM_END_ORDER. No DB access needed.
+// QuranMetadata is seeded from (see seed/quranData.js). No DB access needed.
 
 const structure = require('../seed/data/quranStructure.json');
+const { badRequest } = require('./httpError');
 
 const PAGE_BY_NUMBER = new Map(structure.map((p) => [p.pageNumber, p]));
 
@@ -70,9 +70,9 @@ const isPlainObject = (v) => v !== null && typeof v === 'object' && !Array.isArr
 // whose ref is a single number (juz/hizb/rub/surah/page). Rejecting non-numeric
 // refs (objects, arrays) here means a unit ref can never reach a Mongo query.
 const toRangeInt = (ref, min, max, label) => {
-  const n = typeof ref === 'number' ? ref : typeof ref === 'string' ? Number(ref) : NaN;
+  const n = typeof ref === 'number' || typeof ref === 'string' ? Number(ref) : NaN;
   if (!Number.isInteger(n) || n < min || n > max) {
-    throw new Error(`${label} must be an integer between ${min} and ${max}`);
+    throw badRequest(`${label} must be an integer between ${min} and ${max}`);
   }
   return n;
 };
@@ -80,7 +80,7 @@ const toRangeInt = (ref, min, max, label) => {
 const UNIT_TYPES = ['juz', 'hizb', 'rub', 'surah', 'page', 'verses'];
 
 // Compiles a { unit, ref } selection into an inclusive global verse-key range.
-// Throws a descriptive Error for anything invalid — callers turn that into a 400.
+// Anything invalid is refused with a 400 that says why.
 const compileUnitRange = (unit, ref) => {
   switch (unit) {
     case 'juz':
@@ -93,27 +93,27 @@ const compileUnitRange = (unit, ref) => {
       const n = toRangeInt(ref, 1, 114, 'surah');
       const from = SURAH_FIRST.get(n);
       const to = SURAH_LAST.get(n);
-      if (!from || !to) throw new Error('Unknown surah');
+      if (!from || !to) throw badRequest('Unknown surah');
       return { from, to };
     }
     case 'page': {
       const n = toRangeInt(ref, 1, 604, 'page');
       const meta = PAGE_BY_NUMBER.get(n);
-      if (!meta) throw new Error('Unknown page');
+      if (!meta) throw badRequest('Unknown page');
       return { from: meta.firstVerseKey, to: meta.lastVerseKey };
     }
     case 'verses': {
       if (!isPlainObject(ref) || typeof ref.from !== 'string' || typeof ref.to !== 'string') {
-        throw new Error('verses ref must be an object with string from/to verse keys');
+        throw badRequest('verses ref must be an object with string from/to verse keys');
       }
       const fromIdx = VERSE_GLOBAL_INDEX.get(ref.from);
       const toIdx = VERSE_GLOBAL_INDEX.get(ref.to);
-      if (fromIdx === undefined || toIdx === undefined) throw new Error('Unknown verse key');
+      if (fromIdx === undefined || toIdx === undefined) throw badRequest('Unknown verse key');
       // Normalize order — the two tapped words needn't be tapped start-then-end.
       return fromIdx <= toIdx ? { from: ref.from, to: ref.to } : { from: ref.to, to: ref.from };
     }
     default:
-      throw new Error(`unit must be one of ${UNIT_TYPES.join(', ')}`);
+      throw badRequest(`unit must be one of ${UNIT_TYPES.join(', ')}`);
   }
 };
 
@@ -197,7 +197,7 @@ const isWholePage = (ranges, verseKeys) =>
 const addRangeToPage = (existingSegments, fromVk, toVk, pageMeta) => {
   const verseKeys = pageMeta.verseKeys;
   const newRange = segToRange(fromVk, toVk, verseKeys);
-  if (!newRange) throw new Error('Verse range not found on this page');
+  if (!newRange) throw badRequest('Verse range not found on this page');
   const merged = mergeRanges([...segmentsToRanges(existingSegments, verseKeys), newRange]);
   const full = isWholePage(merged, verseKeys);
   return { segments: full ? [] : rangesToSegments(merged, verseKeys), full };
@@ -210,7 +210,7 @@ const addRangeToPage = (existingSegments, fromVk, toVk, pageMeta) => {
 const removeRangeFromPage = (existingSegments, fromVk, toVk, pageMeta) => {
   const verseKeys = pageMeta.verseKeys;
   const subRange = segToRange(fromVk, toVk, verseKeys);
-  if (!subRange) throw new Error('Verse range not found on this page');
+  if (!subRange) throw badRequest('Verse range not found on this page');
   const currentRanges = existingSegments && existingSegments.length
     ? segmentsToRanges(existingSegments, verseKeys)
     : [[0, verseKeys.length - 1]];
@@ -241,6 +241,9 @@ const pageFraction = (pageNumber, segments) => {
   return covered / meta.verseKeys.length;
 };
 
+// Whether a progress row holds its whole page: no segments, by the model's convention.
+const isFullPage = (row) => !row.segments?.length;
+
 // Sum of pageFraction across a list of { pageNumber, segments } — the
 // fractional analogue of `progress.length` used throughout the stats endpoints.
 const totalMemorizedFraction = (docs) => docs.reduce((sum, d) => sum + pageFraction(d.pageNumber, d.segments), 0);
@@ -253,6 +256,7 @@ module.exports = {
   addRangeToPage,
   removeRangeFromPage,
   remainderRanges,
+  isFullPage,
   pageFraction,
   totalMemorizedFraction,
 };
