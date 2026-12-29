@@ -36,7 +36,11 @@ export function useReaderPages({ isWide }) {
   const landOn = useCallback((page) => {
     if (landedRef.current) return;
     landedRef.current = true;
-    setSearchParams({ page: String(page) }, { replace: true });
+    // The rest of the address stays: dropping it lost the ?tour=1 that Settings sends the reader
+    // here with, and the tour never started.
+    const params = new URLSearchParams(window.location.search);
+    params.set('page', page);
+    setSearchParams(params, { replace: true });
     setLanded(true);
   }, [setSearchParams]);
   // Read at the first render, before anything can write it.
