@@ -200,7 +200,7 @@ opens its page; the landing page because its sample plan is the real component.
 
 | Check | Before | After |
 |---|---|---|
-| Screens and states shot (width × theme × language) | 340 | 1,274 |
+| Screens and states shot (width × theme × language) | 340 | 1,280 |
 | Contrast failures (WCAG 1.4.3) | 2,693 | 0 |
 | All automatic findings (axe-core, WCAG 2.2 AA and best practice) | 3,077 | 112, all read by hand, see below |
 | Screens with text under 12 px | 159 | 0 |
