@@ -86,7 +86,7 @@ Severity: **H** blocks or slows a main task, **M** adds effort or doubt, **L** p
 | O2 | M | A welcome page with one button, then a fake 2.5 s "building" screen | Both removed |
 | O3 | M | A beginner has to know to press Continue with nothing selected | The button says "Start from zero" until something is picked |
 | O4 | M | The finish estimate comes two steps after the choice that sets it | It updates next to the daily goal |
-| O5 | L | The last step repeats the choices and adds four tips | A short summary, each line editable |
+| O5 | L | The last step repeats the choices and adds four tips | A short summary, with a way back to each choice |
 
 ### Dashboard (D)
 
@@ -97,7 +97,7 @@ Severity: **H** blocks or slows a main task, **M** adds effort or doubt, **L** p
 | D3 | H | "Mark all" fires one toast per page, up to 19, and cannot be undone in one go | One toast with Undo for the whole list |
 | D4 | M | The first thing to do with a new page (open it) is the smallest link on the card | "Memorize" is the button; marking it done is the check |
 | D5 | M | No sign of how far today has come | "3 of 21 done" with a bar |
-| D6 | M | "Recent" badge on every review row | Two short groups: recent pages, and from your cycle |
+| D6 | M | "Recent" badge on every review row | Two short groups: recently memorized, and from your earlier pages |
 | D7 | M | "How to memorize" appears three times | Once |
 | D8 | L | Tip of the day and a quote | The verse stays, the tip card goes |
 
@@ -107,7 +107,7 @@ Severity: **H** blocks or slows a main task, **M** adds effort or doubt, **L** p
 |---|---|---|---|
 | P1 | M | "0%" on 23 grey tiles, unreadable at 2.4:1 | Percent only on the Juz in progress |
 | P2 | M | Two edit buttons for the same job | One |
-| P3 | M | The activity map of a new account is one column of squares and looks broken | Always a full half year |
+| P3 | M | The activity map of a new account is one column of squares and looks broken | Always a full stretch: four months on a phone, eight on a computer |
 | P4 | M | Three half-empty cards for three numbers | One strip |
 | P5 | M | Locked badges at half opacity | Readable text, plus what is left to reach them |
 | P6 | L | The green band exists on two pages only | Same page header everywhere |
@@ -163,6 +163,8 @@ Met while reworking the screens and in the strict re-test at the end. All fixed.
 | W15 | M | "Review only" was on with nothing on the plan page saying so | The folded row says it |
 | W16 | L | The to-do's check was 18 px, on phones too | 28 px with a mouse, 44 px on touch |
 | W17 | L | Letter-spacing pulled joined Arabic letters apart; tafsir text was justified with wide gaps | Both off |
+| W18 | M | Lines that may be cut short hid the tails of Arabic letters (ي, ع, ج) | Only the end of a line is cut |
+| W19 | L | On phones the recitation's speed, the page number in the bar and long names could end in dots | They get the room, or a second line |
 
 ## 4. Result
 
@@ -176,14 +178,14 @@ Measured on the finished version with the same data, the same way.
 | About | 2,092 → 872 px | 208 → 102 | 6 → 7 |
 | Log in | 844 → 844 px | 44 → 25 | 10 → 11 |
 | Register | 970 → 844 px | 40 → 28 | 12 → 12 |
-| Onboarding, step 1 | 2,234 → 1,046 px | 128 → 63 | 33 → 20 |
+| Onboarding, step 1 | 2,094 → 844 px | 217 → 63 | 48 → 39 |
 | Dashboard | 3,178 → 1,607 px | 225 → 116 | 65 → 38 |
 | Progress | 2,377 → 1,302 px | 199 → 107 | 11 → 49 |
 | Leaderboard | 1,551 → 1,048 px | 134 → 76 | 9 → 12 |
 | Settings, plan | 2,427 → 1,590 px | 242 → 125 | 31 → 29 |
 | Reader | 1,882 → 844 px | 83 → 18 | 51 → 14 |
 
-Words on screen are down by half. Progress has more controls because every Juz on the map now
+Words on screen are down by more than half. Progress has more controls because every Juz on the map now
 opens its page; the landing page because its sample plan is the real component.
 
 | The main thing on the screen | Before | After |
