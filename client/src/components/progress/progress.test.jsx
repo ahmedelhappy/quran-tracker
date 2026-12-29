@@ -4,6 +4,7 @@ import { MemoryRouter } from 'react-router-dom';
 import Badges from './Badges';
 import ProgressMap from './ProgressMap';
 import Summary from './Summary';
+import { coverageFromProgress } from '../../utils/unitRanges';
 
 // Translation keys stand in for the text, with the values they are given.
 vi.mock('react-i18next', () => ({
@@ -46,10 +47,10 @@ describe('Progress badges', () => {
 
 describe('Progress map', () => {
   afterEach(cleanup);
-  const pages = Array.from({ length: 31 }, (_, i) => i + 1); // Juz 1 and half of Juz 2
+  const coverage = coverageFromProgress(Array.from({ length: 31 }, (_, i) => i + 1)); // Juz 1 and half of Juz 2
 
   it('says how much of each Juz is known, and opens it in the mushaf', () => {
-    render(<MemoryRouter><ProgressMap memorizedPages={pages} onEdit={() => {}} canEdit /></MemoryRouter>);
+    render(<MemoryRouter><ProgressMap coverage={coverage} onEdit={() => {}} canEdit /></MemoryRouter>);
     expect(screen.getByRole('link', { name: 'progress.tileAll(common.juzN(1))' }).getAttribute('href')).toBe('/library?page=1');
     expect(screen.getByRole('link', { name: 'onboarding.tilePartial(common.juzN(2),50)' }).getAttribute('href')).toBe('/library?page=22');
     // Untouched Juz carry no "0%".
@@ -57,7 +58,7 @@ describe('Progress map', () => {
   });
 
   it('lists the surahs begun, and all of them when asked', () => {
-    render(<MemoryRouter><ProgressMap memorizedPages={pages} onEdit={() => {}} canEdit /></MemoryRouter>);
+    render(<MemoryRouter><ProgressMap coverage={coverage} onEdit={() => {}} canEdit /></MemoryRouter>);
     fireEvent.click(screen.getByRole('button', { name: 'progress.bySurah' }));
     expect(screen.getAllByRole('link')).toHaveLength(2);
     fireEvent.click(screen.getByRole('button', { name: 'progress.showAllSurahs' }));

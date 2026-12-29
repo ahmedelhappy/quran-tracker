@@ -35,21 +35,15 @@ export const paceLoad = (pace, memorized) => {
 };
 
 // ── Where to start ───────────────────────────────────────────────────────────
-// Every Juz and surah with the page it starts on, as option values ("juz-2",
-// "surah-18"). Several short surahs share a page, so a page alone cannot say
-// which of them was picked; `optionForPage` gives the best name for one.
-export const startPageOf = (option) => {
-  const [unit, n] = String(option).split('-');
-  return unit === 'juz'
-    ? JUZ_RANGES.find((j) => j.juz === Number(n))?.start ?? null
-    : SURAH_PAGES.find((s) => s.number === Number(n))?.start ?? null;
-};
-export const optionForPage = (page) => {
-  const juz = JUZ_RANGES.find((j) => j.start === page);
-  if (juz) return `juz-${juz.juz}`;
-  const surah = SURAH_PAGES.find((s) => s.start === page);
-  return surah ? `surah-${surah.number}` : null;
-};
+// Every Juz and surah with the pages it is on, by its option value ("juz-2", "surah-18").
+export const UNITS = [
+  ...JUZ_RANGES.map(({ juz, start, end }) => ({ value: `juz-${juz}`, start, end })),
+  ...SURAH_PAGES.map(({ number, start, end }) => ({ value: `surah-${number}`, start, end })),
+];
+export const startPageOf = (option) => UNITS.find(({ value }) => value === option)?.start ?? null;
+// Several short surahs share a page, so a page alone cannot say which of them was picked; this gives
+// the best name for one.
+export const optionForPage = (page) => UNITS.find(({ start }) => start === page)?.value ?? null;
 
 // ── The days of the week ─────────────────────────────────────────────────────
 // JavaScript's day numbers in the order the reader's week runs: from Saturday in

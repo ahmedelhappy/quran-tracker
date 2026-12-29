@@ -24,11 +24,6 @@ export default defineConfig([
     },
     rules: {
       eqeqeq: ['error', 'always', { null: 'ignore' }],
-      // Warnings only until the reader is split into hooks (it holds most of them).
-      'react-hooks/immutability': 'warn',
-      'react-hooks/purity': 'warn',
-      'react-hooks/refs': 'warn',
-      'react-hooks/set-state-in-effect': 'warn',
     },
   },
   {

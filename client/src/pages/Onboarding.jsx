@@ -10,7 +10,7 @@ import { pagesCovered, splitCoverageForSave, toVerseKeyRanges } from '../utils/u
 import { TOTAL_PAGES, daysToFinish, inWords, optionForPage, paceLoad } from '../utils/planOptions';
 import Logo from '../components/Logo';
 import LanguageToggle from '../components/LanguageToggle';
-import MemorizedUnitPicker from '../components/MemorizedUnitPicker';
+import MemorizedUnitPicker from '../components/picker/MemorizedUnitPicker';
 import PagesPerDay from '../components/plan/PagesPerDay';
 import PracticeDays from '../components/plan/PracticeDays';
 import ReviewPace from '../components/plan/ReviewPace';

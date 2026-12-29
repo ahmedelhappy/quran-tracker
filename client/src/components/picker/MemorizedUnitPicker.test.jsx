@@ -2,15 +2,15 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import { useState, useEffect } from 'react';
 import { render, screen, cleanup, fireEvent } from '@testing-library/react';
 import MemorizedUnitPicker from './MemorizedUnitPicker';
-import { coverageFromProgress, hizbOrdRange, coverageOf } from '../utils/unitRanges';
+import { coverageFromProgress, hizbOrdRange, rubOrdRange, coverageOf } from '../../utils/unitRanges';
 
 // Translation keys stand in for the text, so the test needs no locale files. The
 // share on a tile is a number in a sentence, so that one is written out.
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key, v) => (key === 'common.percent' ? `${v.n}%` : key), i18n: { language: 'en' } }),
 }));
-vi.mock('./Tooltip', () => ({ default: ({ children }) => children }));
-vi.mock('./InfoHint', () => ({ default: () => null }));
+vi.mock('../Tooltip', () => ({ default: ({ children }) => children }));
+vi.mock('../InfoHint', () => ({ default: () => null }));
 
 // The selection the parent holds, read back after each render.
 const seen = { coverage: [] };
@@ -69,8 +69,8 @@ describe('MemorizedUnitPicker (M-20)', () => {
 
   it('the editor marks what a change removes and shows each unit\'s share', () => {
     const pages = Array.from({ length: 21 }, (_, i) => i + 1);
-    const original = { pages: new Set(pages), coverage: coverageFromProgress(pages, []) };
-    render(<Harness initial={original.coverage} original={original} />);
+    const original = coverageFromProgress(pages);
+    render(<Harness initial={original} original={original} />);
     // All or nothing needs no figure: the colour and the pressed state say it.
     expect(tile(1).getAttribute('aria-pressed')).toBe('true');
     expect(tile(1).textContent).toBe('1');
@@ -85,8 +85,8 @@ describe('MemorizedUnitPicker (M-20)', () => {
 
   it('a partly memorized unit shows its share in the editor, and says it', () => {
     const pages = [1, 2, 3];
-    const original = { pages: new Set(pages), coverage: coverageFromProgress(pages, []) };
-    render(<Harness initial={original.coverage} original={original} />);
+    const original = coverageFromProgress(pages);
+    render(<Harness initial={original} original={original} />);
     expect(tile(1).getAttribute('aria-pressed')).toBe('mixed');
     expect(tile(1).textContent).toBe('1 14%'); // 3 of its 21 pages
     expect(tile(1).getAttribute('aria-label')).toBe('onboarding.tilePartial');
@@ -95,8 +95,8 @@ describe('MemorizedUnitPicker (M-20)', () => {
   // Nothing is stored until Save, and Undo brings it back: no question asked.
   it('the editor takes a range row out at once', () => {
     const pages = [1, 2, 3, 10];
-    const original = { pages: new Set(pages), coverage: coverageFromProgress(pages, []) };
-    render(<Harness initial={original.coverage} original={original} />);
+    const original = coverageFromProgress(pages);
+    render(<Harness initial={original} original={original} />);
     tab('onboarding.byRange');
     expect(screen.getAllByRole('textbox').map((el) => el.value)).toEqual(['1', '3', '10', '10']);
     fireEvent.click(screen.getAllByRole('textbox')[0].parentElement.querySelector('button'));
@@ -133,6 +133,26 @@ describe('MemorizedUnitPicker (M-20)', () => {
     fireEvent.click(screen.getAllByRole('textbox')[2].closest('.flex').querySelector('button'));
     expect(onRangeErrorsChange).toHaveBeenLastCalledWith(false);
     expect(document.getElementById('page-range-error-0')).toBeNull();
+  });
+
+  it('a quarter that only shares a page with a memorized one is not marked as removed', () => {
+    const original = [rubOrdRange(125)]; // it ends on page 315, where rub 126 begins
+    render(<Harness initial={original} original={original} />);
+    tab('onboarding.byQuarterHizb');
+    expect(tile(125).getAttribute('aria-pressed')).toBe('true');
+    expect(tile(126).className).not.toContain('bg-danger-soft');
+    fireEvent.click(tile(125));
+    expect(tile(125).className).toContain('bg-danger-soft');
+  });
+
+  it('a wrong row goes with its tab, and does not keep the parent blocked', () => {
+    const onRangeErrorsChange = vi.fn();
+    render(<Harness onRangeErrorsChange={onRangeErrorsChange} />);
+    tab('onboarding.byRange');
+    fireEvent.change(screen.getAllByRole('textbox')[0], { target: { value: '700' } });
+    expect(onRangeErrorsChange).toHaveBeenLastCalledWith(true);
+    tab('onboarding.byJuz');
+    expect(onRangeErrorsChange).toHaveBeenLastCalledWith(false);
   });
 
   it('says its rows have no errors once it is gone, so no parent stays blocked', () => {

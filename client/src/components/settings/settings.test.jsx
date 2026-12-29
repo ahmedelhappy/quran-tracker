@@ -138,8 +138,7 @@ describe('Settings progress editor ranges (M-12)', () => {
 
   it('a range field points at its error only while that error is on screen', () => {
     render(
-      <EditProgressModal isOpen onClose={() => {}} onSave={() => {}} onRetryLoad={() => {}}
-        progressLoad="ready" memorizedPageNums={[]} partialPages={[]} />,
+      <EditProgressModal isOpen onClose={() => {}} memorized={{ data: { coverage: [] }, isLoading: false, failure: null, reload: () => {} }} />,
     );
     fireEvent.click(screen.getByRole('button', { name: 'onboarding.byRange' }));
     const start = screen.getByRole('textbox', { name: 'onboarding.rangeStart' });

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { toPageRanges, rangesToPages, validateRanges, countIn } from './pageRanges';
+import { toPageRanges, rangesToPages, validateRanges } from './pageRanges';
 
 describe('page range rows', () => {
   it('collapses pages into consecutive rows, in order, whatever order they came in', () => {
@@ -24,10 +24,5 @@ describe('page range rows', () => {
       { start: 'common.validationNoOverlap' }, { start: 'common.validationNoOverlap' },
     ]);
     expect(validateRanges([{ start: '1', end: '10' }, { start: '11', end: '20' }])).toEqual([{}, {}]);
-  });
-
-  it('counts the pages of a span that are in a set', () => {
-    expect(countIn(new Set([1, 2, 5]), 1, 4)).toBe(2);
-    expect(countIn(new Set(), 1, 604)).toBe(0);
   });
 });

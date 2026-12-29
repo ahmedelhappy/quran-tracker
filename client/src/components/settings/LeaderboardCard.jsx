@@ -1,95 +1,49 @@
 import { useState } from 'react';
-import { flushSync } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../hooks/useAuth';
+import { usePublicName } from '../../hooks/usePublicName';
 import { useToast } from '../../hooks/useToast';
-import { authAPI } from '../../services/api';
-import { apiErrorMessage } from '../../utils/apiError';
+import PublicNameField from '../leaderboard/PublicNameField';
 import Button from '../ui/Button';
 import Card from '../ui/Card';
-import Field from '../ui/Field';
 import Switch from '../ui/Switch';
-import { inputCls } from '../ui/styles';
-
-const NAME_ID = 'settings-public-name';
 
 // Being on the leaderboard, and the one name others see there. Saved here and now
 // (a switch, and a button beside the field), apart from the page's Save bar.
 export default function LeaderboardCard() {
-  const { user, updateUser } = useAuth();
-  const { showToast } = useToast();
   const { t } = useTranslation();
-  const [name, setName] = useState(user?.displayName || '');
-  const [optIn, setOptIn] = useState(!!user?.leaderboardOptIn);
-  const [saving, setSaving] = useState(false);
-  // A name the card — or the server — refuses is said under the field, which
-  // takes focus (M-12). Any other failure (the network) is about no field: the
-  // toast says it.
-  const [nameError, setNameError] = useState(null); // message | null
-  const refuseName = (message) => {
-    flushSync(() => setNameError(message)); // rendered before the focus moves
-    document.getElementById(NAME_ID)?.focus();
-  };
+  const { user } = useAuth();
+  const { showToast } = useToast();
+  const publicName = usePublicName('settings-public-name');
+  const { trimmed, isTooShort, isChanged, isSaving, refuse, save } = publicName;
+  const [isOnIt, setIsOnIt] = useState(!!user?.leaderboardOptIn);
+  const saveWith = (changes, onFailed) =>
+    save(changes, { failed: 'settings.saveFailed', onSaved: () => showToast(t('settings.saved'), 'success'), onFailed });
 
-  const persist = async (payload, rollback) => {
-    setSaving(true);
-    try {
-      const res = await authAPI.updateProfile(payload);
-      updateUser(res.data.data);
-      showToast(t('settings.saved'), 'success');
-    } catch (error) {
-      const message = apiErrorMessage(error, t, 'settings.saveFailed');
-      if (/^DISPLAY_NAME_/.test(error?.response?.data?.code ?? '')) refuseName(message);
-      else showToast(message, 'error');
-      if (rollback) rollback();
-    } finally {
-      setSaving(false);
-    }
+  const toggle = (next) => {
+    if (next && isTooShort) { refuse(t('settings.community.nameRequired')); return; }
+    setIsOnIt(next); // shown at once, and taken back if it cannot be saved
+    saveWith({ leaderboardOptIn: next, ...(next && { displayName: trimmed }) }, () => setIsOnIt(!next));
   };
-
-  const toggle = async (next) => {
-    if (next && name.trim().length < 3) { refuseName(t('settings.community.nameRequired')); return; }
-    setOptIn(next); // optimistic
-    await persist(
-      next ? { leaderboardOptIn: true, displayName: name.trim() } : { leaderboardOptIn: false },
-      () => setOptIn(!next)
-    );
-  };
-
-  const saveName = async (e) => {
+  const saveName = (e) => {
     e.preventDefault();
-    const trimmed = name.trim();
-    if (trimmed.length > 0 && trimmed.length < 3) { refuseName(t('settings.community.nameTooShort')); return; }
-    await persist({ displayName: trimmed || null });
+    if (trimmed && isTooShort) { refuse(t('settings.community.nameTooShort')); return; }
+    saveWith({ displayName: trimmed || null });
   };
 
   return (
     <Card title={t('nav.leaderboard')}>
       <Switch
-        checked={optIn}
+        checked={isOnIt}
         onChange={toggle}
-        disabled={saving}
+        disabled={isSaving}
         label={t('settings.community.optInLabel')}
         description={t('settings.community.optInHint')}
       />
       <form onSubmit={saveName} className="mt-5 max-w-sm">
-        <Field id={NAME_ID} label={t('settings.community.publicName')} error={nameError} help={t('settings.community.publicNameHelp')}>
-          <div className="flex gap-2">
-            <input
-              id={NAME_ID}
-              type="text"
-              aria-invalid={nameError ? true : undefined}
-              aria-describedby={nameError ? `${NAME_ID}-error` : `${NAME_ID}-help`}
-              value={name}
-              onChange={(e) => { setName(e.target.value); setNameError(null); }}
-              maxLength={30}
-              className={`${inputCls} min-w-0`}
-            />
-            <Button type="submit" variant="secondary" className="h-11" disabled={saving || name.trim() === (user?.displayName || '')}>
-              {t('settings.save')}
-            </Button>
-          </div>
-        </Field>
+        <PublicNameField publicName={publicName}>
+          <Button type="submit" variant="secondary" className="h-11" disabled={isSaving || !isChanged}>{t('settings.save')}</Button>
+        </PublicNameField>
       </form>
     </Card>
   );
