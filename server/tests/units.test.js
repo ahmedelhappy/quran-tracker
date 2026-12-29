@@ -212,6 +212,28 @@ describe('PUT /api/progress/units', () => {
     assert.deepEqual(doc.toObject().segments.map(s => ({ from: s.from, to: s.to })), [{ from: '1:1', to: '1:4' }]);
   });
 
+  test('adding verses, or a unit that shares a page, never shrinks a page that is already memorized whole', async () => {
+    const user = await createUser();
+    const auth = `Bearer ${tokenFor(user._id)}`;
+    const add = (unit, ref) => request(app).put('/api/progress/units').set('Authorization', auth).send({ action: 'add', unit, ref });
+
+    await add('page', 5);
+    const before = await UserProgress.findOne({ userId: user._id, pageNumber: 5 }).lean();
+
+    // Two verses of page 5, marked again from the reader.
+    const verses = await add('verses', { from: '2:26', to: '2:27' });
+    assert.equal(verses.status, 200);
+    assert.deepEqual(verses.body.data.affectedPages, [{ pageNumber: 5, fraction: 1, full: true }]);
+    assert.equal(verses.body.data.totalMemorized, 1);
+
+    // A quarter that starts in the middle of page 5: the rest of it is added.
+    const rub = await add('rub', 2);
+    assert.deepEqual(rub.body.data.affectedPages.map((p) => [p.pageNumber, p.full]), [[5, true], [6, true], [7, false]]);
+
+    const after = await UserProgress.findOne({ userId: user._id, pageNumber: 5 }).lean();
+    assert.deepEqual(after, before); // not written at all: dates and reviews too
+  });
+
   test('fractional stats: totalMemorized and fullPages reflect a partial page correctly', async () => {
     const user = await createUser();
     const auth = `Bearer ${tokenFor(user._id)}`;

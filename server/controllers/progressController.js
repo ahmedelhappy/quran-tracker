@@ -1757,6 +1757,13 @@ exports.updateUnits = async (req, res) => {
       const existingSegments = existingDoc?.segments;
 
       if (action === 'add') {
+        // A page already memorized whole stays whole. Its `segments` are empty,
+        // so merging into them would read the new verses as all there is, and
+        // cut the page down to them.
+        if (existingDoc?.status === 'memorized' && !existingSegments?.length) {
+          affectedPages.push({ pageNumber: pr.pageNumber, fraction: 1, full: true });
+          continue;
+        }
         let merged;
         try {
           merged = addRangeToPage(existingSegments, pr.fromVerseKey, pr.toVerseKey, meta);
