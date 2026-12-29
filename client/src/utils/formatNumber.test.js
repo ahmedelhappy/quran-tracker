@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { round1, toArabicDigits, typedNumber, formatPageList, joinParts } from './formatNumber';
+import { round1, toArabicDigits, toWesternDigits, typedNumber, formatPageList, joinParts } from './formatNumber';
 
 describe('round1', () => {
   it('keeps one decimal place and drops a trailing .0', () => {
@@ -83,5 +83,13 @@ describe('joinParts', () => {
   it('leaves out what is missing', () => {
     expect(joinParts([null, 'a', '', false, 'b'], false)).toBe('a · b');
     expect(joinParts([undefined, 'a'], false)).toBe('a');
+  });
+});
+
+describe('toWesternDigits', () => {
+  it('reads both Arabic-Indic digit sets', () => {
+    expect(toWesternDigits('٠١٢٣٤٥٦٧٨٩')).toBe('0123456789');
+    expect(toWesternDigits('۰۱۲۳۴۵۶۷۸۹')).toBe('0123456789');
+    expect(toWesternDigits('page 5')).toBe('page 5');
   });
 });

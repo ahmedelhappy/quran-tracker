@@ -30,8 +30,6 @@ export const buildPlan = (durationMs, intervals) => {
   return plan;
 };
 
-export const planTotal = (plan) => plan.reduce((sum, p) => sum + p.ms, 0);
-
 // Where a countdown stands after `elapsed` ms: the phase it is in, how much of
 // that phase is left, and how many phase ends it has passed (`passed`; equal to
 // plan.length once the whole countdown is over).
@@ -56,6 +54,32 @@ export const timerStatus = (run, now) => {
   return run.startedAt != null ? 'running' : 'paused';
 };
 
+export const stopwatchStatus = ({ startedAt, accumulated }) => {
+  if (startedAt != null) return 'running';
+  return accumulated > 0 ? 'paused' : 'idle';
+};
+
+// Whether a time is actually moving: only then does what shows it need the tick.
+export const isLive = ({ mode, stopwatch, timer }) =>
+  mode === 'clock' || stopwatch.startedAt != null || timer.run?.startedAt != null;
+
+const remainingOf = (run, now) => formatDuration(phaseAt(run.plan, elapsedOf(run, now)).remaining, { roundUp: true });
+
+// What a mode shows, whether or not it is running: { which, status, text }.
+export const readoutOf = (which, { stopwatch, timer }, settings, now, isArabic) => {
+  if (which === 'clock') {
+    return { which, status: 'idle', text: formatClock(now, { isArabic, hour24: settings.clock24, seconds: settings.clockSeconds }) };
+  }
+  if (which === 'stopwatch') {
+    return { which, status: stopwatchStatus(stopwatch), text: formatDuration(elapsedOf(stopwatch, now)) };
+  }
+  return {
+    which,
+    status: timerStatus(timer.run, now),
+    text: timer.run ? remainingOf(timer.run, now) : formatDuration(timer.duration),
+  };
+};
+
 // The time worth showing when there is room for only one — the collapsed
 // sidebar row, the edge indicator, the tab title: a countdown that is going (or
 // has just ended) first, then a running stopwatch. null when neither is.
@@ -63,7 +87,7 @@ export const liveReadout = (state, now) => {
   const run = state.timer.run;
   const status = timerStatus(run, now);
   if (status === 'running' || status === 'done') {
-    return { which: 'timer', status, text: formatDuration(phaseAt(run.plan, elapsedOf(run, now)).remaining, { roundUp: true }) };
+    return { which: 'timer', status, text: remainingOf(run, now) };
   }
   if (state.stopwatch.startedAt != null) {
     return { which: 'stopwatch', status: 'running', text: formatDuration(elapsedOf(state.stopwatch, now)) };
@@ -108,11 +132,3 @@ export const formatClock = (now, { isArabic = false, hour24 = false, seconds = t
     ...(seconds ? { second: '2-digit' } : {}),
     hourCycle: hour24 ? 'h23' : 'h12',
   });
-
-// A whole number typed in any of the three digit scripts the app's readers use
-// ('12', '١٢', '۱۲'); null when it is not one.
-export const parseDigits = (text) => {
-  const ascii = String(text ?? '').trim().replace(/[٠-٩]/g, (d) => d.charCodeAt(0) - 0x660)
-    .replace(/[۰-۹]/g, (d) => d.charCodeAt(0) - 0x6f0);
-  return /^\d+$/.test(ascii) ? Number(ascii) : null;
-};

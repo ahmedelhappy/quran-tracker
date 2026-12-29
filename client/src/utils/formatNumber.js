@@ -14,15 +14,15 @@ const ARABIC_DIGITS = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩
 export const toArabicDigits = (n) =>
   String(n).replace(/(\d)\.(?=\d)/g, '$1٫').replace(/\d/g, (d) => ARABIC_DIGITS[Number(d)]);
 
+// Arabic-Indic (٠-٩) and Eastern Arabic-Indic (۰-۹) digits to Western ones; the rest is kept.
+export const toWesternDigits = (text) =>
+  String(text).replace(/[\u0660-\u0669\u06F0-\u06F9]/g, (d) => String(d.charCodeAt(0) & 0xf));
+
 // What was typed into a number field, as Western digits: '٥٠' and '۵۰' are '50', and
 // '٧٫٥' or '7,5' is '7.5' where a point is allowed. Anything else is dropped, so a
 // half-typed number ('', '7.') passes through as it is.
 export const typedNumber = (text, { decimal = false } = {}) => {
-  const ascii = String(text)
-    .replace(/[٠-٩]/g, (d) => d.charCodeAt(0) - 0x660)
-    .replace(/[۰-۹]/g, (d) => d.charCodeAt(0) - 0x6f0)
-    .replace(/[٫,،]/g, '.')
-    .replace(/[^\d.]/g, '');
+  const ascii = toWesternDigits(text).replace(/[٫,،]/g, '.').replace(/[^\d.]/g, '');
   if (!decimal) return ascii.replace(/\..*$/, '');
   const [whole, ...rest] = ascii.split('.');
   return rest.length ? `${whole}.${rest.join('')}` : whole;

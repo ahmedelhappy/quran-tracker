@@ -4,7 +4,8 @@
 import { HIZB_RANGES } from '../data/hizbRanges';
 import { JUZ_RANGES } from '../data/juzRanges';
 import { SURAH_PAGES } from '../data/surahPages';
-import { arabicTokens, normalizeArabic, toLatinDigits } from './arabicText';
+import { arabicTokens, normalizeArabic } from './arabicText';
+import { toWesternDigits } from './formatNumber';
 import { ayahCount, TOTAL_PAGES } from './verseIndex';
 
 // ── Surah names ──────────────────────────────────────────────────────────────
@@ -152,7 +153,7 @@ const readName = (query) => {
 // { type: 'verse', surahNumber, ayahNumber } | { type: 'surah', surahNumber }
 // | { type: 'page', page } | { type: 'juz', juz, page } | { type: 'hizb', hizb, page }.
 export const parseJumps = (raw) => {
-  const query = toLatinDigits(String(raw ?? '')).trim().replace(/\s+/g, ' ').toLowerCase();
+  const query = toWesternDigits(String(raw ?? '')).trim().replace(/\s+/g, ' ').toLowerCase();
   if (!query) return [];
   const different = new Map();
   for (const jump of [readReference, readNumbered, readNumber, readName].flatMap((read) => read(query))) {

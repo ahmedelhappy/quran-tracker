@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  normalizeArabic, arabicTokens, toLatinDigits, looksUthmani, uthmaniWordSpellings, uthmaniQuerySlots,
+  normalizeArabic, arabicTokens, looksUthmani, uthmaniWordSpellings, uthmaniQuerySlots,
 } from './arabicText';
 
 describe('normalizeArabic', () => {
@@ -50,14 +50,6 @@ describe('arabicTokens', () => {
     expect(arabicTokens('قُلْ هُوَ ٱللَّهُ أَحَدٌ')).toEqual(['قل', 'هو', 'الله', 'احد']);
     expect(arabicTokens('  الحمد، لله!  ')).toEqual(['الحمد', 'لله']);
     expect(arabicTokens('hello')).toEqual([]);
-  });
-});
-
-describe('toLatinDigits', () => {
-  it('reads both Arabic-Indic digit sets', () => {
-    expect(toLatinDigits('٠١٢٣٤٥٦٧٨٩')).toBe('0123456789');
-    expect(toLatinDigits('۰۱۲۳۴۵۶۷۸۹')).toBe('0123456789');
-    expect(toLatinDigits('page 5')).toBe('page 5');
   });
 });
 

@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { FiBookOpen, FiChevronLeft, FiChevronRight, FiChevronUp, FiHeadphones, FiPause, FiPlay, FiSidebar, FiSkipBack, FiSkipForward, FiSliders, FiX } from 'react-icons/fi';
 import MushafZoomControl from '../MushafZoomControl';
-import { TimerChip, TimerSummary } from '../TimeTool';
+import { TimerChip, TimerSummary } from '../timer/TimerSummary';
 import Button from '../ui/Button';
 import IconButton from '../ui/IconButton';
 

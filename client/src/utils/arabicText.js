@@ -6,6 +6,8 @@
 // differently (ٱلْكِتَـٰبَ for الكتاب, يَـٰٓأَيُّهَا for يا أيها): such a query is read through
 // `uthmaniQuerySlots` instead, which offers each word's plain spellings.
 
+import { toWesternDigits } from './formatNumber';
+
 // ── Arabic normalisation ─────────────────────────────────────────────────────
 // Removed outright (they never change which word it is):
 //   U+064B–U+065F  tashkeel — fathatan … sukun, shadda, plus the combining hamza
@@ -39,14 +41,10 @@ const LETTER_MAP = {
 };
 const MAPPED = new RegExp(`[${Object.keys(LETTER_MAP).join('')}]`, 'g');
 
-// Arabic-Indic (٠-٩) and Eastern Arabic-Indic (۰-۹) digits → ASCII.
-export const toLatinDigits = (s) =>
-  s.replace(/[\u0660-\u0669\u06F0-\u06F9]/g, (d) => String(d.charCodeAt(0) & 0xf));
-
 // NFC first, so a hamza or madda typed as a separate combining mark lands on its
 // letter (ا + ٔ → أ, ي + ٔ → ئ) before the maps above see it.
 export const normalizeArabic = (s) =>
-  toLatinDigits(String(s ?? '').normalize('NFC'))
+  toWesternDigits(String(s ?? '').normalize('NFC'))
     .replace(UTHMANI_WAW_ALEF, 'ا')
     .replace(MARKS, '')
     .replace(MAPPED, (c) => LETTER_MAP[c]);

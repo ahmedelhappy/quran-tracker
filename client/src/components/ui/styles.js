@@ -32,6 +32,11 @@ export const inputCls =
   'placeholder:text-muted focus:border-brand-ink focus-visible:outline-offset-[-1px]! ' +
   'aria-invalid:border-danger [&[readonly]]:bg-subtle [&[readonly]]:text-ink-2';
 
+// The same field where space is tight (the timer).
+export const smallInputCls =
+  'h-8 pointer-coarse:h-11 rounded-lg border border-field bg-surface px-1 text-sm text-ink ' +
+  'focus:border-brand-ink focus-visible:outline-offset-[-1px]! disabled:opacity-50';
+
 // A native <select>: the platform's own list, with our outline and one chevron
 // (.select-chevron in index.css; the browsers' own arrows differ and ignore RTL).
 export const selectCls = `${inputCls} select-chevron appearance-none pe-10 cursor-pointer`;
