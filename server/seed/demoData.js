@@ -1,141 +1,94 @@
-const mongoose = require('mongoose');
 const User = require('../models/User');
 const UserProgress = require('../models/UserProgress');
-const { parseTargetArgs } = require('../scripts/lib/target');
+const { runDirectly, targetCommand, withDatabase } = require('../scripts/lib/target');
+const { addDays, startOfDay } = require('../utils/dates');
 
 const DEMO_EMAIL = 'demo@qurantracker.com';
 const DEMO_PASSWORD = 'demo123456';
-const DEMO_NAME = 'Abdullah (Demo)';
+const PLAN_DAYS = 90;
+const DEMO_PAGES = 180;
+const DEMO_STREAK = 14;
+const FRIDAY = 5;
+const MISSED_DAYS = new Set([6, 13, 21, 28, 35, 48, 55, 69, 76, 83]); // days of the plan with nothing done, as people have
 
-// Resets the demo account (password, plan, streak) and replaces its progress.
-// The target must be named on the command line (see scripts/lib/target.js) —
-// it used to take MONGODB_URI from .env, which locally is production (L-13).
-//
-//   node seed/demoData.js --uri <mongodb-uri>      (npm run seed:demo -- --uri <mongodb-uri>)
-async function seedDemo(uri) {
-  await mongoose.connect(uri, { serverSelectionTimeoutMS: 10000 });
-  console.log('Connected to MongoDB');
+const at = (date, hour) => {
+  const d = startOfDay(date);
+  d.setUTCHours(hour);
+  return d;
+};
 
-  const now = new Date();
+const demoAccount = (now) => ({
+  name: 'Abdullah (Demo)',
+  password: DEMO_PASSWORD,
+  dailyNewPages: 2,
+  reviewIntensity: 'standard',
+  offDays: [FRIDAY],
+  onboardingComplete: true,
+  planStartDate: startOfDay(addDays(now, -PLAN_DAYS)),
+  currentStreak: DEMO_STREAK,
+  lastActiveDate: at(addDays(now, -1), 20),
+});
 
-  const planStart = new Date(now);
-  planStart.setDate(planStart.getDate() - 90);
-  planStart.setUTCHours(0, 0, 0, 0);
+// Pages 1 to 180 over the 90 days: two a day, now and then one, none on Fridays or on the
+// missed days. The last reviews are spread over the past two weeks.
+const demoProgress = (userId, planStart, now) => {
+  const rows = [];
+  for (let day = 0; day < PLAN_DAYS; day++) {
+    const date = at(addDays(planStart, day), 10);
+    if (date.getUTCDay() === FRIDAY || MISSED_DAYS.has(day)) continue;
 
-  const yesterday = new Date(now);
-  yesterday.setDate(yesterday.getDate() - 1);
-  yesterday.setUTCHours(20, 0, 0, 0);
-
-  let user = await User.findOne({ email: DEMO_EMAIL }).select('+password');
-
-  if (!user) {
-    user = new User({
-      name: DEMO_NAME,
-      email: DEMO_EMAIL,
-      password: DEMO_PASSWORD,
-      dailyNewPages: 2,
-      reviewIntensity: 'standard',
-      offDays: [5],
-      onboardingComplete: true,
-      planStartDate: planStart,
-      currentStreak: 14,
-      lastActiveDate: yesterday,
-    });
-    await user.save();
-    console.log('Created demo user:', DEMO_EMAIL);
-  } else {
-    user.name = DEMO_NAME;
-    user.password = DEMO_PASSWORD;
-    user.dailyNewPages = 2;
-    user.reviewIntensity = 'standard';
-    user.offDays = [5];
-    user.onboardingComplete = true;
-    user.planStartDate = planStart;
-    user.currentStreak = 14;
-    user.lastActiveDate = yesterday;
-    await user.save();
-    console.log('Updated demo user:', DEMO_EMAIL);
-  }
-
-  // Use raw collection to set createdAt explicitly (bypass Mongoose timestamp auto-set)
-  const col = UserProgress.collection;
-  await col.deleteMany({ userId: user._id });
-
-  // Randomly skipped days to simulate missed days (indices into the 90-day window)
-  const skippedDays = new Set([6, 13, 21, 28, 35, 48, 55, 69, 76, 83]);
-
-  const progressDocs = [];
-  let pageNum = 1;
-
-  for (let day = 0; day < 90 && pageNum <= 180; day++) {
-    const memDate = new Date(planStart);
-    memDate.setDate(memDate.getDate() + day);
-
-    // Skip Fridays (day.getUTCDay() === 5)
-    if (memDate.getUTCDay() === 5) continue;
-    // Skip some days to simulate imperfect consistency
-    if (skippedDays.has(day)) continue;
-
-    memDate.setUTCHours(10, 0, 0, 0);
-
-    // 2 pages/day mostly, occasionally 1 for variety
-    const pagesThisDay = day % 11 === 0 ? 1 : 2;
-
-    for (let p = 0; p < pagesThisDay && pageNum <= 180; p++) {
-      const reviewCount = 2 + (pageNum % 4); // 2–5
-
-      // Last review 1–14 days ago, spread deterministically
-      const daysAgoReviewed = 1 + ((pageNum * 7) % 14);
-      const lastReviewDate = new Date(now);
-      lastReviewDate.setDate(lastReviewDate.getDate() - daysAgoReviewed);
-      lastReviewDate.setUTCHours(10, 0, 0, 0);
-
-      progressDocs.push({
-        userId: user._id,
-        pageNumber: pageNum,
+    const pagesThatDay = day % 11 === 0 ? 1 : 2;
+    for (let i = 0; i < pagesThatDay && rows.length < DEMO_PAGES; i++) {
+      const pageNumber = rows.length + 1;
+      const lastReviewedDate = at(addDays(now, -1 - ((pageNumber * 7) % 14)), 10);
+      rows.push({
+        userId,
+        pageNumber,
         status: 'memorized',
-        memorizedDate: new Date(memDate),
-        lastReviewedDate: lastReviewDate,
-        reviewCount,
-        createdAt: new Date(memDate),
-        updatedAt: lastReviewDate,
+        memorizedDate: date,
+        lastReviewedDate,
+        reviewCount: 2 + (pageNumber % 4),
+        createdAt: date,
+        updatedAt: lastReviewedDate,
       });
-
-      pageNum++;
     }
   }
+  return rows;
+};
 
-  if (progressDocs.length > 0) {
-    await col.insertMany(progressDocs);
-  }
+// Resets the demo account (password, plan, streak) and replaces its progress. The target must
+// be named on the command line (see scripts/lib/target.js): it used to take MONGODB_URI from
+// .env, which locally is production (L-13).
+//
+//   node seed/demoData.js --uri <mongodb-uri>      (npm run seed:demo -- --uri <mongodb-uri>)
+const seedDemo = (uri, log = console.log) => withDatabase(uri, async () => {
+  log('Connected to MongoDB');
+  const now = new Date();
 
-  console.log(`Seeded ${pageNum - 1} memorized pages (pages 1–${pageNum - 1})`);
-  console.log('Demo account ready:');
-  console.log('  Email:    demo@qurantracker.com');
-  console.log('  Password: demo123456');
-  console.log('  Streak:   14 days');
-  console.log('  Off days: Friday');
+  const existing = await User.findOne({ email: DEMO_EMAIL }).select('+password');
+  const user = existing ?? new User({ email: DEMO_EMAIL });
+  user.set(demoAccount(now));
+  await user.save();
+  log(`${existing ? 'Updated' : 'Created'} demo user:`, DEMO_EMAIL);
 
-  await mongoose.disconnect();
-  console.log('Done.');
-}
+  // The raw collection, so createdAt can be a date in the past.
+  const rows = demoProgress(user._id, user.planStartDate, now);
+  await UserProgress.collection.deleteMany({ userId: user._id });
+  await UserProgress.collection.insertMany(rows);
 
-const USAGE = 'Usage: node seed/demoData.js --uri <mongodb-uri>';
+  log(`Seeded ${rows.length} memorized pages (pages 1–${rows.length})`);
+  log('Demo account ready:');
+  log(`  Email:    ${DEMO_EMAIL}`);
+  log(`  Password: ${DEMO_PASSWORD}`);
+  log(`  Streak:   ${DEMO_STREAK} days`);
+  log('  Off days: Friday');
+});
 
-async function main(argv, log = console.log) {
-  const args = parseTargetArgs(argv);
-  if (args.help) { log(USAGE); return 0; }
-  if (args.error) { log(args.error); log(USAGE); return 1; }
-  log(`Target: ${args.masked}`);
-  await seedDemo(args.uri);
-  return 0;
-}
+const main = targetCommand({
+  usage: 'Usage: node seed/demoData.js --uri <mongodb-uri>',
+  work: ({ uri }, log) => seedDemo(uri, log),
+});
 
-// Run only when invoked directly, never on require.
-if (require.main === module) {
-  main(process.argv.slice(2))
-    .then((code) => process.exit(code))
-    .catch((err) => { console.error(err); process.exit(1); });
-}
+runDirectly(module, 'Seeding the demo account', main);
 
 module.exports = { seedDemo, main };

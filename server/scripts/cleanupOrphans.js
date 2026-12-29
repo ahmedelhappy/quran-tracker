@@ -15,7 +15,7 @@
 
 const mongoose = require('mongoose');
 const { userKeyedModels } = require('../utils/userData');
-const { databaseOf, parseTargetArgs } = require('./lib/target');
+const { databaseOf, runDirectly, targetCommand, withDatabase } = require('./lib/target');
 
 // Per user-keyed collection: the userIds that have no User behind them and how
 // many documents they hold. Documents with no userId at all are orphans too.
@@ -46,54 +46,47 @@ const deleteOrphans = async (report) => {
   return deleted;
 };
 
-const USAGE = 'Usage: node scripts/cleanupOrphans.js --uri <mongodb-uri> [--apply]';
+// The checks and the report, on a connected database. Answers the exit code.
+const cleanUp = async (apply, log) => {
+  const userCount = await mongoose.model('User').countDocuments();
+  log(`Users: ${userCount}`);
+  const report = await findOrphans();
+  for (const r of report) log(`  ${r.model}: ${r.count} orphaned of ${r.total} document(s) from ${r.orphanUserIds.length} missing user(s)`);
+  const total = report.reduce((n, r) => n + r.count, 0);
+  log(`Total orphaned documents: ${total}`);
+  if (total === 0) return 0;
 
-const main = async (argv, log = console.log) => {
-  const args = parseTargetArgs(argv, { allowApply: true });
-  if (args.help) { log(USAGE); return 0; }
-  if (args.error) { log(args.error); log(USAGE); return 1; }
-
-  log(`Target: ${args.masked}`);
-  log(args.apply ? 'Mode: APPLY — orphaned documents will be deleted' : 'Mode: dry run — nothing will be changed');
-  const namesDatabase = !!databaseOf(args.masked);
-  if (!namesDatabase) {
-    log('Warning: the URI names no database, so the driver uses "test". Add /<database> to the URI.');
-    if (args.apply) { log('Refusing to delete: the URI names no database.'); return 1; }
+  if (userCount === 0) {
+    // With no users every document counts as orphaned: far likelier the wrong database than
+    // a real cleanup.
+    log('This database has no users, so every document above counts as orphaned. Check the database name in --uri.');
+    if (apply) log('Refusing to delete with no users in the database.');
+    return apply ? 1 : 0;
   }
-
-  await mongoose.connect(args.uri, { serverSelectionTimeoutMS: 10000 });
-  try {
-    const userCount = await mongoose.model('User').countDocuments();
-    log(`Users: ${userCount}`);
-    const report = await findOrphans();
-    for (const r of report) log(`  ${r.model}: ${r.count} orphaned of ${r.total} document(s) from ${r.orphanUserIds.length} missing user(s)`);
-    const total = report.reduce((n, r) => n + r.count, 0);
-    log(`Total orphaned documents: ${total}`);
-
-    if (userCount === 0 && total > 0) {
-      // With no users every document counts as orphaned — far likelier the
-      // wrong database than a real cleanup.
-      log('This database has no users, so every document above counts as orphaned. Check the database name in --uri.');
-      if (args.apply) { log('Refusing to delete with no users in the database.'); return 1; }
-      return 0;
-    }
-
-    if (args.apply && total > 0) {
-      const deleted = await deleteOrphans(report);
-      for (const [model, n] of Object.entries(deleted)) log(`  deleted ${n} from ${model}`);
-    } else if (total > 0) {
-      log('Re-run with --apply to delete them.');
-    }
+  if (!apply) {
+    log('Re-run with --apply to delete them.');
     return 0;
-  } finally {
-    await mongoose.disconnect();
   }
+  const deleted = await deleteOrphans(report);
+  for (const [model, n] of Object.entries(deleted)) log(`  deleted ${n} from ${model}`);
+  return 0;
 };
 
-if (require.main === module) {
-  main(process.argv.slice(2))
-    .then((code) => process.exit(code))
-    .catch((err) => { console.error('cleanupOrphans failed:', err.message); process.exit(1); });
-}
+const main = targetCommand({
+  usage: 'Usage: node scripts/cleanupOrphans.js --uri <mongodb-uri> [--apply]',
+  applies: 'orphaned documents will be deleted',
+  work: async ({ uri, masked, apply }, log) => {
+    if (!databaseOf(masked)) {
+      log('Warning: the URI names no database, so the driver uses "test". Add /<database> to the URI.');
+      if (apply) {
+        log('Refusing to delete: the URI names no database.');
+        return 1;
+      }
+    }
+    return withDatabase(uri, () => cleanUp(apply, log));
+  },
+});
+
+runDirectly(module, 'cleanupOrphans', main);
 
 module.exports = { findOrphans, deleteOrphans, main };

@@ -6,6 +6,10 @@
 //   - the host is printed, credentials masked, before anything connects;
 //   - writes need a second, separate flag (--apply) on scripts that support it.
 
+const mongoose = require('mongoose');
+
+const CONNECT_TIMEOUT_MS = 10000;
+
 const SCHEME = /^(mongodb(?:\+srv)?:\/\/)(.+)$/;
 const HOSTS_AND_PATH = /^([^/?#]+)(\/[^?#]*)?/;
 // One host of a seed list: a name or address, or a bracketed IPv6 address, and
@@ -59,4 +63,36 @@ const parseTargetArgs = (argv, { allowApply = false } = {}) => {
   return { uri, masked, apply };
 };
 
-module.exports = { maskUri, databaseOf, parseTargetArgs };
+// The command line these scripts share: read the flags, show the target, then do `work`,
+// which gets the parsed flags and answers the exit code (0 when it answers nothing).
+// `applies` says what --apply does, on the scripts that support it.
+const targetCommand = ({ usage, applies, work }) => async (argv, log = console.log) => {
+  const args = parseTargetArgs(argv, { allowApply: Boolean(applies) });
+  if (args.help) { log(usage); return 0; }
+  if (args.error) { log(args.error); log(usage); return 1; }
+
+  log(`Target: ${args.masked}`);
+  if (applies) log(args.apply ? `Mode: APPLY — ${applies}` : 'Mode: dry run — nothing will be changed');
+  return (await work(args, log)) ?? 0;
+};
+
+// Connects for as long as `work` takes, and always disconnects.
+const withDatabase = async (uri, work) => {
+  await mongoose.connect(uri, { serverSelectionTimeoutMS: CONNECT_TIMEOUT_MS });
+  try {
+    return await work();
+  } finally {
+    await mongoose.disconnect();
+  }
+};
+
+// Runs the command when its file is the one node was started with, and not when a test (or
+// another script) only imports it.
+const runDirectly = (file, name, command) => {
+  if (require.main !== file) return;
+  command(process.argv.slice(2))
+    .then((code) => process.exit(code))
+    .catch((error) => { console.error(`${name} failed:`, error.message); process.exit(1); });
+};
+
+module.exports = { maskUri, databaseOf, parseTargetArgs, targetCommand, withDatabase, runDirectly };

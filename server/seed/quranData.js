@@ -1,7 +1,7 @@
-const mongoose = require('mongoose');
 const QuranMetadata = require('../models/QuranMetadata');
 const quranStructure = require('./data/quranStructure.json');
-const { parseTargetArgs } = require('../scripts/lib/target');
+const { runDirectly, targetCommand, withDatabase } = require('../scripts/lib/target');
+const { TOTAL_PAGES } = require('../utils/pageNumbers');
 
 // Build the 604 QuranMetadata documents straight from the committed structure
 // file (seed/data/quranStructure.json), which is generated once from the
@@ -24,7 +24,7 @@ function buildQuranPages(structure = quranStructure) {
     verseKeys: page.verseKeys,
     rubBoundaries: page.rubBoundaries,
   }));
-  if (pages.length !== 604) throw new Error(`Expected 604 pages, built ${pages.length}`);
+  if (pages.length !== TOTAL_PAGES) throw new Error(`Expected ${TOTAL_PAGES} pages, built ${pages.length}`);
   return pages;
 }
 
@@ -38,39 +38,23 @@ async function seedQuranData(uri, log = console.log) {
   // structure file can never leave the collection empty.
   const pages = buildQuranPages();
 
-  await mongoose.connect(uri, { serverSelectionTimeoutMS: 10000 });
-  try {
+  await withDatabase(uri, async () => {
     log('Connected to MongoDB');
 
     await QuranMetadata.deleteMany({});
     log('Cleared existing QuranMetadata');
 
     await QuranMetadata.insertMany(pages);
-
-    const multiSurahCount = pages.filter(p => p.surahs.length > 1).length;
+    const multiSurahCount = pages.filter((page) => page.surahs.length > 1).length;
     log(`Seeded ${pages.length} pages, ${multiSurahCount} have multiple surahs`);
-  } finally {
-    await mongoose.disconnect();
-  }
+  });
 }
 
-const USAGE = 'Usage: node seed/quranData.js --uri <mongodb-uri>';
+const main = targetCommand({
+  usage: 'Usage: node seed/quranData.js --uri <mongodb-uri>',
+  work: ({ uri }, log) => seedQuranData(uri, log),
+});
 
-async function main(argv, log = console.log) {
-  const args = parseTargetArgs(argv);
-  if (args.help) { log(USAGE); return 0; }
-  if (args.error) { log(args.error); log(USAGE); return 1; }
-  log(`Target: ${args.masked}`);
-  await seedQuranData(args.uri, log);
-  return 0;
-}
-
-// Run only when invoked directly, so tests (and the test helpers) can import
-// buildQuranPages without seeding anything.
-if (require.main === module) {
-  main(process.argv.slice(2))
-    .then((code) => process.exit(code))
-    .catch((error) => { console.error('Seed error:', error); process.exit(1); });
-}
+runDirectly(module, 'Seeding the Quran data', main);
 
 module.exports = { buildQuranPages, seedQuranData, main };
