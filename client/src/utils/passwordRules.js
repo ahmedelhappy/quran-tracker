@@ -14,3 +14,10 @@ export function newPasswordProblem(password) {
   if (new TextEncoder().encode(password).length > PASSWORD_MAX_BYTES) return 'tooLong';
   return null;
 }
+
+// What is wrong with a new password typed twice: { field, messageKey }, or null.
+export function newPasswordError(password, confirmPassword) {
+  const problem = newPasswordProblem(password);
+  if (problem) return { field: 'password', messageKey: problem === 'tooShort' ? 'auth.passwordTooShort' : 'auth.passwordTooLong' };
+  return password === confirmPassword ? null : { field: 'confirmPassword', messageKey: 'auth.passwordsMismatch' };
+}
