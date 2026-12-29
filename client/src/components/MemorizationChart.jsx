@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
 import { useFmtNum } from '../hooks/useFmtNum';
+import { DAY_MS } from '../utils/dates';
 import { intlLocale } from '../utils/intlLocale';
 
 // "Pages memorized in all" as a line over time. It is the only thing in the app
@@ -28,8 +29,8 @@ export default function MemorizationChart({ data }) {
 
   // Whole days, evenly apart from the first to the last.
   const [from, to] = [data[0].time, data.at(-1).time];
-  const steps = Math.min(4, Math.round((to - from) / 86400000));
-  const ticks = Array.from({ length: steps + 1 }, (_, i) => from + Math.round((to - from) / 86400000 * i / steps) * 86400000);
+  const steps = Math.min(4, Math.round((to - from) / DAY_MS));
+  const ticks = Array.from({ length: steps + 1 }, (_, i) => from + Math.round((to - from) / DAY_MS * i / steps) * DAY_MS);
   // A close fit, so slow progress on top of a large total still shows as a slope.
   const low = Math.max(0, Math.floor((data[0].pages - 5) / 10) * 10);
 

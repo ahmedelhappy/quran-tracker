@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { startLibraryTour } from '../../components/libraryTour';
 import { ordOfKey } from '../../utils/verseIndex';
 import { useAuth } from '../useAuth';
 import { useBookmarks } from '../useBookmarks';
 import { useFmtNum } from '../useFmtNum';
+import { useGuidedTour } from '../useGuidedTour';
 import { useMediaQuery } from '../useMediaQuery';
 import { useRecentPageTracker } from '../useRecentPageTracker';
 import { useStored } from '../useStored';
@@ -13,7 +15,6 @@ import { useDrawing } from './useDrawing';
 import { useEditHistory } from './useEditHistory';
 import { useFollowRecitation } from './useFollowRecitation';
 import { useKeepInSight } from './useKeepInSight';
-import { useLibraryTour } from './useLibraryTour';
 import { useMarkChanges } from './useMarkChanges';
 import { useMarkedPages } from './useMarkedPages';
 import { useMarkMemorized } from './useMarkMemorized';
@@ -114,8 +115,11 @@ export function useReader() {
     signedIn, isWide, visiblePages, activePage, isMarking: marking.on, annotations, history, noteRead,
     onStart: () => { selection.setVerseKey(null); setMarksVisible(true); },
   });
-  const tour = useLibraryTour({
-    pageDrawn: content.pages.length > 0, isWide, showPanel: () => layout.setSidebar(true),
+  const tour = useGuidedTour({
+    ready: content.pages.length > 0, // two of its stops are on the page
+    seenKey: 'seenLibraryTour',
+    start: (options) => startLibraryTour({ ...options, compact: !isWide }),
+    onBefore: () => { if (isWide) layout.setSidebar(true); }, // and its first is in the panel
   });
 
   // Picking a verse or a run of them, and what can be done with it.

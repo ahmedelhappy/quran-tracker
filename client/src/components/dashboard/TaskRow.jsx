@@ -34,7 +34,8 @@ const CheckButton = ({ label, done, busy, disabled, onClick }) => (
   </Tooltip>
 );
 
-// One page of today's plan: a check, what it is, and the way to it.
+// One page of today's plan: a check, what it is, and the way to it. A task is the page
+// with a `type`:
 //
 //   new    — "Memorize" opens the page in the reader; that is the work, the
 //            check only records it. "Already know it" counts a page without
@@ -42,19 +43,18 @@ const CheckButton = ({ label, done, busy, disabled, onClick }) => (
 //   review — the row itself opens the page.
 //
 // `isExtra` is a page past today's plan: an offer, so its button is a quieter one.
-// `done`, `busy` and `canUndo` are the caller's; without `onUndo` a done row
-// cannot be taken back (an earlier half of a page: see canUndo in Dashboard).
-export default function TaskRow({ page, type, isExtra = false, done = false, busy = false, canUndo = true, onComplete, onUndo, onAlreadyKnow }) {
+// `done`, `busy` and `canUndo` are as utils/taskLedger.js has them.
+export default function TaskRow({ task, isExtra = false, done = false, busy = false, canUndo = true, onComplete, onUndo, onAlreadyKnow }) {
   const { t, i18n } = useTranslation();
   const isAr = i18n.language === 'ar';
+  const { type, pageNumber, segment } = task;
   const isNew = type === 'new';
-  const { pageNumber, segment } = page;
   const title = t('dashboard.fmtPage', { num: pageNumber });
   // A half page says which half; the surah's name alone would not.
   const segmentLabel = isNew ? formatSegmentLabel(segment, isAr, t) : null;
   const detail = segmentLabel
-    ? joinParts([!isMultiSurahPage(page) && formatSurahNames(page, isAr), segmentLabel], isAr)
-    : formatTaskSurahLabel(page, isAr, t, isNew); // '' on a page of several surahs
+    ? joinParts([!isMultiSurahPage(task) && formatSurahNames(task, isAr), segmentLabel], isAr)
+    : formatTaskSurahLabel(task, isAr, t, isNew); // '' on a page of several surahs
   const to = `/library?page=${pageNumber}`;
 
   const check = (
@@ -65,7 +65,7 @@ export default function TaskRow({ page, type, isExtra = false, done = false, bus
       done={done}
       busy={busy}
       disabled={busy || (done && !canUndo)}
-      onClick={() => (done ? onUndo : onComplete)?.(pageNumber, type, segment)}
+      onClick={() => (done ? onUndo : onComplete)?.(task)}
     />
   );
 
@@ -99,7 +99,7 @@ export default function TaskRow({ page, type, isExtra = false, done = false, bus
         ) : (
           <div className="flex items-center max-sm:flex-row-reverse gap-1">
             {onAlreadyKnow && (
-              <Button variant="ghost" size="sm" disabled={busy} onClick={() => onAlreadyKnow(pageNumber, segment)}>
+              <Button variant="ghost" size="sm" disabled={busy} onClick={() => onAlreadyKnow(task)}>
                 {t('dashboard.alreadyKnow')}
               </Button>
             )}

@@ -11,8 +11,8 @@ import { useFmtNum } from '../hooks/useFmtNum';
 
 // The sample day in the hero: real pages, drawn by the dashboard's own rows.
 const AL_ISRA = [{ number: 17, name: 'Al-Isra', nameArabic: 'الإسراء' }];
-const SAMPLE_NEW = { pageNumber: 286, surahs: AL_ISRA, firstVerseKey: '17:39', lastVerseKey: '17:49' };
-const SAMPLE_REVIEW = [283, 284, 285].map((pageNumber) => ({ pageNumber, surahs: AL_ISRA }));
+const SAMPLE_NEW = { type: 'new', pageNumber: 286, surahs: AL_ISRA, firstVerseKey: '17:39', lastVerseKey: '17:49' };
+const SAMPLE_REVIEW = [283, 284, 285].map((pageNumber) => ({ type: 'review', pageNumber, surahs: AL_ISRA }));
 
 // A picture of the product made of the product: the same rows, out of reach of
 // the pointer, the keyboard and a screen reader, which hears one sentence instead.
@@ -27,10 +27,10 @@ const SampleDay = () => {
         </div>
         <ProgressBar className="h-1.5 mt-2.5" value={2} max={4} label={t('dashboard.planLabel')} />
         <p className="mt-5 text-ui font-semibold text-ink">{t('dashboard.newMem')}</p>
-        <ul className="-ms-2.5"><TaskRow page={SAMPLE_NEW} type="new" /></ul>
+        <ul className="-ms-2.5"><TaskRow task={SAMPLE_NEW} /></ul>
         <p className="mt-3 pt-4 border-t border-line text-ui font-semibold text-ink">{t('dashboard.review')}</p>
         <ul className="-ms-2.5">
-          {SAMPLE_REVIEW.map((p, i) => <TaskRow key={p.pageNumber} page={p} type="review" done={i < 2} />)}
+          {SAMPLE_REVIEW.map((task, i) => <TaskRow key={task.pageNumber} task={task} done={i < 2} />)}
         </ul>
       </div>
     </div>

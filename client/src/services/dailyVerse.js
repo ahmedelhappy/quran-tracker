@@ -12,7 +12,8 @@
 // and fetched from the same alquran.cloud API the reader already uses. On any
 // failure the caller falls back to the offline curated quotes in the locale files.
 
-import { toArabicDigits } from './quranApi';
+import { dayOfYear, utcDate } from '../utils/dates';
+import { toArabicDigits } from '../utils/formatNumber';
 import { storage } from '../utils/safeStorage';
 import { fetchJSON } from '../utils/fetchWithTimeout';
 
@@ -44,13 +45,6 @@ const VERSE_KEYS = [
 // Sahih International translation. Never cross-translated.
 const EDITION = { ar: 'quran-uthmani', en: 'en.sahih' };
 
-const dayOfYear = () => {
-  const now = new Date();
-  return Math.floor((now - new Date(now.getFullYear(), 0, 0)) / 86400000);
-};
-
-const todayKey = () => new Date().toISOString().split('T')[0];
-
 export const DAILY_VERSE_PREFIX = 'dailyVerse:';
 const cacheKeyFor = (day, code) => `${DAILY_VERSE_PREFIX}${day}:${code}`;
 
@@ -59,7 +53,7 @@ const readCache = (key) => storage.getJSON(key);
 // Only the current day's verses are worth keeping (in each language: switching
 // language shouldn't refetch). Every earlier day's used to stay in localStorage
 // for good, two keys a day for as long as the app was used (L-15).
-export const purgeOldDailyVerses = (day = todayKey()) => {
+export const purgeOldDailyVerses = (day = utcDate()) => {
   const current = `${DAILY_VERSE_PREFIX}${day}:`;
   for (const key of storage.keys()) {
     if (key.startsWith(DAILY_VERSE_PREFIX) && !key.startsWith(current)) storage.remove(key);
@@ -78,7 +72,7 @@ const writeCache = (day, key, value) => {
 // (day, language) in localStorage.
 export const getDailyVerse = async (lang) => {
   const code = lang === 'ar' ? 'ar' : 'en';
-  const day = todayKey();
+  const day = utcDate();
   const cacheKey = cacheKeyFor(day, code);
   const cached = readCache(cacheKey);
   if (cached) return cached;

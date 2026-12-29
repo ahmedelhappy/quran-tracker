@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '../hooks/useAuth';
 import { progressAPI } from '../services/api';
 import { SURAH_PAGES } from '../data/surahPages';
+import { DAY_MS } from '../utils/dates';
 import { reportLoadFailure } from '../utils/reportError';
 import { coverageFromProgress, coverageOf, surahOrdRange } from '../utils/unitRanges';
 import ErrorNotice from '../components/ErrorNotice';
@@ -43,7 +44,7 @@ export default function Progress() {
       setData({
         juz: juz.data.data,
         all: all.data.data,
-        estimate: { ...estimate.data.data, finishOn: estimatedDays > 0 ? new Date(Date.now() + estimatedDays * 86400000) : null },
+        estimate: { ...estimate.data.data, finishOn: estimatedDays > 0 ? new Date(Date.now() + estimatedDays * DAY_MS) : null },
       });
     } catch (err) {
       setError(reportLoadFailure(err, 'progress'));

@@ -1,9 +1,8 @@
 // The Progress page's calendar of new pages: some weeks at a time, one column a
 // week. Days are UTC calendar days, like every date the server sends.
-const DAY_MS = 86400000;
+import { DAY_MS, dayNumber, utcDate } from './dates';
 
-const dayNumber = (when) => Math.floor(new Date(when).getTime() / DAY_MS);
-const dayKey = (n) => new Date(n * DAY_MS).toISOString().slice(0, 10);
+const dayKey = (n) => utcDate(n * DAY_MS);
 const weekday = (n) => new Date(n * DAY_MS).getUTCDay();
 
 // The number of the first day shown, `page` screenfuls back.
