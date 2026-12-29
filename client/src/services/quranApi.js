@@ -29,7 +29,7 @@ const HEFZ_RIWAYA_HAFS = 1;
 // How an entry plays:
 //   cdn set              → primary is the CDN. `everyayah` (if set) is the FALLBACK,
 //                          used only once the primary has spent its retry budget on
-//                          the verse being waited on (failBuf in Library.jsx).
+//                          the verse being waited on (services/versePlayer.js).
 //   cdn null             → primary is everyayah; there is no second source.
 // So `everyayah` beside a `cdn` is a claim: SAME qari, SAME style, SAME recording
 // and encode. Every such pair below was proven, not assumed — on 1:1, 2:255,
@@ -179,7 +179,7 @@ export const ayahWarmMethod = (reciterId) => (getReciter(reciterId).cdn ? 'HEAD'
 
 // The digital silence every file of a reciter OPENS with — encoder delay, not the
 // recording: exact zero samples ahead of the room tone. The player starts the next
-// verse this much early (Library.jsx, the handover), so these zeros play under the
+// verse this much early (services/handover.js), so these zeros play under the
 // last instant of the verse before instead of as a gap after it — and being exact
 // zeros they add nothing to it. Measured 2026-10-13 with Chrome's decoder over 60
 // ayahs per reciter (surah openings and random ayahs): each value is the SMALLEST run

@@ -1,9 +1,9 @@
 // What the two EDGES of a verse's recording sound like — the silence it opens with
 // and the silence it ends with — measured by decoding just those edges.
 //
-// The verse handover in Library.jsx needs this per boundary. It may start the next
-// verse early, so it is heard the moment this one runs out; how early it may go is
-// capped by how much SILENCE this verse ends with (plus the exact zeros the next one
+// The hand-over from verse to verse (services/handover.js) needs this per boundary. It
+// may start the next verse early, so it is heard the moment this one runs out; how early
+// it may go is capped by how much SILENCE this verse ends with (plus the exact zeros the next one
 // opens with), so that even if the next verse started sounding instantly, it could only
 // ever land on silence — never on the last letter of this one. The "tight" pause
 // setting trims those same silences down, so it needs both edges too.

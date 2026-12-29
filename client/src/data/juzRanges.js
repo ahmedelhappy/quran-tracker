@@ -10,3 +10,5 @@ export const JUZ_RANGES = [
   {juz:25,start:482,end:501},{juz:26,start:502,end:521},{juz:27,start:522,end:541},
   {juz:28,start:542,end:561},{juz:29,start:562,end:581},{juz:30,start:582,end:604},
 ];
+
+export const juzOfPage = (page) => JUZ_RANGES.findLast(({ start }) => start <= page)?.juz ?? 1;
