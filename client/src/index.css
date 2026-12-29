@@ -127,12 +127,12 @@
 
 /* A line cut short with an ellipsis is cut at its end, never at its foot: Arabic hangs
    letters (ي, ع, ج) lower than the line, and hiding what overflows took their tails
-   off. (`clip` hides one direction alone; unlike `hidden` it does not let a flex item
-   shrink by itself, hence the min-width.) */
-.truncate {
-  overflow-x: clip;
-  overflow-y: visible;
-  min-width: 0;
+   off. The box is a little larger than its place, so there is room for them. */
+@layer base {
+  .truncate {
+    padding: 0.3em 0.1em;
+    margin: -0.3em -0.1em;
+  }
 }
 
 /* The chevron of a <select> (selectCls): at the end of the line in either
