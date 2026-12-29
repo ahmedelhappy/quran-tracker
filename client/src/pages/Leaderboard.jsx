@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { FiAward } from 'react-icons/fi';
 import { authAPI, leaderboardAPI } from '../services/api';
 import { useAuth } from '../hooks/useAuth';
+import { useFmtNum } from '../hooks/useFmtNum';
 import { useToast } from '../hooks/useToast';
 import { apiErrorMessage } from '../utils/apiError';
 import { reportLoadFailure } from '../utils/reportError';
@@ -96,10 +97,11 @@ const PLACE = { 1: 'bg-review-soft text-review-ink', 2: 'bg-sunken text-ink', 3:
 
 const Row = ({ entry, showStreak }) => {
   const { t } = useTranslation();
+  const fmtNum = useFmtNum();
   return (
     <tr className={entry.isMe ? 'bg-brand-soft' : ''} aria-current={entry.isMe || undefined}>
       <td className="w-14 ps-3 sm:ps-5 py-2.5">
-        <span className={`w-8 h-8 rounded-full inline-flex items-center justify-center text-sm font-semibold ${PLACE[entry.rank] ?? 'text-muted'}`}>{entry.rank}</span>
+        <span className={`w-8 h-8 rounded-full inline-flex items-center justify-center text-sm font-semibold ${PLACE[entry.rank] ?? 'text-muted'}`}>{fmtNum(entry.rank)}</span>
       </td>
       {/* A row is about a person, so the name heads it. */}
       <th scope="row" className="py-2.5 px-2 text-start font-medium text-ink max-w-0 w-full">
@@ -109,8 +111,8 @@ const Row = ({ entry, showStreak }) => {
           {entry.isMe && <span className="shrink-0 text-[13px] font-semibold text-brand-ink">{t('leaderboard.you')}</span>}
         </span>
       </th>
-      {showStreak && <td className="py-2.5 px-2 text-end text-ink-2">{entry.streak}</td>}
-      <td className="py-2.5 ps-2 pe-4 sm:pe-6 text-end font-semibold text-ink">{entry.pages}</td>
+      {showStreak && <td className="py-2.5 px-2 text-end text-ink-2">{fmtNum(entry.streak)}</td>}
+      <td className="py-2.5 ps-2 pe-4 sm:pe-6 text-end font-semibold text-ink">{fmtNum(entry.pages)}</td>
     </tr>
   );
 };

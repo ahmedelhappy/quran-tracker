@@ -1,6 +1,8 @@
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { PAGE_CHOICES, PAGES_MIN, PAGES_MAX, parsePages } from '../../utils/planOptions';
+import { useFmtNum } from '../../hooks/useFmtNum';
+import { PAGE_CHOICES, parsePages } from '../../utils/planOptions';
+import NumberInput from '../ui/NumberInput';
 import { inputCls } from '../ui/styles';
 
 const chipCls = (on) => `h-11 min-w-12 px-3 sm:min-w-14 sm:px-4 rounded-xl border text-[15px] font-semibold tabular-nums transition-colors ${
@@ -10,6 +12,7 @@ const chipCls = (on) => `h-11 min-w-12 px-3 sm:min-w-14 sm:px-4 rounded-xl borde
 // is always a valid one; what is typed counts once it is.
 export default function PagesPerDay({ value, onChange }) {
   const { t } = useTranslation();
+  const fmtNum = useFmtNum();
   const id = useId();
   const [custom, setCustom] = useState(!PAGE_CHOICES.includes(value));
   // What is in the box while it is being typed in; otherwise the value itself.
@@ -24,7 +27,7 @@ export default function PagesPerDay({ value, onChange }) {
           const on = !other && value === n;
           return (
             <button key={n} type="button" aria-pressed={on} onClick={() => { setCustom(false); setDraft(null); onChange(n); }} className={chipCls(on)}>
-              {n}
+              {fmtNum(n)}
             </button>
           );
         })}
@@ -34,16 +37,16 @@ export default function PagesPerDay({ value, onChange }) {
       </div>
       {other && (
         <div className="mt-3 flex items-center gap-3">
-          <input
+          <NumberInput
+            decimal
             id={id}
-            type="number" inputMode="decimal" min={PAGES_MIN} max={PAGES_MAX} step="0.5"
             aria-label={t('plan.pagesTitle')}
             aria-invalid={wrong || undefined}
             aria-describedby={`${id}-range`}
             value={draft ?? value}
-            onChange={(e) => {
-              setDraft(e.target.value);
-              const pages = parsePages(e.target.value);
+            onChange={(text) => {
+              setDraft(text);
+              const pages = parsePages(text);
               if (pages !== null) onChange(pages);
             }}
             onBlur={() => setDraft(null)}

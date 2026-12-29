@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { useFmtNum } from '../../hooks/useFmtNum';
 import { JUZ_RANGES } from '../../data/juzRanges';
 import { SURAH_PAGES } from '../../data/surahPages';
 import { coverageFromProgress, pageOrdRange, pagesCovered, percent, shareOf, surahOrdRange } from '../../utils/unitRanges';
@@ -22,6 +23,7 @@ const lookOf = (share) => (share >= 1 ? 'all' : share > 0 ? 'part' : 'none');
 export default function ProgressMap({ loading, memorizedPages = [], partialPages = [], onEdit, canEdit }) {
   const { t, i18n } = useTranslation();
   const isArabic = i18n.language === 'ar';
+  const fmtNum = useFmtNum();
   const [view, setView] = useState('juz');
   const [allSurahs, setAllSurahs] = useState(false);
   // Counted in VERSES: a surah's first and last pages usually hold a neighbour's
@@ -70,8 +72,8 @@ export default function ProgressMap({ loading, memorizedPages = [], partialPages
                     aria-label={nameOf(t('common.juzN', { n }), share)}
                     className={`aspect-square rounded-xl border flex flex-col items-center justify-center gap-0.5 text-sm font-semibold tabular-nums transition-colors ${LOOK[lookOf(share)]}`}
                   >
-                    <span>{n}</span>
-                    {lookOf(share) === 'part' && <>{' '}<span className="text-[11px] leading-none font-medium" aria-hidden="true">{percent(share)}%</span></>}
+                    <span>{fmtNum(n)}</span>
+                    {lookOf(share) === 'part' && <>{' '}<span className="text-[11px] leading-none font-medium" aria-hidden="true">{t('common.percent', { n: percent(share) })}</span></>}
                   </Link>
                 </li>
               ))}
@@ -86,12 +88,12 @@ export default function ProgressMap({ loading, memorizedPages = [], partialPages
                   <li key={number}>
                     <Link
                       to={`/library?page=${start}`}
-                      aria-label={nameOf(`${number} ${isArabic ? arabic : name}`, share)}
+                      aria-label={nameOf(`${fmtNum(number)} ${isArabic ? arabic : name}`, share)}
                       className={`min-h-11 h-full px-3 py-2 rounded-xl border flex items-center gap-2 transition-colors ${LOOK[lookOf(share)]}`}
                     >
-                      <span className="w-6 shrink-0 text-[13px] tabular-nums opacity-80">{number}</span>{' '}
+                      <span className="w-6 shrink-0 text-[13px] tabular-nums opacity-80">{fmtNum(number)}</span>{' '}
                       <span className="grow min-w-0 text-sm font-medium leading-tight wrap-break-word">{isArabic ? arabic : name}</span>
-                      {lookOf(share) === 'part' && <>{' '}<span className="text-[12px] font-medium tabular-nums" aria-hidden="true">{percent(share)}%</span></>}
+                      {lookOf(share) === 'part' && <>{' '}<span className="text-[12px] font-medium tabular-nums" aria-hidden="true">{t('common.percent', { n: percent(share) })}</span></>}
                     </Link>
                   </li>
                 ))}

@@ -1,5 +1,6 @@
 import { toArabicDigits } from '../services/quranApi';
 import { SURAH_BY_NUMBER } from '../data/surahPages';
+import { joinParts } from './formatNumber';
 
 // A task page that spans more than one surah. Such tasks show the PAGE NUMBER
 // ONLY (no surah names, no verse ranges) — the page number already carries the
@@ -18,10 +19,7 @@ export const formatSurahNames = (page, isArabic) => {
   const surahs = page?.surahs?.length
     ? page.surahs
     : [{ name: page?.surahName, nameArabic: page?.surahNameArabic }];
-  return surahs
-    .map(s => isArabic ? (s.nameArabic || s.name) : s.name)
-    .filter(Boolean)
-    .join(' · ');
+  return joinParts(surahs.map(s => isArabic ? (s.nameArabic || s.name) : s.name), isArabic);
 };
 
 const parseVerseKey = (key) => {
@@ -73,20 +71,17 @@ export const getPageSurahRanges = (page) => {
 // `dashboard.verseSingle`).
 export const formatSurahRangesLabel = (page, isArabic, t) => {
   const ranges = getPageSurahRanges(page);
-  return ranges
-    .map((r) => {
-      const name = isArabic ? (r.nameArabic || r.name) : r.name;
-      if (!name) return null;
-      if (r.isComplete) return name;
-      if (r.from === r.to) {
-        const verse = isArabic ? toArabicDigits(r.from) : String(r.from);
-        return `${name} · ${t('dashboard.verseSingle', { verse })}`;
-      }
-      const range = formatVerseRangeDigits(r.from, r.to, isArabic);
-      return `${name} · ${t('dashboard.versesRange', { range })}`;
-    })
-    .filter(Boolean)
-    .join(' · ');
+  return joinParts(ranges.map((r) => {
+    const name = isArabic ? (r.nameArabic || r.name) : r.name;
+    if (!name) return null;
+    if (r.isComplete) return name;
+    if (r.from === r.to) {
+      const verse = isArabic ? toArabicDigits(r.from) : String(r.from);
+      return joinParts([name, t('dashboard.verseSingle', { verse })], isArabic);
+    }
+    const range = formatVerseRangeDigits(r.from, r.to, isArabic);
+    return joinParts([name, t('dashboard.versesRange', { range })], isArabic);
+  }), isArabic);
 };
 
 // Builds "first half · verses 1–4" (or "second half · verse 176") for a
@@ -102,12 +97,12 @@ export const formatSegmentLabel = (segment, isArabic, t) => {
 
   const halfLabel = t(segment.half === 2 ? 'dashboard.secondHalf' : 'dashboard.firstHalf');
   if (from.surah !== to.surah) {
-    return `${halfLabel} · ${formatVerseRangeDigits(segment.fromVerseKey, segment.toVerseKey, isArabic)}`;
+    return joinParts([halfLabel, formatVerseRangeDigits(segment.fromVerseKey, segment.toVerseKey, isArabic)], isArabic);
   }
   if (from.ayah === to.ayah) {
     const verse = isArabic ? toArabicDigits(from.ayah) : String(from.ayah);
-    return `${halfLabel} · ${t('dashboard.verseSingle', { verse })}`;
+    return joinParts([halfLabel, t('dashboard.verseSingle', { verse })], isArabic);
   }
   const range = formatVerseRangeDigits(from.ayah, to.ayah, isArabic);
-  return `${halfLabel} · ${t('dashboard.versesRange', { range })}`;
+  return joinParts([halfLabel, t('dashboard.versesRange', { range })], isArabic);
 };

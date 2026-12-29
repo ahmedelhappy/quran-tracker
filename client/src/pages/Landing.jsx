@@ -7,6 +7,7 @@ import Disclosure from '../components/ui/Disclosure';
 import ProgressBar from '../components/ui/ProgressBar';
 import { cardCls } from '../components/ui/styles';
 import TaskRow from '../components/dashboard/TaskRow';
+import { useFmtNum } from '../hooks/useFmtNum';
 
 // The sample day in the hero: real pages, drawn by the dashboard's own rows.
 const AL_ISRA = [{ number: 17, name: 'Al-Isra', nameArabic: 'الإسراء' }];
@@ -40,6 +41,7 @@ const h2Cls = 'text-[26px] sm:text-[32px] leading-tight font-semibold tracking-t
 
 const Landing = () => {
   const { t } = useTranslation();
+  const fmtNum = useFmtNum();
 
   const steps = [1, 2, 3].map((n) => ({ n, title: t(`landing.how.step${n}Title`), text: t(`landing.how.step${n}Text`) }));
   const reader = [
@@ -81,7 +83,7 @@ const Landing = () => {
             <ol className="mt-8 grid md:grid-cols-3 gap-8 md:gap-10">
               {steps.map(({ n, title, text }) => (
                 <li key={n} className="flex md:block gap-4">
-                  <span className="w-9 h-9 shrink-0 rounded-full bg-brand-soft text-brand-ink inline-flex items-center justify-center font-semibold" aria-hidden="true">{n}</span>
+                  <span className="w-9 h-9 shrink-0 rounded-full bg-brand-soft text-brand-ink inline-flex items-center justify-center font-semibold" aria-hidden="true">{fmtNum(n)}</span>
                   <div className="md:mt-4">
                     <h3 className="text-lg font-semibold text-ink">{title}</h3>
                     <p className="mt-1 text-base leading-relaxed text-ink-2">{text}</p>

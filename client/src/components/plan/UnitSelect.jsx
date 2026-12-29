@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { SURAH_PAGES } from '../../data/surahPages';
 import { JUZ_RANGES } from '../../data/juzRanges';
+import { useFmtNum } from '../../hooks/useFmtNum';
 import { selectCls } from '../ui/styles';
 
 // A Juz or a surah out of one list, in the platform's own picker: a wheel on a
@@ -9,6 +10,7 @@ import { selectCls } from '../ui/styles';
 // `has(start, end)` can leave out units (those with nothing memorized).
 export default function UnitSelect({ id, value, onChange, leading = [], has = () => true, ...rest }) {
   const { t, i18n } = useTranslation();
+  const fmtNum = useFmtNum();
   const isArabic = i18n.language === 'ar';
   return (
     <select id={id} value={value} onChange={(e) => onChange(e.target.value)} className={selectCls} {...rest}>
@@ -20,7 +22,7 @@ export default function UnitSelect({ id, value, onChange, leading = [], has = ()
       </optgroup>
       <optgroup label={t('plan.unitSurah')}>
         {SURAH_PAGES.filter((s) => has(s.start, s.end)).map((s) => (
-          <option key={s.number} value={`surah-${s.number}`}>{s.number}. {isArabic ? s.arabic : s.name}</option>
+          <option key={s.number} value={`surah-${s.number}`}>{fmtNum(s.number)}. {isArabic ? s.arabic : s.name}</option>
         ))}
       </optgroup>
     </select>

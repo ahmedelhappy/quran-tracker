@@ -5,6 +5,7 @@ import { useAuth } from '../hooks/useAuth';
 import { useToast } from '../hooks/useToast';
 import { progressAPI } from '../services/api';
 import { apiErrorMessage } from '../utils/apiError';
+import { joinParts } from '../utils/formatNumber';
 import { pagesCovered, splitCoverageForSave, toVerseKeyRanges } from '../utils/unitRanges';
 import { TOTAL_PAGES, daysToFinish, inWords, optionForPage, paceLoad } from '../utils/planOptions';
 import Logo from '../components/Logo';
@@ -130,7 +131,7 @@ export default function Onboarding() {
       value: startsFromZero ? t('onboarding.sumNothing') : t('units.pages', { count: selectedCount }),
       to: 1,
     },
-    !knowsItAll && { label: t('onboarding.sumNew'), value: `${t('onboarding.sumPerDay', { count: dailyPages })} · ${startName}`, to: 2 },
+    !knowsItAll && { label: t('onboarding.sumNew'), value: joinParts([t('onboarding.sumPerDay', { count: dailyPages }), startName], i18n.language === 'ar'), to: 2 },
     !knowsItAll && { label: t('onboarding.sumRest'), value: dayNames || t('onboarding.sumNoRest'), to: 2 },
     reviewLoad !== null && !startsFromZero && { label: t('onboarding.sumReview'), value: t('plan.pacePages', { count: reviewLoad }) },
     finishText && { label: t('onboarding.sumFinish'), value: finishText },

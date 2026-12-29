@@ -337,7 +337,7 @@ export default function VerseSearch({ open, query, onQueryChange, onClose, onPic
               <div className="px-4 py-5">
                 <p className="text-sm text-muted">{t('library.search.emptyBody')}</p>
                 <div className="mt-3 flex flex-wrap gap-2">
-                  {['الرحمن', 'يا أيها الذين آمنوا', '2:255', t('library.search.exampleSurah'), t('library.search.examplePage')].map((ex) => (
+                  {['الرحمن', 'يا أيها الذين آمنوا', fmtNum('2:255'), t('library.search.exampleSurah'), t('library.search.examplePage')].map((ex) => (
                     <button
                       key={ex}
                       type="button"
@@ -412,7 +412,7 @@ export default function VerseSearch({ open, query, onQueryChange, onClose, onPic
                           <span className="font-medium text-ink">
                             {t('library.search.verseRef', { surah: surahName(v.surahNumber), ayah: fmtNum(v.ayahNumber) })}
                           </span>
-                          <span className="text-muted">· {t('library.search.pageShort', { n: fmtNum(pageOfOrd(row.ord)) })}</span>
+                          <span className="text-muted">{t('library.search.pageShort', { n: fmtNum(pageOfOrd(row.ord)) })}</span>
                           {row.hits.length > 1 && (
                             <span className="ms-auto px-1.5 rounded-md bg-review-soft text-review-ink font-medium"
                               title={t('library.search.inThisVerse', { count: row.hits.length, n: fmtNum(row.hits.length) })}>

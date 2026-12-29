@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { FiCheck, FiChevronRight } from 'react-icons/fi';
 import Tooltip from '../Tooltip';
 import Button from '../ui/Button';
+import { joinParts } from '../../utils/formatNumber';
 import { formatSurahNames, formatSegmentLabel, formatTaskSurahLabel, isMultiSurahPage } from '../../utils/surahDisplay';
 
 // The round check at the start of a row: press it when the page is done, press
@@ -50,7 +51,7 @@ export default function TaskRow({ page, type, done = false, busy = false, canUnd
   // A half page says which half; the surah's name alone would not.
   const segmentLabel = isNew ? formatSegmentLabel(segment, isAr, t) : null;
   const detail = segmentLabel
-    ? [isMultiSurahPage(page) ? '' : formatSurahNames(page, isAr), segmentLabel].filter(Boolean).join(' · ')
+    ? joinParts([!isMultiSurahPage(page) && formatSurahNames(page, isAr), segmentLabel], isAr)
     : formatTaskSurahLabel(page, isAr, t, isNew); // '' on a page of several surahs
   const to = `/library?page=${pageNumber}`;
 

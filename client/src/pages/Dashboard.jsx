@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { FiCheck, FiCheckCircle, FiHelpCircle, FiPauseCircle, FiZap } from 'react-icons/fi';
 import { LuLeaf } from 'react-icons/lu';
 import { useAuth } from '../hooks/useAuth';
+import { useFmtNum } from '../hooks/useFmtNum';
 import { useToast } from '../hooks/useToast';
 import { useMediaQuery, BELOW_LG } from '../hooks/useMediaQuery';
 import { reportLoadFailure } from '../utils/reportError';
@@ -136,6 +137,7 @@ export default function Dashboard() {
   const { user, updateUser } = useAuth();
   const { showToast } = useToast();
   const { t, i18n } = useTranslation();
+  const fmtNum = useFmtNum();
   const [searchParams, setSearchParams] = useSearchParams();
   const [data, setData] = useState(null);
   const [juzData, setJuzData] = useState([]);
@@ -490,7 +492,7 @@ export default function Dashboard() {
           className="inline-flex items-center gap-1.5 h-9 ps-3 pe-1.5 rounded-full bg-surface border border-line text-sm font-semibold text-ink"
         >
           <FiZap className={`w-4 h-4 ${streak > 0 ? 'text-review' : 'text-muted'}`} aria-hidden="true" />
-          <span className={streak > 0 ? '' : 'sm:hidden'}>{streak}</span>{' '}
+          <span className={streak > 0 ? '' : 'sm:hidden'}>{fmtNum(streak)}</span>{' '}
           <span className="max-sm:sr-only">{streak > 0 ? t('dashboard.streakDays', { count: streak }) : t('dashboard.streakStart')}</span>
           <InfoHint text={t('hints.streak')} label={t('dashboard.streak')} />
         </div>

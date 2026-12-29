@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { FiPlus, FiSearch, FiX } from 'react-icons/fi';
 import Button from './ui/Button';
 import IconButton from './ui/IconButton';
+import NumberInput from './ui/NumberInput';
 import Segmented from './ui/Segmented';
 import { inputCls } from './ui/styles';
 import { SURAH_PAGES } from '../data/surahPages';
@@ -14,6 +15,7 @@ import {
 } from '../utils/unitRanges';
 import { toPageRanges, rangesToPages, validateRanges, countIn } from '../utils/pageRanges';
 import { useDragSelect } from '../hooks/useDragSelect';
+import { useFmtNum } from '../hooks/useFmtNum';
 
 // The most used first; Hizb and its quarters are for those who count that way.
 const MODES = [
@@ -58,6 +60,7 @@ const verseCoveragePct = (merged, range) => percent(shareOf(merged, range));
 // remount it (a new `key`) to start them over.
 export default function MemorizedUnitPicker({ coverage, setCoverage, original, onRangeErrorsChange }) {
   const { t, i18n } = useTranslation();
+  const fmtNum = useFmtNum();
   const isArabic = i18n.language === 'ar';
   const editor = original != null;
   const [selectionMode, setSelectionMode] = useState('juz');
@@ -180,7 +183,7 @@ export default function MemorizedUnitPicker({ coverage, setCoverage, original, o
         : s.isPartial ? t('onboarding.tilePartial', { unit: name, pct })
           : name);
   const pctBadge = (s, pct) => (editor && s.isPartial && (
-    <>{' '}<span className="text-[11px] leading-none font-medium" aria-hidden="true">{pct}%</span></>
+    <>{' '}<span className="text-[11px] leading-none font-medium" aria-hidden="true">{t('common.percent', { n: pct })}</span></>
   ));
 
   const fullJuzCount = JUZ_RANGES.filter(({ start, end }) => countIn(selectedPages, start, end) === (end - start + 1)).length;
@@ -233,7 +236,7 @@ export default function MemorizedUnitPicker({ coverage, setCoverage, original, o
                   aria-label={tileName(t('common.juzN', { n: juz }), s, pct)}
                   className={`${squareTile} ${tileClass(s)}`}
                 >
-                  <span>{juz}</span>
+                  <span>{fmtNum(juz)}</span>
                   {pctBadge(s, pct)}
                 </button>
               );
@@ -265,7 +268,7 @@ export default function MemorizedUnitPicker({ coverage, setCoverage, original, o
                   aria-label={tileName(t('common.hizbN', { n: hizb }), s, pct)}
                   className={`${squareTile} ${tileClass(s)}`}
                 >
-                  <span>{hizb}</span>
+                  <span>{fmtNum(hizb)}</span>
                   {pctBadge(s, pct)}
                 </button>
               );
@@ -298,7 +301,7 @@ export default function MemorizedUnitPicker({ coverage, setCoverage, original, o
                         aria-label={tileName(t('onboarding.quarterHizbTooltip', { hizb, quarter }), s, editor ? verseCoveragePct(coverage, range) : 0)}
                         className={`h-9 pointer-coarse:h-11 rounded-lg text-sm font-semibold tabular-nums ${tileClass(s)}`}
                       >
-                        {quarter}
+                        {fmtNum(quarter)}
                       </button>
                     );
                   })}
@@ -340,10 +343,10 @@ export default function MemorizedUnitPicker({ coverage, setCoverage, original, o
                   onPointerDown={(e) => ds.start(e, surah.number, toggleSurah)}
                   onClick={() => ds.handleClick(surah.number, toggleSurah)}
                   aria-pressed={pressed(s)}
-                  aria-label={tileName(`${surah.number} ${name}`, s, pct)}
+                  aria-label={tileName(`${fmtNum(surah.number)} ${name}`, s, pct)}
                   className={`min-h-11 px-3 py-2 rounded-xl flex items-center gap-2 text-start ${tileClass(s)}`}
                 >
-                  <span className="w-6 shrink-0 text-[13px] tabular-nums opacity-80">{surah.number}</span>{' '}
+                  <span className="w-6 shrink-0 text-[13px] tabular-nums opacity-80">{fmtNum(surah.number)}</span>{' '}
                   <span className="grow min-w-0 text-sm font-medium leading-tight wrap-break-word">{name}</span>
                   {pctBadge(s, pct)}
                 </button>
@@ -359,13 +362,13 @@ export default function MemorizedUnitPicker({ coverage, setCoverage, original, o
         <div className="space-y-2">
           {pageRanges.map((r, i) => {
             const field = (key, labelKey) => (
-              <input
-                type="number" inputMode="numeric" min="1" max="604" value={r[key]}
-                onChange={e => updateRange(i, key, e.target.value)}
+              <NumberInput
+                value={r[key]}
+                onChange={(text) => updateRange(i, key, text)}
                 aria-label={t(labelKey)}
                 aria-invalid={!!rangeErrors[i]?.[key]}
                 aria-describedby={rangeErrorShown(i) ? `page-range-error-${i}` : undefined}
-                placeholder={key === 'start' ? '1' : '604'}
+                placeholder={fmtNum(key === 'start' ? 1 : 604)}
                 className={`${inputCls} text-center tabular-nums`}
               />
             );

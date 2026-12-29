@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { useFmtNum } from '../../hooks/useFmtNum';
 import { TOTAL_PAGES } from '../../utils/planOptions';
 import { round1 } from '../../utils/formatNumber';
 import { intlLocale } from '../../utils/intlLocale';
@@ -11,6 +12,7 @@ import Skeleton from '../ui/Skeleton';
 // server's, with `finishOn`, the date it comes to.
 export default function Summary({ loading, total, percentage, juzComplete, surahsComplete, estimate, paused }) {
   const { t, i18n } = useTranslation();
+  const fmtNum = useFmtNum();
   if (loading) {
     return <Card><div className="space-y-4"><Skeleton className="h-10 w-48" /><Skeleton className="h-3 w-full" /><Skeleton className="h-12 w-full" /></div></Card>;
   }
@@ -36,10 +38,10 @@ export default function Summary({ loading, total, percentage, juzComplete, surah
     <Card>
       <div className="flex items-baseline justify-between gap-3">
         <p className="flex items-baseline gap-2">
-          <span className="text-4xl leading-none font-semibold tracking-tight text-ink tabular-nums">{round1(total)}</span>
+          <span className="text-4xl leading-none font-semibold tracking-tight text-ink tabular-nums">{fmtNum(round1(total))}</span>
           <span className="text-base text-muted">{t('dashboard.ofPages', { total: TOTAL_PAGES })}</span>
         </p>
-        <p className="text-base font-semibold text-brand-ink tabular-nums">{percentage}%</p>
+        <p className="text-base font-semibold text-brand-ink tabular-nums">{t('common.percent', { n: percentage })}</p>
       </div>
       <ProgressBar className="h-3 mt-4" value={total} max={TOTAL_PAGES} label={t('dashboard.progressTitle')} />
       <dl className="mt-5 grid grid-cols-3 gap-4">

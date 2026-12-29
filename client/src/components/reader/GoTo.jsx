@@ -6,6 +6,7 @@ import PageScrubber from '../PageScrubber';
 import RecentPagesRow from '../RecentPagesRow';
 import Button from '../ui/Button';
 import IconButton from '../ui/IconButton';
+import NumberInput from '../ui/NumberInput';
 import Segmented from '../ui/Segmented';
 import { inputCls, selectCls } from '../ui/styles';
 import { JUZ_START_PAGES } from './options';
@@ -23,11 +24,10 @@ export default function GoTo({
   const id = useId();
   const field = (
     <>
-      <input
-        type="number" inputMode="numeric" min="1" max="604"
+      <NumberInput
         aria-label={t('library.pageLabel')}
         value={input}
-        onChange={(e) => onInput(e.target.value)}
+        onChange={onInput}
         onKeyDown={compact ? undefined : (e) => { if (e.key === 'Enter') onSubmit(); }}
         onBlur={compact ? undefined : onSubmit}
         onFocus={(e) => e.target.select()}

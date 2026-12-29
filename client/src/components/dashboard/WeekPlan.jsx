@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { formatSurahNames, formatSegmentLabel, isMultiSurahPage } from '../../utils/surahDisplay';
+import { formatPageList, joinParts } from '../../utils/formatNumber';
 import { intlLocale } from '../../utils/intlLocale';
 
 const parts = (iso, isAr) => {
@@ -14,14 +15,14 @@ const newLabel = (infos, count, isAr, t) => {
   const nums = infos.map((p) => p.pageNumber);
   const pages = nums.length === 1
     ? t('dashboard.fmtPage', { num: nums[0] })
-    : t('dashboard.fmtPagesMulti', { nums: nums.join(isAr ? '، ' : ', ') });
+    : t('dashboard.fmtPagesMulti', { nums: formatPageList(nums, isAr) });
   // A half-page plan's day is a single segment: which half says more than the
   // surah's name, which would not tell the two apart.
   const segment = infos.length === 1 ? formatSegmentLabel(infos[0].segment, isAr, t) : null;
-  if (segment) return `${pages} · ${segment}`;
+  if (segment) return joinParts([pages, segment], isAr);
   const surah = formatSurahNames(infos[0], isAr);
   const oneSurah = !infos.some(isMultiSurahPage) && infos.every((p) => formatSurahNames(p, isAr) === surah);
-  return oneSurah && surah ? `${pages} · ${surah}` : pages;
+  return joinParts([pages, oneSurah && surah], isAr);
 };
 
 const DayRow = ({ date, isToday, isOffDay, newText, reviewCount }) => {

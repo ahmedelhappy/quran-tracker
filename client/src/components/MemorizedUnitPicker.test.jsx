@@ -4,8 +4,11 @@ import { render, screen, cleanup, fireEvent } from '@testing-library/react';
 import MemorizedUnitPicker from './MemorizedUnitPicker';
 import { coverageFromProgress, hizbOrdRange, coverageOf } from '../utils/unitRanges';
 
-// Translation keys stand in for the text, so the test needs no locale files.
-vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key) => key, i18n: { language: 'en' } }) }));
+// Translation keys stand in for the text, so the test needs no locale files. The
+// share on a tile is a number in a sentence, so that one is written out.
+vi.mock('react-i18next', () => ({
+  useTranslation: () => ({ t: (key, v) => (key === 'common.percent' ? `${v.n}%` : key), i18n: { language: 'en' } }),
+}));
 vi.mock('./Tooltip', () => ({ default: ({ children }) => children }));
 vi.mock('./InfoHint', () => ({ default: () => null }));
 
@@ -45,7 +48,7 @@ describe('MemorizedUnitPicker (M-20)', () => {
     tab('onboarding.byRange');
     // The first row holds Hizb 2's whole pages; a second row adds Juz 30.
     fireEvent.click(screen.getByText('onboarding.addRange'));
-    const [, , start, end] = screen.getAllByRole('spinbutton');
+    const [, , start, end] = screen.getAllByRole('textbox');
     fireEvent.change(start, { target: { value: '582' } });
     fireEvent.change(end, { target: { value: '604' } });
     expect(coverageOf(seen.coverage, hizbOrdRange(2))).toBe('full');
@@ -56,7 +59,7 @@ describe('MemorizedUnitPicker (M-20)', () => {
     const onRangeErrorsChange = vi.fn();
     render(<Harness onRangeErrorsChange={onRangeErrorsChange} />);
     tab('onboarding.byRange');
-    const [start] = screen.getAllByRole('spinbutton');
+    const [start] = screen.getAllByRole('textbox');
     fireEvent.change(start, { target: { value: '700' } });
     expect(onRangeErrorsChange).toHaveBeenLastCalledWith(true);
     expect(document.getElementById('page-range-error-0')).not.toBeNull();
@@ -95,9 +98,9 @@ describe('MemorizedUnitPicker (M-20)', () => {
     const original = { pages: new Set(pages), coverage: coverageFromProgress(pages, []) };
     render(<Harness initial={original.coverage} original={original} />);
     tab('onboarding.byRange');
-    expect(screen.getAllByRole('spinbutton').map((el) => el.value)).toEqual(['1', '3', '10', '10']);
-    fireEvent.click(screen.getAllByRole('spinbutton')[0].parentElement.querySelector('button'));
-    expect(screen.getAllByRole('spinbutton').map((el) => el.value)).toEqual(['10', '10']);
+    expect(screen.getAllByRole('textbox').map((el) => el.value)).toEqual(['1', '3', '10', '10']);
+    fireEvent.click(screen.getAllByRole('textbox')[0].parentElement.querySelector('button'));
+    expect(screen.getAllByRole('textbox').map((el) => el.value)).toEqual(['10', '10']);
     expect(coverageOf(seen.coverage, { from: 1, to: 1 })).toBe('none');
   });
 
@@ -121,13 +124,13 @@ describe('MemorizedUnitPicker (M-20)', () => {
     render(<Harness onRangeErrorsChange={onRangeErrorsChange} />);
     tab('onboarding.byRange');
     fireEvent.click(screen.getByText('onboarding.addRange'));
-    const [s1, e1, s2, e2] = screen.getAllByRole('spinbutton');
+    const [s1, e1, s2, e2] = screen.getAllByRole('textbox');
     fireEvent.change(s1, { target: { value: '1' } });
     fireEvent.change(e1, { target: { value: '10' } });
     fireEvent.change(s2, { target: { value: '5' } });
     fireEvent.change(e2, { target: { value: '20' } });
     expect(onRangeErrorsChange).toHaveBeenLastCalledWith(true);
-    fireEvent.click(screen.getAllByRole('spinbutton')[2].closest('.flex').querySelector('button'));
+    fireEvent.click(screen.getAllByRole('textbox')[2].closest('.flex').querySelector('button'));
     expect(onRangeErrorsChange).toHaveBeenLastCalledWith(false);
     expect(document.getElementById('page-range-error-0')).toBeNull();
   });
@@ -136,7 +139,7 @@ describe('MemorizedUnitPicker (M-20)', () => {
     const onRangeErrorsChange = vi.fn();
     const { unmount } = render(<Harness onRangeErrorsChange={onRangeErrorsChange} />);
     tab('onboarding.byRange');
-    fireEvent.change(screen.getAllByRole('spinbutton')[0], { target: { value: '700' } });
+    fireEvent.change(screen.getAllByRole('textbox')[0], { target: { value: '700' } });
     expect(onRangeErrorsChange).toHaveBeenLastCalledWith(true);
     unmount();
     expect(onRangeErrorsChange).toHaveBeenLastCalledWith(false);

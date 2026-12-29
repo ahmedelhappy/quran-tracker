@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../hooks/useAuth';
 import { useToast } from '../../hooks/useToast';
 import { authAPI } from '../../services/api';
-import { round1 } from '../../utils/formatNumber';
+import { joinParts, round1 } from '../../utils/formatNumber';
 import { JUZ_RANGES } from '../../data/juzRanges';
 import { SURAH_PAGES } from '../../data/surahPages';
 import ErrorNotice from '../ErrorNotice';
@@ -16,7 +16,8 @@ import Button from '../ui/Button';
 import Card from '../ui/Card';
 import Disclosure from '../ui/Disclosure';
 import Switch from '../ui/Switch';
-import { cardCls, inputCls } from '../ui/styles';
+import WholeNumber from '../ui/WholeNumber';
+import { cardCls } from '../ui/styles';
 import SaveBar from './SaveBar';
 
 const RECENT_MAX = 20;
@@ -76,7 +77,7 @@ const CycleStart = ({ id, page, memorizedPages, onChange }) => {
 export default function PlanSettings({ progressLoad, onRetryLoad, onEditProgress, memorizedJuz, memorizedPages, todayStats }) {
   const { user, updateUser, refreshUser } = useAuth();
   const { showToast } = useToast();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const id = useId();
 
   const saved = planOf(user);
@@ -157,7 +158,7 @@ export default function PlanSettings({ progressLoad, onRetryLoad, onEditProgress
               {progressLoad === 'loading'
                 ? t('common.loading')
                 : total > 0
-                  ? `${t('units.pages', { count: round1(total) })} · ${t('settings.juzComplete', { count: completeJuz })}`
+                  ? joinParts([t('units.pages', { count: round1(total) }), t('settings.juzComplete', { count: completeJuz })], i18n.language === 'ar')
                   : t('settings.nothingYet')}
             </p>
           )}
@@ -186,12 +187,9 @@ export default function PlanSettings({ progressLoad, onRetryLoad, onEditProgress
             <label htmlFor={`${id}-recent`} className="text-[15px] font-medium text-ink">{t('settings.recentReviewLabel')}</label>
             <p id={`${id}-recent-hint`} className="text-sm text-muted">{t('settings.recentReviewHint')}</p>
           </div>
-          <input
-            id={`${id}-recent`} type="number" inputMode="numeric" min="0" max={RECENT_MAX}
-            aria-describedby={`${id}-recent-hint`}
-            value={plan.recent ?? autoRecent(plan.pages)}
-            onChange={(e) => { const n = parseInt(e.target.value, 10); if (!Number.isNaN(n) && n >= 0 && n <= RECENT_MAX) set({ recent: n }); }}
-            className={`${inputCls} w-20! shrink-0 text-center tabular-nums`}
+          <WholeNumber
+            id={`${id}-recent`} aria-describedby={`${id}-recent-hint`} className="w-20! shrink-0"
+            value={plan.recent ?? autoRecent(plan.pages)} min={0} max={RECENT_MAX} onChange={(recent) => set({ recent })}
           />
         </div>
         <div>

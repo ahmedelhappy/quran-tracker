@@ -61,11 +61,8 @@
   --color-danger-line: #f0b9b5;
 
   --color-info: #1d4ed8;
-  --color-info-soft: #e8effd;
-  --color-info-line: #b8cdf8;
 
   --color-paper: #f7f0da;
-  --color-paper-ink: #6f5320;
 
   /* Raised things only (menus, sheets, toasts); a card at rest has none. */
   --shadow-float: 0 1px 2px rgb(16 32 24 / 0.06), 0 12px 32px rgb(16 32 24 / 0.14);
@@ -103,11 +100,8 @@
   --color-danger-line: #7c3a37;
 
   --color-info: #8ab4ff;
-  --color-info-soft: #1c2a44;
-  --color-info-line: #34507f;
 
   --color-paper: #1f1b14;
-  --color-paper-ink: #c9b184;
 
   --shadow-float: 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 32px rgb(0 0 0 / 0.5);
 }
@@ -133,12 +127,14 @@
 }
 [dir='rtl'] .select-chevron { background-position: left 12px center; }
 
-/* Remove number input up/down arrows */
-input[type=number]::-webkit-outer-spin-button,
-input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-input[type=number] { -moz-appearance: textfield; }
-
-html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+/* Skeletons and the assistant's waiting dots hold still when less motion is asked
+   for. (A spinner keeps turning: that is all it has to say.) */
+@media (prefers-reduced-motion: reduce) {
+  .animate-pulse, .animate-bounce { animation: none; }
+}
 
 /* The navbar is fixed over the top 4-4.5rem of every page. Without this, a
    control that Tab scrolls UP to is brought only to the window's top edge —
@@ -214,17 +210,6 @@ html[lang='ar'] body {
   line-height: 2.2;
   font-size: clamp(22px, 2.4vw, 30px);
   word-spacing: 0.05em;
-}
-
-.mushaf-basmala {
-  font-family: 'Amiri Quran', 'Scheherazade New', serif;
-  text-align: center;
-  font-size: clamp(24px, 2.6vw, 32px);
-  line-height: 2;
-}
-
-.mushaf-surah-name {
-  font-family: 'Amiri Quran', 'Scheherazade New', serif;
 }
 
 /* Furniture fonts: sura_names draws the ornamental surah-name plate artwork as
@@ -1049,22 +1034,6 @@ html[lang='ar'] body {
 /* Sacred geometric star pattern — used as page background texture */
 .sacred-pattern {
   background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23064e3b' fill-opacity='0.04'%3E%3Cpath d='M29 5.834V0h2v5.834l4.127-4.127 1.414 1.414-4.127 4.127H38v2h-5.586l4.127 4.127-1.414 1.414L31 10.66V16h-2v-5.339l-4.127 4.127-1.414-1.414 4.127-4.127H22v-2h5.586l-4.127-4.127 1.414-1.414L29 5.834zM0 31v-2h5.586l-4.127-4.127 1.414-1.414 4.127 4.127V22h2v5.586l4.127-4.127 1.414 1.414-4.127 4.127H16v2h-5.586l4.127 4.127-1.414 1.414-4.127-4.127V38h-2v-5.586l-4.127 4.127-1.414-1.414 4.127-4.127H0zm60 0h-5.586l4.127 4.127-1.414 1.414-4.127-4.127V38h-2v-5.586l-4.127 4.127-1.414-1.414 4.127-4.127H44v-2h5.586l-4.127-4.127 1.414-1.414 4.127 4.127V22h2v5.586l4.127-4.127 1.414 1.414-4.127 4.127H60v2zM29 65.834V60h2v5.834l4.127-4.127 1.414 1.414-4.127 4.127H38v2h-5.586l4.127 4.127-1.414 1.414L31 70.66V76h-2v-5.339l-4.127 4.127-1.414-1.414 4.127-4.127H22v-2h5.586l-4.127-4.127 1.414-1.414L29 65.834z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
-}
-
-/* A card at rest: a hairline does the work, the shadow only softens it. */
-.sacred-shadow {
-  box-shadow: 0 1px 2px rgb(16 32 24 / 0.04);
-}
-
-@keyframes dot-bounce {
-  0%, 80%, 100% {
-    transform: translateY(0);
-    opacity: 0.35;
-  }
-  40% {
-    transform: translateY(-6px);
-    opacity: 1;
-  }
 }
 
 /* ── Guided tour (driver.js) — themed to match the app ───────────────── */

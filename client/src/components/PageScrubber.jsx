@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { JUZ_RANGES } from '../data/juzRanges';
+import { joinParts } from '../utils/formatNumber';
 
 const TOTAL_PAGES = 604;
 const clampPage = (n) => Math.max(1, Math.min(TOTAL_PAGES, Math.round(n) || 1));
@@ -30,7 +31,7 @@ const pctForPage = (page) => ((TOTAL_PAGES - page) / (TOTAL_PAGES - 1)) * 100;
 // when it is given: a sheet that closes once the thumb is let go must not close on
 // the first arrow key.
 export default function PageScrubber({ currentPage, onNavigate, onNudge = onNavigate, onScrubbingChange, fmtNum }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   // Non-null only while a pointer drag is in progress; its value is the page
   // the thumb is currently over. Deriving the preview from this (rather than
   // mirroring `currentPage` into state via an effect) means there's nothing to
@@ -42,6 +43,7 @@ export default function PageScrubber({ currentPage, onNavigate, onNudge = onNavi
   const previewPage = scrubbing ? dragPage : currentPage;
 
   const previewJuz = JUZ_RANGES.reduce((juz, { juz: n, start }) => (start <= previewPage ? n : juz), 1);
+  const previewLabel = joinParts([fmtNum(previewPage), t('library.juzInfoLabel', { n: fmtNum(previewJuz) })], i18n.language === 'ar');
 
   const handleChange = (e) => {
     const page = pageForSliderValue(Number(e.target.value));
@@ -63,7 +65,7 @@ export default function PageScrubber({ currentPage, onNavigate, onNudge = onNavi
     <div className="page-scrubber">
       {scrubbing && (
         <div className="page-scrubber-bubble" style={{ left: `${pctForPage(previewPage)}%` }}>
-          {fmtNum(previewPage)} · {t('library.juzInfoLabel', { n: fmtNum(previewJuz) })}
+          {previewLabel}
         </div>
       )}
       <div className="page-scrubber-track">
@@ -90,7 +92,7 @@ export default function PageScrubber({ currentPage, onNavigate, onNudge = onNavi
           onPointerUp={commitScrub}
           onPointerCancel={commitScrub}
           aria-label={t('library.scrubberLabel')}
-          aria-valuetext={`${fmtNum(previewPage)} · ${t('library.juzInfoLabel', { n: fmtNum(previewJuz) })}`}
+          aria-valuetext={previewLabel}
         />
       </div>
     </div>

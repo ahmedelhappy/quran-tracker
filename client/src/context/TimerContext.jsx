@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { TimerContext } from '../hooks/useTimer';
 import { createTimerStore } from '../services/timerStore';
 import { playChime, unlockChime, chimeUnlocked } from '../services/chime';
-import { toArabicDigits } from '../utils/formatNumber';
+import { partSeparator, toArabicDigits } from '../utils/formatNumber';
 import { liveReadout } from '../utils/timerCore';
 // The readout in front of the tab title; the page title behind it is the
 // route's own (utils/documentTitle.js keeps the two apart).
@@ -75,7 +75,7 @@ export function TimerProvider({ children }) {
       return r.status === 'done' ? `⏰ ${t('timer.ended.short')}` : `${r.which === 'timer' ? '⏳' : '⏱'} ${isArabic ? toArabicDigits(r.text) : r.text}`;
     },
   );
-  useEffect(() => { setTitlePrefix(title ? `${title} · ` : ''); }, [title]);
+  useEffect(() => { setTitlePrefix(title ? `${title}${partSeparator(isArabic)}` : ''); }, [title, isArabic]);
   useEffect(() => () => setTitlePrefix(''), []);
 
   return (

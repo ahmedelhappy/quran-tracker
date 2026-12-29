@@ -46,7 +46,7 @@ describe('usePageTitle (L-09)', () => {
     renderAt('/library');
     expect(document.title).toBe('Quran Library · Quran Tracker');
     await act(() => inst.changeLanguage('ar'));
-    expect(document.title).toBe('مكتبة القرآن · Quran Tracker');
+    expect(document.title).toBe('المصحف · Quran Tracker');
   });
 
   it('links public routes to their canonical address and drops it elsewhere', () => {
@@ -65,8 +65,8 @@ describe('usePageTitle (L-09)', () => {
     act(() => setTitlePrefix('12:04 · '));
     expect(document.title).toBe('12:04 · Dashboard · Quran Tracker');
     act(() => go('/progress'));
-    expect(document.title).toBe('12:04 · My Progress · Quran Tracker');
+    expect(document.title).toBe('12:04 · Progress · Quran Tracker');
     act(() => setTitlePrefix(''));
-    expect(document.title).toBe('My Progress · Quran Tracker');
+    expect(document.title).toBe('Progress · Quran Tracker');
   });
 });

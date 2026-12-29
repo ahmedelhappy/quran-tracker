@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
+import { useFmtNum } from '../hooks/useFmtNum';
 import { intlLocale } from '../utils/intlLocale';
 
 // "Pages memorized in all" as a line over time. It is the only thing in the app
@@ -14,6 +15,7 @@ const TICK = { fontSize: 12, fill: 'var(--color-muted)' };
 
 export default function MemorizationChart({ data }) {
   const { t, i18n } = useTranslation();
+  const fmtNum = useFmtNum();
   const isArabic = i18n.language === 'ar';
   const date = useMemo(() => {
     const locale = intlLocale(isArabic);
@@ -60,7 +62,7 @@ export default function MemorizationChart({ data }) {
             />
             <YAxis
               domain={[low, 'auto']} allowDecimals={false} orientation={isArabic ? 'right' : 'left'}
-              tick={TICK} axisLine={false} tickLine={false} width={36}
+              tick={TICK} tickFormatter={fmtNum} axisLine={false} tickLine={false} width={36}
             />
             <Tooltip
               cursor={{ stroke: 'var(--color-line-strong)', strokeWidth: 1 }}

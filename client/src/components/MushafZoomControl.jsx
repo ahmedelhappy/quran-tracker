@@ -19,7 +19,7 @@ export default function MushafZoomControl({ zoom, fmtNum, inline = false }) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef(null);
   const zoomed = level > ZOOM_MIN;
-  const pct = t('library.zoom.percent', { n: fmtNum(Math.round(level * 100)) });
+  const pct = t('common.percent', { n: fmtNum(Math.round(level * 100)) });
 
   // Closes the way the reader's other menus do: a press anywhere else (capture
   // phase, never swallowed), or Escape — which it takes, so the same key doesn't

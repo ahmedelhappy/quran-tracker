@@ -434,7 +434,8 @@
     "languageNames": {
       "en": "English",
       "ar": "Arabic"
-    }
+    },
+    "percent": "{{n}}%"
   },
   "tooltips": {
     "themeToLight": "Switch to light mode",
@@ -772,9 +773,9 @@
     "verseAria": "Surah {{surah}}, ayah {{ayah}}",
     "verseActionsKeyHint": "Selected. Press Enter again for this verse's actions: play, tafsir, highlight and note.",
     "signedOut": {
-      "title": "Sign in to track your progress",
+      "title": "Log in to track your progress",
       "body": "Mark pages memorized, save bookmarks, and add highlights, notes and drawings.",
-      "signIn": "Sign in",
+      "signIn": "Log in",
       "register": "Create an account"
     },
     "zoom": {
@@ -783,8 +784,7 @@
       "toggleZoomed": "Zoom: {{pct}}. Scroll, or hold Space and drag, to move around",
       "in": "Zoom in",
       "out": "Zoom out",
-      "fit": "Fit the page",
-      "percent": "{{n}}%"
+      "fit": "Fit the page"
     },
     "selfTest": {
       "label": "Test yourself",
@@ -864,7 +864,7 @@
     "loadFailed": "Couldn't load your list.",
     "sessionUnverified": "Your list will show once your session has been checked.",
     "full": "Your list is full (200 items). Delete or clear some to add more.",
-    "localNote": "Saved in this browser only. Sign in to keep it on all your devices."
+    "localNote": "Saved in this browser only. Log in to keep it on all your devices."
   },
   "timer": {
     "title": "Timer",
@@ -1063,7 +1063,7 @@
     "DRAWING_TOO_LARGE": "This page's drawing is too large. Erase some strokes.",
     "ONBOARDING_PARTIAL": "Saving stopped part-way, so some of your pages may already be marked memorized. Send the same selection again to finish, or correct the pages later in Settings.",
     "RATE_LIMITED": "Too many requests. Please slow down and try again shortly.",
-    "SESSION_EXPIRED": "Your session has expired. Please sign in again.",
+    "SESSION_EXPIRED": "Your session has expired. Please log in again.",
     "TIMEOUT": "The server is taking too long to answer. Please try again in a moment.",
     "NETWORK": "Couldn't reach the server. Check your connection and try again.",
     "RESET_TOKEN_INVALID": "This reset link is invalid or has expired. Ask for a new one.",
@@ -1074,11 +1074,11 @@
     "home": "Quran Tracker — memorize the Quran, page by page",
     "about": "About",
     "library": "Quran Library",
-    "login": "Sign in",
+    "login": "Log in",
     "register": "Create account",
     "dashboard": "Dashboard",
     "onboarding": "Set up your plan",
-    "progress": "My Progress",
+    "progress": "Progress",
     "settings": "Settings",
     "leaderboard": "Leaderboard",
     "forgotPassword": "Forgot password",

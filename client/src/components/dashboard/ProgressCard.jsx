@@ -5,6 +5,7 @@ import Card from '../ui/Card';
 import ProgressBar from '../ui/ProgressBar';
 import Skeleton from '../ui/Skeleton';
 import InfoHint from '../InfoHint';
+import { useFmtNum } from '../../hooks/useFmtNum';
 import { round1 } from '../../utils/formatNumber';
 
 const TOTAL_PAGES = 604;
@@ -14,6 +15,7 @@ const TOTAL_PAGES = 604;
 // /progress. `total` is null until the plan has loaded, and when it could not.
 export default function ProgressCard({ loading, total, juzList, hard, className = '' }) {
   const { t } = useTranslation();
+  const fmtNum = useFmtNum();
   // The plan's own error says what went wrong; a card of dashes would only repeat it.
   if (!loading && total == null) return null;
   // Nearest to finished, whichever end of the mushaf the reader started from.
@@ -37,7 +39,7 @@ export default function ProgressCard({ loading, total, juzList, hard, className 
       ) : (
         <>
           <p className="flex items-baseline gap-1.5">
-            <span className="text-[28px] leading-none font-semibold text-ink tabular-nums">{round1(total)}</span>
+            <span className="text-[28px] leading-none font-semibold text-ink tabular-nums">{fmtNum(round1(total))}</span>
             <span className="text-sm text-muted">{t('dashboard.ofPages', { total: TOTAL_PAGES })}</span>
           </p>
           <ProgressBar className="h-2 mt-3" value={total} max={TOTAL_PAGES} label={t('dashboard.progressTitle')} />

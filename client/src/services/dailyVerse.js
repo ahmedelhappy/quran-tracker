@@ -89,7 +89,7 @@ export const getDailyVerse = async (lang) => {
   if (!data?.text) throw new Error('Empty daily verse');
 
   const source = code === 'ar'
-    ? `${data.surah.name} · ${toArabicDigits(data.numberInSurah)}`
+    ? `${data.surah.name}: ${toArabicDigits(data.numberInSurah)}`
     : `${data.surah.englishName} ${data.surah.number}:${data.numberInSurah}`;
   const verse = { text: data.text, source, lang: code };
   writeCache(day, cacheKey, verse);

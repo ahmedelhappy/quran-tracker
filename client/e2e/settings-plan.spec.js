@@ -60,8 +60,7 @@ test("without today's stats, Fixed number keeps the count already there", async 
   await page.goto('/settings?tab=memorization')
 
   await page.getByRole('radio', { name: /Fixed number/ }).check()
-  // The review count's box (0–40), not the custom daily goal's.
-  const count = page.locator('input[type="number"][max="40"]')
+  const count = page.getByRole('textbox', { name: 'pages to review a day' })
   await count.fill('12')
   await page.getByRole('radio', { name: /Relaxed/ }).check()
   await expect(count).toHaveCount(0)

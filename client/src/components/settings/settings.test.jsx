@@ -142,7 +142,7 @@ describe('Settings progress editor ranges (M-12)', () => {
         progressLoad="ready" memorizedPageNums={[]} partialPages={[]} />,
     );
     fireEvent.click(screen.getByRole('button', { name: 'onboarding.byRange' }));
-    const start = screen.getByRole('spinbutton', { name: 'onboarding.rangeStart' });
+    const start = screen.getByRole('textbox', { name: 'onboarding.rangeStart' });
     fireEvent.change(start, { target: { value: '700' } });
     const described = () => start.getAttribute('aria-describedby');
     expect(described()).toBe('page-range-error-0');

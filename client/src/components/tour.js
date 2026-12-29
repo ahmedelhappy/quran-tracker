@@ -83,7 +83,11 @@ export function startTour({ t, steps, onDone }) {
     onHighlightStarted: (el) => { rememberTourTarget(el); centerTarget(el); },
     onHighlighted: (el, _step, { driver: running }) => { tidyTourTarget(el); refreshPopover(running); },
     onDeselected: (el) => releaseTourTarget(el),
-    onPopoverRender: (popover) => tidyTourPopover(popover),
+    onPopoverRender: (popover, { state }) => {
+      // driver.js writes the counter's numbers itself, always in Western digits.
+      if (!single) popover.progress.textContent = t('tour.progress', { current: (state.activeIndex ?? 0) + 1, total: present.length });
+      tidyTourPopover(popover);
+    },
     onDestroyed: () => { onDone?.(); },
   });
   tour.drive();

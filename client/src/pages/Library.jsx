@@ -69,6 +69,7 @@ import { reportError, reportLoadFailure } from '../utils/reportError';
 import { isChunkLoadError } from '../utils/staleChunkReload';
 import { clampPage, pageFromInput, adjacentAnnotatedPage } from '../utils/readerNav';
 import { apiErrorMessage } from '../utils/apiError';
+import { joinParts } from '../utils/formatNumber';
 
 // The search box (and the matching it pulls in) loads the first time it is opened;
 // the word index it searches loads after that (services/quranSearch.js).
@@ -3870,12 +3871,11 @@ export default function Library() {
   // Every distinct surah actually on a page, in reading order — multi-surah
   // pages (e.g. the short-surah pages near the end) list them all, joined by ' · '.
   const pageSurahLabels = (pageVerses) =>
-    [...new Set((pageVerses ?? []).map((v) => v.surahNumber))].map(surahLabelFor).join(' · ');
+    joinParts([...new Set((pageVerses ?? []).map((v) => v.surahNumber))].map(surahLabelFor), isArabic);
   // Localized surah label(s) for a page (from SURAH_PAGES) — used by the hard list and
   // the phone's bar.
   const surahsForPage = (page) =>
-    [...new Set(SURAH_PAGES.filter(s => s.start <= page && page <= s.end).map(s => s.number))]
-      .map(surahLabelFor).filter(Boolean).join(' · ');
+    joinParts(SURAH_PAGES.filter(s => s.start <= page && page <= s.end).map(s => surahLabelFor(s.number)), isArabic);
   // The page in the address may still be on its way: its surahs come from the table then.
   const placeName = pagesData[0]?.page === currentPage && pagesData[0]?.verses?.length
     ? pageSurahLabels(pagesData[0].verses)
@@ -4242,27 +4242,27 @@ export default function Library() {
     ? selectedVerseAnns.some(a => a.kind === 'hard' && a.verseKey === selectedVerse.verseKey)
     : false;
   const selectedAnnoKnown = selectedVerse ? annoKnown(selectedVerse.page) : false;
-  // "Al-Baqarah 255" for any verse in the Quran, on screen or not — the repeat-range
-  // pickers and the audio bar both name verses the current page doesn't hold.
+  // "Al-Baqarah · Verse 255", for a verse on the page; ordLabel does it for any verse in
+  // the Quran, since the repeat-range pickers and the audio bar name verses the current
+  // page doesn't hold.
+  const verseRef = (verse) =>
+    joinParts([surahLabelFor(verse.surahNumber), t('library.verseLabel', { n: fmtNum(verse.ayahNumber) })], isArabic);
   const ordLabel = (ord) => {
     const v = verseOfOrd(ord);
-    return v ? `${surahLabelFor(v.surahNumber)} · ${t('library.verseLabel', { n: fmtNum(v.ayahNumber) })}` : '';
+    return v ? verseRef(v) : '';
   };
   // A one-line label for a hard-list item: page · surah (+ verse, or "whole page").
   const hardItemLabel = (h) => {
     const pageLbl = t('library.pageInfoLabel', { n: fmtNum(h.pageNumber) });
     if (h.verseKey) {
       const [s, a] = h.verseKey.split(':').map(Number);
-      return `${pageLbl} · ${surahLabelFor(s)} ${t('library.verseLabel', { n: fmtNum(a) })}`;
+      return joinParts([pageLbl, `${surahLabelFor(s)} ${t('library.verseLabel', { n: fmtNum(a) })}`], isArabic);
     }
-    return `${pageLbl} · ${surahsForPage(h.pageNumber) || t('library.annotations.wholePage')}`;
+    return joinParts([pageLbl, surahsForPage(h.pageNumber) || t('library.annotations.wholePage')], isArabic);
   };
   // Reuse the shared 7-step method strings (also powering HowToMemorizeModal).
   const methodSteps = t('howTo.steps', { returnObjects: true });
   const stepList = Array.isArray(methodSteps) ? methodSteps : [];
-
-  const verseRef = (verse) =>
-    `${surahLabelFor(verse.surahNumber)} · ${t('library.verseLabel', { n: fmtNum(verse.ayahNumber) })}`;
 
   // One mushaf page as a card (single, or either half of a spread): the surah and
   // Juz above the text and the page number below it, like the print. `slot` is a
@@ -4718,7 +4718,7 @@ export default function Library() {
                 player={player}
                 onSettings={() => setSheet('audio')}
                 repeating={repeatMode !== 'off'}
-                place={`${placeName} · ${fmtNum(currentPage)}`}
+                place={joinParts([placeName, fmtNum(currentPage)], isArabic)}
                 placeLabel={t('library.search.goTo')}
                 onPlace={() => setSheet('goto')}
                 onNext={goNext}
