@@ -16,24 +16,15 @@ export function PageHead({ surah, juz, bookmarked, tools, pencilRef, fmtNum }) {
   const { t } = useTranslation();
   const stop = (fn) => (e) => { e.stopPropagation(); fn(); };
   return (
-    <div className="flex items-center justify-between gap-2 min-h-8 mb-1 px-1.5 text-caption font-medium text-review-ink select-none" dir="rtl">
+    <div className="flex items-center justify-between gap-2 min-h-8 mb-1 px-2 text-caption font-medium text-review-ink select-none" dir="rtl">
       <span className="min-w-0 flex items-center gap-1.5">
         {bookmarked && <FiBookmark className="w-3.5 h-3.5 shrink-0 text-brand-ink fill-current" role="img" aria-label={t('library.bookmarks.marked')} />}
         <span className="truncate">{surah}</span>
       </span>
+      {/* The Juz in the corner, as in print; the tools on its inner side. */}
       <span className="shrink-0 flex items-center gap-1">
-        {t('library.juzInfoLabel', { n: fmtNum(juz) })}
         {tools && (
           <>
-            <IconButton
-              size="sm"
-              className={TOOL}
-              icon={tools.visible ? FiEye : FiEyeOff}
-              iconClassName="w-4 h-4"
-              label={t(tools.visible ? 'library.annotations.hideAll' : 'library.annotations.showAll')}
-              onClick={stop(tools.onVisible)}
-              disabled={tools.drawing}
-            />
             <IconButton
               ref={pencilRef}
               size="sm"
@@ -47,8 +38,18 @@ export function PageHead({ surah, juz, bookmarked, tools, pencilRef, fmtNum }) {
               onClick={stop(tools.onDraw)}
               disabled={tools.disabled}
             />
+            <IconButton
+              size="sm"
+              className={TOOL}
+              icon={tools.visible ? FiEye : FiEyeOff}
+              iconClassName="w-4 h-4"
+              label={t(tools.visible ? 'library.annotations.hideAll' : 'library.annotations.showAll')}
+              onClick={stop(tools.onVisible)}
+              disabled={tools.drawing}
+            />
           </>
         )}
+        <span className={tools ? 'ms-1' : ''}>{t('library.juzInfoLabel', { n: fmtNum(juz) })}</span>
       </span>
     </div>
   );

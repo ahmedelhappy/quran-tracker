@@ -84,7 +84,7 @@ function Calendar({ byDate }) {
             <span key={d} className="self-center text-xs leading-none text-muted" aria-hidden="true">{i % 2 === 0 && i < 6 ? t(`plan.day${d}`) : ''}</span>
           ))}
           {weeks.flat().map((day, i) => (day
-            ? <span key={day.date} data-date={day.date} data-count={day.count} className={`aspect-square rounded-[3px] ${picked?.date === day.date ? 'outline-2 outline-ink' : ''}`} style={LEVELS[levelOf(day.count)]} />
+            ? <span key={day.date} data-date={day.date} data-count={day.count} className={`forced-color-adjust-none aspect-square rounded-[3px] ${picked?.date === day.date ? 'outline-2 outline-ink' : ''}`} style={LEVELS[levelOf(day.count)]} />
             : <span key={`later-${i}`} />))}
         </div>
       </div>
@@ -104,7 +104,7 @@ function Calendar({ byDate }) {
         </div>
         <div className="flex items-center gap-1 shrink-0" aria-hidden="true">
           <span className="me-1">{t('progress.less')}</span>
-          {LEVELS.map((style, i) => <span key={i} className="w-3 h-3 rounded-[3px]" style={style} />)}
+          {LEVELS.map((style, i) => <span key={i} className="forced-color-adjust-none w-3 h-3 rounded-[3px]" style={style} />)}
           <span className="ms-1">{t('progress.more')}</span>
         </div>
       </div>

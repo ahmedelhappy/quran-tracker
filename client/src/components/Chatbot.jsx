@@ -59,9 +59,8 @@ export default function Chatbot() {
   });
 
   useEffect(() => {
-    if (open) {
-      bottomRef.current?.scrollIntoView({ block: 'nearest' });
-    }
+    // Down to what was said last; a conversation not yet begun starts from its top.
+    if (open && messages.length > 1) bottomRef.current?.scrollIntoView({ block: 'nearest' });
   }, [messages, open]);
 
   // Prompts offered when the conversation is empty (only the welcome message shown):

@@ -86,7 +86,11 @@ export function startTour({ t, steps, onDone }) {
     onPopoverRender: (popover, { state }) => {
       // driver.js writes the counter's numbers itself, always in Western digits.
       if (!single) popover.progress.textContent = t('tour.progress', { current: (state.activeIndex ?? 0) + 1, total: present.length });
+      popover.closeButton.setAttribute('aria-label', t('common.close')); // "Close" in every language otherwise
       tidyTourPopover(popover);
+      // driver.js puts focus on the first button, which is Close: Enter, pressed to go
+      // on, ended the tour. It goes to the button that goes on.
+      requestAnimationFrame(() => popover.nextButton.focus({ preventScroll: true }));
     },
     onDestroyed: () => { onDone?.(); },
   });

@@ -27,7 +27,8 @@ const CheckButton = ({ label, done, busy, disabled, onClick }) => (
               : 'border-field text-transparent group-hover/check:border-brand-ink group-hover/check:text-brand-ink'
         }`}
       >
-        {!busy && <FiCheck className="w-3.5 h-3.5" strokeWidth={3} />}
+        {/* High-contrast themes paint a transparent mark like any other. */}
+        {!busy && <FiCheck className={`w-3.5 h-3.5 ${done ? '' : 'forced-colors:opacity-0'}`} strokeWidth={3} />}
       </span>
     </button>
   </Tooltip>

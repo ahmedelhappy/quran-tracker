@@ -10,7 +10,7 @@ export default function ProgressBar({ value, max = 100, label, text, className =
       aria-valuemax={max}
       aria-valuenow={Math.min(max, Math.max(0, value))}
       aria-valuetext={text}
-      className={`w-full rounded-full bg-sunken overflow-hidden ${className}`}
+      className={`w-full rounded-full bg-sunken overflow-hidden forced-color-adjust-none ${className}`}
     >
       <div className="h-full rounded-full bg-brand transition-[width] duration-300" style={{ width: `${pct}%` }} />
     </div>

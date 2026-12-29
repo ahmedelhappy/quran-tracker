@@ -43,7 +43,7 @@ export default function DrawTools({ docked = false, tool, onTool, color, onColor
     >
       {INK_COLORS.map(({ key, cls, labelKey }) => (
         <IconButton key={key} size="sm" className={docked ? 'w-full!' : ''} label={t(labelKey)} aria-pressed={color === key} onClick={() => onColor(key)}>
-          <span aria-hidden="true" className={`w-5 h-5 rounded-full border border-black/10 dark:border-white/25 ${cls} ${color === key ? 'outline-2 outline-offset-2 outline-brand-ink' : ''}`} />
+          <span aria-hidden="true" className={`forced-color-adjust-none w-5 h-5 rounded-full border border-black/10 dark:border-white/25 ${cls} ${color === key ? 'outline-2 outline-offset-2 outline-brand-ink' : ''}`} />
         </IconButton>
       ))}
     </div>

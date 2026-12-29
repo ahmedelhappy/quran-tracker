@@ -14,7 +14,15 @@ export default function Summary({ loading, total, percentage, juzComplete, surah
   const { t, i18n } = useTranslation();
   const fmtNum = useFmtNum();
   if (loading) {
-    return <Card><div className="space-y-4"><Skeleton className="h-10 w-48" /><Skeleton className="h-3 w-full" /><Skeleton className="h-12 w-full" /></div></Card>;
+    // Line for line what comes, so nothing under it moves.
+    return (
+      <Card>
+        <Skeleton className="h-9 w-48" />
+        <Skeleton className="mt-4 h-3 w-full" />
+        <Skeleton className="mt-5 h-11 w-full" />
+        <Skeleton className="mt-4 h-5 w-56" />
+      </Card>
+    );
   }
   const done = estimate?.remainingPages === 0;
   const finish = !done && !paused && estimate?.finishOn

@@ -92,7 +92,7 @@ export default function Settings() {
   }, [editRequested, progressLoad]);
 
   return (
-    <PageShell width="max-w-3xl" bottomBar>
+    <PageShell width="max-w-3xl">
       <PageHeader title={t('settings.title')} />
       <Segmented
         full

@@ -19,6 +19,8 @@ const LOOK = {
 };
 const lookOf = (share) => (share >= 1 ? 'all' : share > 0 ? 'part' : 'none');
 
+const JUZ_GRID = 'grid gap-2 grid-cols-5 min-[360px]:grid-cols-6 sm:grid-cols-10';
+
 // What is memorized and what is not, by Juz, surah or page. Every piece opens its
 // place in the mushaf; changing what counts as memorized is the editor's work.
 export default function ProgressMap({ loading, memorizedPages = [], partialPages = [], onEdit, canEdit }) {
@@ -63,16 +65,18 @@ export default function ProgressMap({ loading, memorizedPages = [], partialPages
           { value: 'page', label: t('progress.byPage') },
         ]}
       />
-      {loading ? <Skeleton className="h-52 w-full" /> : (
+      {loading ? (
+        <div className={JUZ_GRID}>{JUZ_RANGES.map(({ juz: n }) => <Skeleton key={n} className="aspect-square" />)}</div>
+      ) : (
         <>
           {view === 'juz' && (
-            <ul className="grid gap-2 grid-cols-5 min-[360px]:grid-cols-6 sm:grid-cols-10">
+            <ul className={JUZ_GRID}>
               {juz.map(({ n, start, share }) => (
                 <li key={n}>
                   <Link
                     to={`/library?page=${start}`}
                     aria-label={nameOf(t('common.juzN', { n }), share)}
-                    className={`aspect-square rounded-xl border flex flex-col items-center justify-center gap-0.5 text-sm font-semibold tabular-nums transition-colors ${LOOK[lookOf(share)]}`}
+                    className={`forced-color-adjust-none aspect-square rounded-xl border flex flex-col items-center justify-center gap-0.5 text-sm font-semibold tabular-nums transition-colors ${LOOK[lookOf(share)]}`}
                   >
                     <span>{fmtNum(n)}</span>
                     {lookOf(share) === 'part' && <>{' '}<span className="text-xs leading-none font-medium" aria-hidden="true">{t('common.percent', { n: percent(share) })}</span></>}
@@ -91,11 +95,11 @@ export default function ProgressMap({ loading, memorizedPages = [], partialPages
                     <Link
                       to={`/library?page=${start}`}
                       aria-label={nameOf(`${fmtNum(number)} ${isArabic ? arabic : name}`, share)}
-                      className={`min-h-11 h-full px-3 py-2 rounded-xl border flex items-center gap-2 transition-colors ${LOOK[lookOf(share)]}`}
+                      className={`forced-color-adjust-none min-h-11 h-full px-3 py-2 rounded-xl border flex items-center gap-2 transition-colors ${LOOK[lookOf(share)]}`}
                     >
-                      <span className="w-6 shrink-0 text-caption tabular-nums opacity-80">{fmtNum(number)}</span>{' '}
+                      <span className="w-6 shrink-0 text-caption tabular-nums">{fmtNum(number)}</span>{' '}
                       <span className="grow min-w-0 text-sm font-medium leading-tight wrap-break-word">{isArabic ? arabic : name}</span>
-                      {lookOf(share) === 'part' && <>{' '}<span className="text-[0.75rem] font-medium tabular-nums" aria-hidden="true">{t('common.percent', { n: percent(share) })}</span></>}
+                      {lookOf(share) === 'part' && <>{' '}<span className="text-xs font-medium tabular-nums" aria-hidden="true">{t('common.percent', { n: percent(share) })}</span></>}
                     </Link>
                   </li>
                 ))}
@@ -118,7 +122,7 @@ export default function ProgressMap({ loading, memorizedPages = [], partialPages
                     className="-mx-2 px-2 min-h-9 pointer-coarse:min-h-11 rounded-lg flex items-center gap-3 hover:bg-subtle"
                   >
                     <span className="w-14 shrink-0 text-sm text-ink-2 tabular-nums">{t('common.juzN', { n })}</span>
-                    <span className="grow flex gap-[2px]" aria-hidden="true">
+                    <span className="grow flex gap-[2px] forced-color-adjust-none" aria-hidden="true">
                       {pages.map(({ page, share: s }) => (
                         <span
                           key={page}
@@ -132,20 +136,19 @@ export default function ProgressMap({ loading, memorizedPages = [], partialPages
               ))}
             </ul>
           )}
-
-          <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-caption text-muted">
-            {[
-              ['bg-brand', t('settings.legend.all')],
-              [view === 'page' ? 'bg-review' : 'bg-review-soft border border-review-line', t('settings.legend.part')],
-              [view === 'page' ? 'bg-sunken' : 'bg-surface border border-line-strong', t('progress.notYet')],
-            ].map(([swatch, text]) => (
-              <span key={text} className="inline-flex items-center gap-1.5">
-                <span className={`w-3.5 h-3.5 rounded ${swatch}`} aria-hidden="true" />{text}
-              </span>
-            ))}
-          </div>
         </>
       )}
+      <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-caption text-muted">
+        {[
+          ['bg-brand', t('settings.legend.all')],
+          [view === 'page' ? 'bg-review' : 'bg-review-soft border border-review-line', t('settings.legend.part')],
+          [view === 'page' ? 'bg-sunken' : 'bg-surface border border-line-strong', t('progress.notYet')],
+        ].map(([swatch, text]) => (
+          <span key={text} className="inline-flex items-center gap-1.5">
+            <span className={`w-3.5 h-3.5 rounded forced-color-adjust-none ${swatch}`} aria-hidden="true" />{text}
+          </span>
+        ))}
+      </div>
     </Card>
   );
 }

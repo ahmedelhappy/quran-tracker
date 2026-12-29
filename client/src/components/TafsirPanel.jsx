@@ -293,7 +293,7 @@ export default function TafsirPanel({
                           the same text for every verse in it. Say so, rather than
                           let it look as though the wrong verse loaded. */}
                       {run && (
-                        <p data-testid="tafsir-run" dir={isArabic ? 'rtl' : 'ltr'} className="rounded-xl bg-review-soft px-3.5 py-2.5 text-caption text-review-ink">
+                        <p data-testid="tafsir-run" dir={isArabic ? 'rtl' : 'ltr'} className="rounded-xl bg-subtle px-3.5 py-2.5 text-caption text-ink-2">
                           {t('library.tafsirCovers', { from: fmtNum(run.from), to: fmtNum(run.to) })}
                         </p>
                       )}

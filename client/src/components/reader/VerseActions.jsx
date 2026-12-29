@@ -24,7 +24,7 @@ function Swatches({ colors, onColor, disabled, size = 'w-6 h-6 pointer-coarse:w-
       <IconButton key={key} size="sm" label={label} aria-pressed={pressed(cover)} data-cover={cover} disabled={disabled} onClick={() => onColor(key)}>
         <span
           aria-hidden="true"
-          className={`${size} rounded-full border border-black/10 ${cls} ${
+          className={`forced-color-adjust-none ${size} rounded-full border border-black/10 ${cls} ${
             cover === 'all' ? 'outline-2 outline-offset-2 outline-brand-ink' : cover === 'some' ? 'outline-2 outline-dashed outline-offset-2 outline-brand-ink' : ''}`}
         />
       </IconButton>

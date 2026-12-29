@@ -26,7 +26,7 @@ const MODES = [
   { mode: 'rub',   labelKey: 'onboarding.byQuarterHizb' },
 ];
 
-const TILE = 'border cursor-pointer transition-colors touch-pan-y select-none';
+const TILE = 'border cursor-pointer transition-colors touch-pan-y select-none forced-color-adjust-none';
 const TILE_FULL = 'bg-brand text-white border-brand';
 const TILE_REMOVED = 'bg-danger-soft border-danger-line text-danger-ink';
 const TILE_PARTIAL = 'bg-review-soft border-review-line text-review-ink';

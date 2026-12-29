@@ -6,7 +6,7 @@
 export const TOUCH = 'pointer-coarse:min-h-11 pointer-coarse:min-w-11';
 
 const BUTTON_BASE =
-  'inline-flex items-center justify-center font-semibold rounded-xl whitespace-nowrap select-none transition-colors ' +
+  'inline-flex items-center justify-center font-semibold rounded-xl whitespace-nowrap select-none transition-colors forced-colors:border ' +
   'disabled:opacity-50 disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:cursor-not-allowed';
 const BUTTON_SIZE = {
   sm: 'h-9 px-3 text-caption gap-1.5 pointer-coarse:h-11',

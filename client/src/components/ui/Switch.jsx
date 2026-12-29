@@ -25,7 +25,7 @@ export default function Switch({ checked, onChange, label, description, quiet = 
         aria-describedby={description ? `${id}-desc` : undefined}
         disabled={disabled}
         onClick={() => onChange(!checked)}
-        className="group relative inline-flex items-center justify-center shrink-0 h-8 w-12 pointer-coarse:h-11 disabled:opacity-50"
+        className="group relative inline-flex items-center justify-center shrink-0 h-8 w-12 pointer-coarse:h-11 disabled:opacity-50 forced-color-adjust-none"
       >
         {/* The track is drawn inside a taller button, so the target is bigger
             than the picture. On is a filled track AND a moved knob. */}

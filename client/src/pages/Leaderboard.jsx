@@ -160,7 +160,7 @@ export default function Leaderboard() {
       {error && !loading ? <ErrorNotice onRetry={load} message={error === 'content' ? t('common.loadFailedContent') : undefined} /> : (
         <Card padded={false} className="overflow-hidden">
           {loading ? (
-            <div className="p-4 sm:p-6 space-y-3">{Array.from({ length: 6 }, (_, i) => <Skeleton key={i} className="h-10 w-full" />)}</div>
+            <div className="p-4 sm:p-6 space-y-3">{Array.from({ length: 10 }, (_, i) => <Skeleton key={i} className="h-10 w-full" />)}</div>
           ) : entries.length === 0 ? (
             <EmptyState icon={FiAward} title={t(period === 'week' ? 'leaderboard.emptyWeek' : 'leaderboard.empty')} text={t('leaderboard.emptyHint')} />
           ) : (
