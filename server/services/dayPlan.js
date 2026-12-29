@@ -35,13 +35,14 @@ const recentReviewLimit = (user) =>
   user.recentReviewCount ?? Math.max(3, Math.min(Math.ceil(user.dailyNewPages * 3), 6));
 
 // How many new items `date` holds, counted from the day the plan started so that a
-// goal like 1.5 gives 2, 1, 2, 1 … A half-page plan always gives one: that item is
-// half a page of verses, so two active days make one page.
+// goal like 1.5 gives 2, 1, 2, 1 … It counts calendar days, not times 24 hours: the
+// number of a day must not change at the hour the plan was started. A half-page plan
+// always gives one: that item is half a page of verses, so two active days make one page.
 const newPageTarget = (user, date, isHafiz) => {
   if (isHafiz || user.pauseNewMemorization) return 0;
   const goal = user.dailyNewPages;
   if (goal < 1) return 1;
-  const day = Math.floor((date - planStart(user)) / MS_PER_DAY);
+  const day = (startOfDay(date) - startOfDay(planStart(user))) / MS_PER_DAY;
   return Math.max(0, Math.ceil(goal * (day + 1)) - Math.ceil(goal * day));
 };
 
