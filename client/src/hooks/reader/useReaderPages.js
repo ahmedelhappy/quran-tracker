@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { useSearchParams } from 'react-router-dom';
 import { clampPage, pageFromInput, TOTAL_PAGES } from '../../utils/readerNav';
 import { storage } from '../../utils/safeStorage';
+import { useLatest } from '../useLatest';
 import { useStored } from '../useStored';
 
 const isOdd = (n) => n % 2 === 1;
@@ -15,6 +16,17 @@ const lastOpenedPage = () => {
 export function useReaderPages({ isWide }) {
   const [searchParams, setSearchParams] = useSearchParams();
   const currentPage = clampPage(searchParams.get('page') ?? 1);
+  // Only the page changes; the rest of the address stays. (Dropping it lost the ?tour=1 that
+  // Settings sends the reader here with, and the tour never started.)
+  //
+  // react-router's setter is a new function after every change of the address. Whatever depends on
+  // it would run again at every turn, as asking the server for the memorized pages did.
+  const setParamsRef = useLatest(setSearchParams);
+  const showPage = useCallback((page) => {
+    const params = new URLSearchParams(window.location.search);
+    params.set('page', page);
+    setParamsRef.current(params, { replace: true });
+  }, [setParamsRef]);
 
   // A two-page spread needs width, so it is only honoured on large screens. It is anchored to
   // its right-hand page, which is the odd one.
@@ -36,13 +48,9 @@ export function useReaderPages({ isWide }) {
   const landOn = useCallback((page) => {
     if (landedRef.current) return;
     landedRef.current = true;
-    // The rest of the address stays: dropping it lost the ?tour=1 that Settings sends the reader
-    // here with, and the tour never started.
-    const params = new URLSearchParams(window.location.search);
-    params.set('page', page);
-    setSearchParams(params, { replace: true });
+    showPage(page);
     setLanded(true);
-  }, [setSearchParams]);
+  }, [showPage]);
   // Read at the first render, before anything can write it.
   const [openedLast] = useState(lastOpenedPage);
   useEffect(() => { if (openedLast) landOn(openedLast); }, [openedLast, landOn]);
@@ -69,9 +77,9 @@ export function useReaderPages({ isWide }) {
     if (page === from) return false;
     setTurnDir(page > from ? 'fwd' : 'back');
     askedRef.current = page === shownRef.current ? null : page;
-    setSearchParams({ page: String(page) }, { replace: true });
+    showPage(page);
     return true;
-  }, [twoPage, setSearchParams]);
+  }, [twoPage, showPage]);
 
   // For a right-to-left book: "next" is always the higher page, whatever the interface language.
   const pageStep = twoPage ? 2 : 1;
@@ -81,9 +89,7 @@ export function useReaderPages({ isWide }) {
   const setViewMode = (mode) => {
     setView(mode);
     // Onto the odd page, so the new spread pairs correctly.
-    if (mode === 'double' && isWide && !isOdd(currentPage)) {
-      setSearchParams({ page: String(currentPage - 1) }, { replace: true });
-    }
+    if (mode === 'double' && isWide && !isOdd(currentPage)) showPage(currentPage - 1);
   };
 
   // The half of a spread the reader last used: marks and bookmarks go there. A turn starts again

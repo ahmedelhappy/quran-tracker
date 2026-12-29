@@ -75,6 +75,15 @@ describe('useReaderPages', () => {
       localStorage.setItem('mushafView', 'double');
       expect(open('/library?page=50', { isWide: false }).current.visiblePages).toEqual([50]);
     });
+
+    it('hands out the same functions after a turn, so that nothing that uses them runs again', async () => {
+      const nav = open('/library?page=50');
+      const { landOn, goToPage } = nav.current;
+      act(() => { goToPage(51); });
+      await waitFor(() => expect(nav.current.currentPage).toBe(51));
+      expect(nav.current.landOn).toBe(landOn);
+      expect(nav.current.goToPage).toBe(goToPage);
+    });
   });
 
   it('the half of a spread that was used last counts until the page turns', async () => {
