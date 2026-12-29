@@ -53,7 +53,7 @@ test('a verse is selected, its actions opened and put away, and the page turned,
 
   const anchor = page.locator('.mushaf-word[role="button"][data-verse-key="3:2"]')
   await expect(anchor).toBeVisible()
-  await expect(anchor).toHaveAccessibleName('Surah Aal-Imran, ayah 2')
+  await expect(anchor).toHaveAccessibleName('Surah Aal-Imran, verse 2')
   // The glyphs are private-use codepoints: none of them is exposed.
   await expect(page.locator('.mushaf-word > span:not([aria-hidden="true"])')).toHaveCount(0)
 

@@ -4,7 +4,7 @@ import DayPicker from '../ui/DayPicker';
 
 // The days with a plan. What is kept is the other ones (`offDays`, JavaScript day
 // numbers); at least one day stays on.
-export default function PractiseDays({ offDays, onChange }) {
+export default function PracticeDays({ offDays, onChange }) {
   const { t, i18n } = useTranslation();
   const toggle = (day) => {
     if (offDays.includes(day)) onChange(offDays.filter((d) => d !== day));

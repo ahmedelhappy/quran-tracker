@@ -12,7 +12,7 @@ import Logo from '../components/Logo';
 import LanguageToggle from '../components/LanguageToggle';
 import MemorizedUnitPicker from '../components/MemorizedUnitPicker';
 import PagesPerDay from '../components/plan/PagesPerDay';
-import PractiseDays from '../components/plan/PractiseDays';
+import PracticeDays from '../components/plan/PracticeDays';
 import ReviewPace from '../components/plan/ReviewPace';
 import StartFrom from '../components/plan/StartFrom';
 import Button from '../components/ui/Button';
@@ -170,7 +170,7 @@ export default function Onboarding() {
               <PagesPerDay value={dailyPages} onChange={setDailyPages} />
               <p role="status" className="mt-4 text-ui text-ink-2">{finishText && t('onboarding.finishAt', { finish: finishText })}</p>
             </Card>
-            <Card title={t('plan.daysTitle')}><PractiseDays offDays={offDays} onChange={setOffDays} /></Card>
+            <Card title={t('plan.daysTitle')}><PracticeDays offDays={offDays} onChange={setOffDays} /></Card>
             <Card title={t('plan.startTitle')}><StartFrom {...start} onChange={setStart} /></Card>
           </div>
         )}

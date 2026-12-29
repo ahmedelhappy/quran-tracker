@@ -62,7 +62,7 @@ test('a forgotten password is reset from the emailed link, and only the new one 
   await page.getByLabel('Email').fill(account.email)
   await page.getByLabel('Password', { exact: true }).fill(account.password)
   await page.getByRole('button', { name: 'Log In' }).click()
-  await expect(page.locator('#login-error')).toHaveText('Invalid email or password')
+  await expect(page.locator('#login-error')).toHaveText('Wrong email or password.')
   // …the new one does.
   await page.getByLabel('Password', { exact: true }).fill(newPassword)
   await page.getByRole('button', { name: 'Log In' }).click()

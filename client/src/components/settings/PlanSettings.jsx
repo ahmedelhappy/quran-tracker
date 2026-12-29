@@ -8,7 +8,7 @@ import { JUZ_RANGES } from '../../data/juzRanges';
 import { SURAH_PAGES } from '../../data/surahPages';
 import ErrorNotice from '../ErrorNotice';
 import PagesPerDay from '../plan/PagesPerDay';
-import PractiseDays from '../plan/PractiseDays';
+import PracticeDays from '../plan/PracticeDays';
 import ReviewPace from '../plan/ReviewPace';
 import StartFrom from '../plan/StartFrom';
 import UnitSelect from '../plan/UnitSelect';
@@ -169,7 +169,7 @@ export default function PlanSettings({ progressLoad, onRetryLoad, onEditProgress
       </Card>
 
       <Card title={t('plan.daysTitle')} hint={t('settings.daysHint')}>
-        <PractiseDays offDays={plan.offDays} onChange={(offDays) => set({ offDays })} />
+        <PracticeDays offDays={plan.offDays} onChange={(offDays) => set({ offDays })} />
       </Card>
 
       <Card title={t('plan.reviewTitle')} hint={t('plan.reviewHint')}>
