@@ -105,9 +105,9 @@ const Row = ({ entry, showStreak }) => {
       </td>
       {/* A row is about a person, so the name heads it. */}
       <th scope="row" className="py-2.5 px-2 text-start font-medium text-ink max-w-0 w-full">
-        <span className="flex items-center gap-2 min-w-0">
+        <span className="flex flex-wrap items-center gap-x-2 min-w-0">
           {/* Isolated, so "Bilal K." keeps its full stop at its end in Arabic. */}
-          <bdi className="truncate">{entry.displayName}</bdi>
+          <bdi className="min-w-0 wrap-break-word leading-snug">{entry.displayName}</bdi>
           {entry.isMe && <span className="shrink-0 text-caption font-semibold text-brand-ink">{t('leaderboard.you')}</span>}
         </span>
       </th>

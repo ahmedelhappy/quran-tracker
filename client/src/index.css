@@ -125,6 +125,16 @@
 /* Scrollbar: thin and neutral, so it never reads as part of the design. */
 * { scrollbar-width: thin; scrollbar-color: var(--color-line-strong) transparent; }
 
+/* A line cut short with an ellipsis is cut at its end, never at its foot: Arabic hangs
+   letters (ي, ع, ج) lower than the line, and hiding what overflows took their tails
+   off. (`clip` hides one direction alone; unlike `hidden` it does not let a flex item
+   shrink by itself, hence the min-width.) */
+.truncate {
+  overflow-x: clip;
+  overflow-y: visible;
+  min-width: 0;
+}
+
 /* The chevron of a <select> (selectCls): at the end of the line in either
    direction, in a grey that reads on both themes' fields. */
 .select-chevron {
@@ -132,6 +142,7 @@
   background-repeat: no-repeat;
   background-size: 16px;
   background-position: right 12px center;
+  text-overflow: ellipsis;
 }
 [dir='rtl'] .select-chevron { background-position: left 12px center; }
 

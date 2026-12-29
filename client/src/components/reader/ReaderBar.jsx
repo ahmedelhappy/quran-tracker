@@ -10,7 +10,7 @@ import IconButton from '../ui/IconButton';
 // or these, the recitation and the way around.
 
 // `player`: { playing, buffering, active, disabled, atStart, atEnd, status, detail,
-// failed, onToggle, onPrev, onNext, onRetry, onStop }.
+// counting, failed, onToggle, onPrev, onNext, onRetry, onStop }.
 function Transport({ player }) {
   const { t } = useTranslation();
   const { playing, buffering, disabled } = player;
@@ -42,8 +42,9 @@ function PlayStatus({ player }) {
           {t('library.audioError')}{' '}
           <button type="button" onClick={player.onRetry} className={`relative min-h-6 font-semibold underline underline-offset-2 ${REACH}`}>{t('common.retry')}</button>
         </p>
-      ) : <p className="truncate text-sm font-medium text-ink">{player.status}</p>}
-      <p data-testid="repeat-progress" className="truncate text-caption text-muted">{player.detail}</p>
+      ) : <p className="truncate max-[360px]:whitespace-normal max-[360px]:line-clamp-2 text-sm font-medium text-ink">{player.status}</p>}
+      {/* How far a passage has come is worth a second line; a reciter's name is not. */}
+      <p data-testid="repeat-progress" className={`text-caption text-muted ${player.counting ? '' : 'truncate'}`}>{player.detail}</p>
     </div>
   );
 }
@@ -68,7 +69,8 @@ export function WideBar({ player, settings, zoom, fmtNum, panelOpen, onPanel, on
 }
 
 // A phone's: the page and the way to turn it, with a line for the recitation above
-// it only while there is one.
+// it only while there is one. `place`: { name, page, separator }; a long surah name is
+// cut short, the page's number never.
 export function CompactBar({ player, onSettings, repeating, place, placeLabel, onPlace, onNext, onPrev, atLast, atFirst, onTools }) {
   const { t } = useTranslation();
   return (
@@ -93,7 +95,10 @@ export function CompactBar({ player, onSettings, repeating, place, placeLabel, o
             className="grow min-w-0 h-11 px-2 rounded-xl flex items-center justify-center gap-1.5 text-sm font-semibold text-ink hover:bg-subtle"
           >
             <span className="sr-only">{placeLabel}</span>
-            <bdi className="truncate">{place}</bdi>
+            <bdi className="min-w-0 flex">
+              <span className="truncate">{place.name}</span>
+              <span className="shrink-0 whitespace-pre">{place.name ? place.separator : ''}{place.page}</span>
+            </bdi>
             <FiChevronUp className="w-4 h-4 shrink-0 text-muted" aria-hidden="true" />
           </button>
           <IconButton size="lg" icon={FiChevronRight} label={t('library.prevPage')} tooltip={null} onClick={onPrev} disabled={atFirst} />

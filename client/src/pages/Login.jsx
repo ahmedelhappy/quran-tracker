@@ -59,7 +59,7 @@ const Login = () => {
           id="password"
           label={t('auth.password')}
           aside={resetAvailable === true && (
-            <Link to="/forgot-password" state={{ email: form.email }} className="inline-flex items-center min-h-6 text-sm font-medium text-brand-ink hover:underline underline-offset-4">
+            <Link to="/forgot-password" state={{ email: form.email }} className="relative inline-flex items-center min-h-6 text-sm font-medium text-brand-ink hover:underline underline-offset-4 pointer-coarse:before:absolute pointer-coarse:before:-inset-x-2 pointer-coarse:before:-top-4 pointer-coarse:before:-bottom-1 pointer-coarse:before:content-['']">
               {t('auth.forgotPasswordLink')}
             </Link>
           )}

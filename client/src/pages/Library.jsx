@@ -69,7 +69,7 @@ import { reportError, reportLoadFailure } from '../utils/reportError';
 import { isChunkLoadError } from '../utils/staleChunkReload';
 import { clampPage, pageFromInput, adjacentAnnotatedPage } from '../utils/readerNav';
 import { apiErrorMessage } from '../utils/apiError';
-import { joinParts } from '../utils/formatNumber';
+import { joinParts, partSeparator } from '../utils/formatNumber';
 
 // The search box (and the matching it pulls in) loads the first time it is opened;
 // the word index it searches loads after that (services/quranSearch.js).
@@ -4499,6 +4499,7 @@ export default function Library() {
     failed: audioError,
     status: playingOrd == null ? t('library.listen') : ordLabel(playingOrd),
     detail: rangeProgress ?? (isArabic ? reciterNow.nameAr : reciterNow.nameEn),
+    counting: rangeProgress != null,
     onToggle: togglePlayPause,
     onPrev: () => stepVerse(-1),
     onNext: () => stepVerse(1),
@@ -4718,7 +4719,7 @@ export default function Library() {
                 player={player}
                 onSettings={() => setSheet('audio')}
                 repeating={repeatMode !== 'off'}
-                place={joinParts([placeName, fmtNum(currentPage)], isArabic)}
+                place={{ name: placeName, page: fmtNum(currentPage), separator: partSeparator(isArabic) }}
                 placeLabel={t('library.search.goTo')}
                 onPlace={() => setSheet('goto')}
                 onNext={goNext}

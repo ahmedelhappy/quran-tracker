@@ -9,9 +9,9 @@ import Segmented from '../ui/Segmented';
 import { selectCls } from '../ui/styles';
 import { REPEAT_COUNTS, SPEEDS, VERSE_COUNTS } from './options';
 
-// One setting per line: its name, then its choices.
+// One setting per line: its name, then its choices (under it on the narrowest phones).
 const Row = ({ label, htmlFor, children }) => (
-  <div className="grid grid-cols-[6.5rem_minmax(0,1fr)] items-center gap-3">
+  <div className="grid min-[360px]:grid-cols-[6.5rem_minmax(0,1fr)] items-center gap-x-3 gap-y-1.5">
     {htmlFor
       ? <label htmlFor={htmlFor} className="text-sm text-ink-2">{label}</label>
       : <span className="text-sm text-ink-2" aria-hidden="true">{label}</span>}
@@ -24,6 +24,9 @@ const Choice = ({ label, ...rest }) => <Row label={label}><Segmented full size="
 const Count = ({ counts, fmtNum, ...rest }) => (
   <Choice {...rest} options={counts.map((n) => ({ value: n, label: n === Infinity ? '∞' : `×${fmtNum(n)}` }))} />
 );
+
+// A list beside its name has little width, so the words get more of it.
+const slimSelect = `${selectCls} ps-3! pe-8! bg-[position:right_8px_center]! rtl:bg-[position:left_8px_center]!`;
 
 // One end of the passage. Any verse of the Quran is reachable, so this is a surah
 // and then one of its verses, two short lists, rather than one list of all 6236.
@@ -39,7 +42,7 @@ const VerseSelect = ({ label, ord, onChange, isArabic, fmtNum }) => {
           value={v.surahNumber}
           // The verse stays in range when the surah shrinks under it.
           onChange={(e) => { const s = Number(e.target.value); onChange(ordOf(s, Math.min(v.ayahNumber, ayahCount(s)))); }}
-          className={selectCls}
+          className={slimSelect}
         >
           {SURAH_PAGES.map((s) => <option key={s.number} value={s.number}>{`${fmtNum(s.number)}. ${isArabic ? s.arabic : s.name}`}</option>)}
         </select>
@@ -47,7 +50,7 @@ const VerseSelect = ({ label, ord, onChange, isArabic, fmtNum }) => {
           aria-label={`${label}: ${t('library.audio.verseNumber')}`}
           value={v.ayahNumber}
           onChange={(e) => onChange(ordOf(v.surahNumber, Number(e.target.value)))}
-          className={selectCls}
+          className={slimSelect}
         >
           {Array.from({ length: ayahCount(v.surahNumber) }, (_, i) => <option key={i} value={i + 1}>{fmtNum(i + 1)}</option>)}
         </select>
@@ -68,7 +71,7 @@ export default function AudioSettings({ compact, reciter, onReciter, speed, onSp
     <div className="space-y-3">
       {compact ? (
         <Row label={t('library.audio.reciter')} htmlFor={`${id}-reciter`}>
-          <select id={`${id}-reciter`} value={reciter} onChange={(e) => onReciter(e.target.value)} className={selectCls}>
+          <select id={`${id}-reciter`} value={reciter} onChange={(e) => onReciter(e.target.value)} className={slimSelect}>
             {RECITER_STYLES.map((style) => (
               <optgroup key={style} label={t(`library.reciters.style.${style}`)}>
                 {RECITERS.filter((r) => r.style === style).map((r) => <option key={r.id} value={r.id}>{isArabic ? r.nameAr : r.nameEn}</option>)}
