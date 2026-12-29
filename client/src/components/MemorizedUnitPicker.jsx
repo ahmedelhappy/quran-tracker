@@ -10,7 +10,7 @@ import { HIZB_RANGES, RUB_RANGES } from '../data/hizbRanges';
 import { JUZ_RANGES } from '../data/juzRanges';
 import {
   hizbOrdRange, rubOrdRange, surahOrdRange, pageOrdRange, mergeOrdRanges, subtractOrdRanges,
-  coverageOf, fullyCoveredPages, shareOf,
+  coverageOf, fullyCoveredPages, pagesCovered, percent, shareOf,
 } from '../utils/unitRanges';
 import { toPageRanges, rangesToPages, validateRanges, countIn } from '../utils/pageRanges';
 import { useDragSelect } from '../hooks/useDragSelect';
@@ -33,7 +33,7 @@ const tileClass = ({ isFull, isPartial, isRemoved }) =>
   `${TILE} ${isFull ? TILE_FULL : isRemoved ? TILE_REMOVED : isPartial ? TILE_PARTIAL : TILE_NONE}`;
 
 // Percentage of a unit's VERSES that are covered, for the editor's tile badge.
-const verseCoveragePct = (merged, range) => Math.round(shareOf(merged, range) * 100);
+const verseCoveragePct = (merged, range) => percent(shareOf(merged, range));
 
 // "Which parts have you memorized?" — the five-tab selector (Juz, Hizb, quarter
 // Hizb, Surah, page Range) shared by Onboarding and the Settings progress editor.
@@ -215,13 +215,13 @@ export default function MemorizedUnitPicker({ coverage, setCoverage, original, o
           <div className="grid gap-2 grid-cols-6 sm:grid-cols-10">
             {JUZ_RANGES.map(({ juz, start, end }) => {
               const size = end - start + 1;
-              const sel = countIn(selectedPages, start, end);
+              const sel = pagesCovered(coverage, start, end);
               const s = {
-                isFull: sel === size,
-                isPartial: sel > 0 && sel < size,
+                isFull: countIn(selectedPages, start, end) === size,
+                isPartial: sel > 0 && countIn(selectedPages, start, end) < size,
                 isRemoved: editor && sel === 0 && countIn(origPages, start, end) > 0,
               };
-              const pct = Math.round((sel / size) * 100);
+              const pct = percent(sel / size);
               return (
                 <button
                   key={juz}

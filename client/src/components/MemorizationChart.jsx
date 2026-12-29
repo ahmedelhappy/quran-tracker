@@ -1,45 +1,83 @@
+import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
-import { useTheme } from '../hooks/useTheme';
+import { intlLocale } from '../utils/intlLocale';
 
-// The Progress page's "pages memorized over time" line chart. It is the only
-// thing in the app drawn with recharts, which is most of the Progress chunk's
-// weight (~200 KB of ~380 KB), so Progress loads this file lazily: the page
-// renders straight away and the chart follows (M-09). Its Suspense fallback in
-// Progress.jsx has the same 220 px height, so nothing moves when it arrives.
+// "Pages memorized in all" as a line over time. It is the only thing in the app
+// drawn with recharts, which is most of the Progress chunk's weight, so it is
+// loaded lazily (M-09); its place holds the same height until then.
+//
+// Colours are the theme's own names, so the chart follows light and dark by
+// itself. Time runs the way the reader reads: from the right in Arabic.
+export const CHART_HEIGHT = 208;
+const TICK = { fontSize: 12, fill: 'var(--color-muted)' };
 
 export default function MemorizationChart({ data }) {
-  const { t } = useTranslation();
-  const { theme } = useTheme();
-  const isDark = theme === 'dark';
-  // The line is a picture; the same numbers as a table, visually hidden, are
-  // what a screen reader reads instead (M-12).
+  const { t, i18n } = useTranslation();
+  const isArabic = i18n.language === 'ar';
+  const date = useMemo(() => {
+    const locale = intlLocale(isArabic);
+    const make = (options) => {
+      const format = new Intl.DateTimeFormat(locale, { ...options, timeZone: 'UTC' });
+      return (time) => format.format(new Date(time));
+    };
+    return { short: make({ day: 'numeric', month: 'short' }), long: make({ day: 'numeric', month: 'long', year: 'numeric' }) };
+  }, [isArabic]);
+
+  // Whole days, evenly apart from the first to the last.
+  const [from, to] = [data[0].time, data.at(-1).time];
+  const steps = Math.min(4, Math.round((to - from) / 86400000));
+  const ticks = Array.from({ length: steps + 1 }, (_, i) => from + Math.round((to - from) / 86400000 * i / steps) * 86400000);
+  // A close fit, so slow progress on top of a large total still shows as a slope.
+  const low = Math.max(0, Math.floor((data[0].pages - 5) / 10) * 10);
+
   return (
     <>
-    <table className="sr-only">
-      <caption>{t('progress.chartTableCaption')}</caption>
-      <thead>
-        <tr><th scope="col">{t('progress.chartTableDate')}</th><th scope="col">{t('progress.memorized')}</th></tr>
-      </thead>
-      <tbody>
-        {data.map((d, i) => (
-          <tr key={i}><td>{d.label}</td><td>{t('progress.pagesCount', { count: d.pages })}</td></tr>
-        ))}
-      </tbody>
-    </table>
-    <ResponsiveContainer width="100%" height={220}>
-      <LineChart data={data} margin={{ left: 0, right: 8, top: 4, bottom: 0 }}>
-        <CartesianGrid strokeDasharray="3 3" stroke={isDark ? '#374151' : '#F0F0F0'} />
-        <XAxis dataKey="label" tick={{ fontSize: 12, fill: isDark ? '#9CA3AF' : '#4A4A4A' }} axisLine={false} tickLine={false} />
-        <YAxis tick={{ fontSize: 12, fill: isDark ? '#9CA3AF' : '#4A4A4A' }} axisLine={false} tickLine={false} width={32} />
-        <Tooltip
-          contentStyle={isDark ? { background: '#1F2937', border: '1px solid #374151', color: '#F9FAFB', borderRadius: 8, fontSize: 12 } : { border: 'none', borderRadius: 8, boxShadow: '0 2px 8px rgba(0,0,0,.1)', fontSize: 12 }}
-          itemStyle={isDark ? { color: '#6EE7B7' } : {}}
-          formatter={(v) => [t('progress.pagesCount', { count: v }), t('progress.memorized')]}
-        />
-        <Line type="monotone" dataKey="pages" stroke={isDark ? '#6EE7B7' : '#1B4332'} strokeWidth={2.5} dot={{ fill: isDark ? '#6EE7B7' : '#1B4332', r: 3 }} activeDot={{ r: 5, fill: isDark ? '#A7F3D0' : '#1B4332' }} />
-      </LineChart>
-    </ResponsiveContainer>
+      {/* The line is a picture; the same numbers as a table are what a screen
+          reader reads instead (M-12). The hidden box is around the table: a table
+          does not shrink to one pixel itself, and used to stretch the page by an
+          empty strip below its footer. */}
+      <div className="sr-only">
+        <table>
+          <caption>{t('progress.chartTableCaption')}</caption>
+          <thead>
+            <tr><th scope="col">{t('progress.chartTableDate')}</th><th scope="col">{t('progress.memorized')}</th></tr>
+          </thead>
+          <tbody>
+            {data.map((d) => (
+              <tr key={d.time}><td>{date.long(d.time)}</td><td>{t('progress.pagesCount', { count: d.pages })}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div aria-hidden="true" dir="ltr">
+        <ResponsiveContainer width="100%" height={CHART_HEIGHT}>
+          <LineChart data={data} margin={{ left: 0, right: 12, top: 8, bottom: 0 }} accessibilityLayer={false}>
+            <CartesianGrid vertical={false} stroke="var(--color-line)" />
+            <XAxis
+              dataKey="time" type="number" scale="time" domain={[from, to]} ticks={ticks} tickFormatter={date.short}
+              reversed={isArabic} minTickGap={20} interval="preserveStartEnd" tick={TICK} tickMargin={8} axisLine={false} tickLine={false}
+            />
+            <YAxis
+              domain={[low, 'auto']} allowDecimals={false} orientation={isArabic ? 'right' : 'left'}
+              tick={TICK} axisLine={false} tickLine={false} width={36}
+            />
+            <Tooltip
+              cursor={{ stroke: 'var(--color-line-strong)', strokeWidth: 1 }}
+              contentStyle={{ background: 'var(--color-surface)', border: '1px solid var(--color-line)', borderRadius: 12, boxShadow: 'var(--shadow-float)', fontSize: 13, direction: isArabic ? 'rtl' : 'ltr' }}
+              labelStyle={{ color: 'var(--color-muted)' }}
+              itemStyle={{ color: 'var(--color-ink)', fontWeight: 600 }}
+              separator=""
+              labelFormatter={date.long}
+              formatter={(pages) => [t('progress.pagesCount', { count: pages }), '']}
+            />
+            <Line
+              type="monotone" dataKey="pages" stroke="var(--color-brand-ink)" strokeWidth={2} strokeLinecap="round"
+              dot={false} activeDot={{ r: 5, fill: 'var(--color-brand-ink)', stroke: 'var(--color-surface)', strokeWidth: 2 }} isAnimationActive={false}
+            />
+          </LineChart>
+        </ResponsiveContainer>
+      </div>
     </>
   );
 }

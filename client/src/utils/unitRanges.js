@@ -84,12 +84,15 @@ export const shareOf = (merged, range) => {
   return covered / (range.to - range.from + 1);
 };
 
-// How many pages a coverage comes to, a part page counting for its share: the
-// count the server gives (pageFraction in its utils/segments.js), so the editor
-// and the page behind it say the same number.
-export const pagesCovered = (merged) => {
+// A part of a whole in percent, never rounded up to done or down to untouched.
+export const percent = (share) => (share <= 0 ? 0 : share >= 1 ? 100 : Math.min(99, Math.max(1, Math.round(share * 100))));
+
+// How many pages of [start, end] a coverage comes to, a part page counting for its
+// share: the count the server gives (pageFraction in its utils/segments.js), so
+// the editor and the page behind it say the same number.
+export const pagesCovered = (merged, start = 1, end = TOTAL_PAGES) => {
   let total = 0;
-  for (let p = 1; p <= TOTAL_PAGES; p++) total += shareOf(merged, pageOrdRange(p));
+  for (let p = start; p <= end; p++) total += shareOf(merged, pageOrdRange(p));
   return round1(total);
 };
 
