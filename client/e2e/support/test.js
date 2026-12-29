@@ -14,7 +14,7 @@ const FIXTURES = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../
 const QURAN_COM_PAGE = /^https:\/\/api\.quran\.com\/api\/v4\/verses\/by_page\/(\d+)\?/
 
 // First-run tours and hints would sit on top of what a flow clicks.
-const SEEN_KEYS = ['seenDashboardTour', 'seenLibraryTour', 'seenVerseActionsHint', 'seenVerseTap', 'seenVerseTapCue']
+const SEEN_KEYS = ['seenDashboardTour', 'seenLibraryTour', 'seenVerseTapCue']
 
 let counter = 0
 const uniqueEmail = (label) => `e2e-${label}-${process.pid}-${Date.now()}-${counter++}@example.com`

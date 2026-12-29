@@ -2,11 +2,11 @@
 // Both survive a reload, and another account opening the same page sees neither.
 import { test, expect, createAccount, signIn } from './support/test.js'
 
-// A verse's first word. A plain click only selects a verse; its actions open on
-// the secondary gesture — right-click (press-and-hold on touch).
+// A verse's first word. A click picks the verse and puts its actions in the bar at
+// the bottom; a right-click (press-and-hold on touch) brings them up beside it.
 const verse = (page, key) => page.locator(`[data-verse-key="${key}"][data-word-position="1"]`)
 
-test('a highlight and a note persist across a reload and stay private', async ({ page, request, newIsolatedContext }) => {
+test('a highlight and a note persist across a reload and stay private', async ({ page, request, newIsolatedContext }, testInfo) => {
   const alice = await createAccount(request, { label: 'alice', onboard: { dailyNewPages: 1 } })
   await signIn(page, alice)
   await page.goto('/library?page=50')
@@ -15,6 +15,8 @@ test('a highlight and a note persist across a reload and stay private', async ({
   await expect(ayah2).toBeVisible()
 
   await ayah2.click({ button: 'right' })
+  // A phone's bar has one button for the four colours.
+  if (testInfo.project.name === 'mobile') await page.getByRole('button', { name: 'Highlight', exact: true }).click()
   await page.getByRole('button', { name: 'Yellow highlight' }).click()
   await expect(page.getByText('Highlight saved')).toBeVisible()
 
@@ -29,7 +31,7 @@ test('a highlight and a note persist across a reload and stay private', async ({
   // Every word of the verse carries the colour, not just the one clicked.
   await expect(page.locator('[data-verse-key="3:2"].is-hl-yellow')).not.toHaveCount(0)
   await expect(page.locator('[data-verse-key="3:1"].is-hl-yellow')).toHaveCount(0)
-  await page.getByRole('button', { name: 'This verse has a note — open it' }).click()
+  await page.getByRole('button', { name: 'This verse has a note. Open it' }).click()
   await expect(page.getByPlaceholder('Write a note for this verse…')).toHaveValue('Pairs with 2:255 — revise together')
 
   // Someone else, on the same page in a separate browser profile.
@@ -39,7 +41,7 @@ test('a highlight and a note persist across a reload and stay private', async ({
   await bobPage.goto('/library?page=50')
   await expect(verse(bobPage, '3:2')).toBeVisible()
   await expect(bobPage.locator('.is-hl-yellow')).toHaveCount(0)
-  await expect(bobPage.getByRole('button', { name: 'This verse has a note — open it' })).toHaveCount(0)
+  await expect(bobPage.getByRole('button', { name: 'This verse has a note. Open it' })).toHaveCount(0)
 })
 
 // M-12: on a wide screen the note sheet sits beside the page, so Escape can be
@@ -64,7 +66,7 @@ test('Escape keeps an unsaved note, from the note and from the page', async ({ p
 
   await page.keyboard.press('Escape')
   await expect(note).toHaveValue('Not saved yet')
-  await expect(hint).toHaveText('Unsaved note — Save it, or Close to discard it.')
+  await expect(hint).toHaveText("This note isn't saved. Save it, or close to discard it.")
 
   // Focus out on the page (a blank strip of it), then Escape from there.
   await page.mouse.click(8, 400)
@@ -76,7 +78,7 @@ test('Escape keeps an unsaved note, from the note and from the page', async ({ p
   // Once the note is saved there is nothing to lose, and Escape closes it.
   await page.getByRole('button', { name: 'Save', exact: true }).click()
   await expect(page.getByText('Note saved')).toBeVisible()
-  await page.getByRole('button', { name: 'This verse has a note — open it' }).click()
+  await page.getByRole('button', { name: 'This verse has a note. Open it' }).click()
   await expect(note).toBeFocused()
   await page.keyboard.press('Escape')
   await expect(note).toHaveCount(0)

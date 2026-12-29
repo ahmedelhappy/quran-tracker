@@ -14,7 +14,7 @@ const WIDTH = { md: 'sm:max-w-lg', lg: 'sm:max-w-2xl', xl: 'sm:max-w-3xl' };
 // Keyboard-complete through useDialog: focus goes in (to `initialFocusRef`, else
 // the close button), Tab stays in, Escape or the backdrop closes it, the page
 // behind is inert, and focus goes back to what opened it.
-export default function Modal({ open, onClose, title, subtitle, footer, size = 'md', initialFocusRef, bodyClassName = 'px-5 py-4', children }) {
+export default function Modal({ open, onClose, title, subtitle, footer, size = 'md', initialFocusRef, bodyClassName = 'px-5 pt-2 pb-5', children }) {
   const { t } = useTranslation();
   const closeRef = useRef(null);
   const { dialogProps, titleId } = useDialog({ open, onClose, initialFocusRef: initialFocusRef ?? closeRef });

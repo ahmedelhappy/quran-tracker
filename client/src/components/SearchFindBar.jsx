@@ -1,7 +1,8 @@
 import { forwardRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FiSearch, FiChevronLeft, FiChevronRight, FiCheck } from 'react-icons/fi';
-import Tooltip from './Tooltip';
+import { FiSearch, FiChevronLeft, FiChevronRight } from 'react-icons/fi';
+import Button from './ui/Button';
+import IconButton from './ui/IconButton';
 
 // The occurrence bar: where in a search's hits the reader is ("3 / 47"), a step
 // either way, and Done.
@@ -42,8 +43,6 @@ const SearchFindBar = forwardRef(function SearchFindBar(
     onNext();
   };
 
-  const stepCls = 'w-9 h-9 rounded-lg flex items-center justify-center text-ink-2 hover:bg-subtle border border-line transition-colors disabled:opacity-30';
-
   return (
     <div
       ref={ref}
@@ -53,46 +52,28 @@ const SearchFindBar = forwardRef(function SearchFindBar(
       onKeyDown={onKeyDown}
       data-keeps-selection
       data-testid="search-find-bar"
-      className="search-find-bar fixed top-0 inset-x-0 z-55 h-[72px] bg-surface border-b border-line sacred-shadow"
+      className="search-find-bar fixed top-0 inset-x-0 z-55 h-14 md:h-16 bg-surface border-b border-line"
     >
-      <div className="h-full max-w-[760px] mx-auto px-3 sm:px-6 flex items-center gap-2 sm:gap-3">
+      <div className="h-full max-w-[760px] mx-auto px-2 sm:px-6 flex items-center gap-1 sm:gap-3">
         <button
           type="button"
           onClick={onEdit}
           aria-label={t('library.search.bar.edit', { q: query })}
-          className="min-w-0 flex-1 h-9 flex items-center gap-2 px-3 rounded-lg bg-subtle text-start text-sm text-ink hover:bg-[#e6ecfb] dark:hover:bg-gray-700 transition-colors"
+          className="min-w-0 flex-1 h-10 pointer-coarse:h-11 flex items-center gap-2 px-3 rounded-xl bg-subtle text-start text-[15px] text-ink hover:bg-sunken transition-colors"
         >
-          <FiSearch className="w-4 h-4 shrink-0 text-brand-ink " aria-hidden="true" />
+          <FiSearch className="w-4 h-4 shrink-0 text-muted" aria-hidden="true" />
           <span className="truncate" dir="auto">{query}</span>
         </button>
 
-        <div className="flex items-center gap-1.5 shrink-0" dir="ltr">
-          <Tooltip label={t('library.search.bar.next')} placement="bottom">
-            <button type="button" onClick={onNext} disabled={total < 2} aria-label={t('library.search.bar.next')} className={stepCls} data-testid="search-next">
-              <FiChevronLeft className="w-5 h-5" />
-            </button>
-          </Tooltip>
-          <span className="min-w-18 text-center text-sm font-semibold tabular-nums text-ink " data-testid="search-position">
+        <div className="flex items-center shrink-0" dir="ltr">
+          <IconButton data-testid="search-next" icon={FiChevronLeft} label={t('library.search.bar.next')} placement="bottom" onClick={onNext} disabled={total < 2} />
+          <span className="min-w-14 text-center text-sm font-medium tabular-nums text-ink" data-testid="search-position">
             {t('library.search.bar.position', { i: fmtNum(index + 1), n: fmtNum(total) })}
           </span>
-          <Tooltip label={t('library.search.bar.prev')} placement="bottom">
-            <button type="button" onClick={onPrev} disabled={total < 2} aria-label={t('library.search.bar.prev')} className={stepCls} data-testid="search-prev">
-              <FiChevronRight className="w-5 h-5" />
-            </button>
-          </Tooltip>
+          <IconButton data-testid="search-prev" icon={FiChevronRight} label={t('library.search.bar.prev')} placement="bottom" onClick={onPrev} disabled={total < 2} />
         </div>
 
-        <Tooltip label={t('library.search.bar.doneHint')} placement="bottom">
-          <button
-            type="button"
-            onClick={onDone}
-            data-testid="search-done"
-            className="shrink-0 h-9 inline-flex items-center gap-1.5 px-3 rounded-lg bg-brand hover:bg-brand-hover text-white text-sm font-semibold transition-colors"
-          >
-            <FiCheck className="w-4 h-4" aria-hidden="true" />
-            {t('library.search.bar.done')}
-          </button>
-        </Tooltip>
+        <Button variant="ghost" size="sm" data-testid="search-done" className="shrink-0" onClick={onDone}>{t('library.search.bar.done')}</Button>
       </div>
       <span className="sr-only" aria-live="polite">{announce}</span>
     </div>

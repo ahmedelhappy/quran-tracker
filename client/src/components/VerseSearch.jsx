@@ -1,6 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FiSearch, FiX, FiCornerDownLeft, FiBookOpen, FiFile, FiLayers, FiAlertCircle, FiClock } from 'react-icons/fi';
+import { FiSearch, FiX, FiCornerDownLeft, FiBookOpen, FiFile, FiLayers, FiClock } from 'react-icons/fi';
 import { loadSearchEngine } from '../services/quranSearch';
 import { reportLoadFailure } from '../utils/reportError';
 import { parseJumps, arabicTokens } from '../utils/quranSearchQuery';
@@ -8,7 +8,10 @@ import { verseOfOrd, pageOfOrd, ordOf } from '../utils/verseIndex';
 import { SURAH_BY_NUMBER } from '../data/surahPages';
 import { useRecentRows } from '../hooks/useRecentPages';
 import { useDialog } from '../hooks/useDialog';
+import ErrorNotice from './ErrorNotice';
 import InfoHint from './InfoHint';
+import Button from './ui/Button';
+import IconButton from './ui/IconButton';
 
 const DEBOUNCE_MS = 120;
 const PAGE_SIZE = 30;          // verse rows shown before "show more"
@@ -41,7 +44,6 @@ export default function VerseSearch({ open, query, onQueryChange, onClose, onPic
   const recent = useRecentRows(recentExclude, open);
   const listId = useId();
   const inputRef = useRef(null);
-  const listRef = useRef(null);
   // Tab stays inside the box, the reader behind it is inert, Escape closes it
   // (M-12). Focus going back is the Library's job — to the occurrence bar when
   // one comes up — and the hook's own return to the opener is the floor under it.
@@ -239,26 +241,26 @@ export default function VerseSearch({ open, query, onQueryChange, onClose, onPic
   const noResults = typed && debounced === query && !jumps.length && (
     letters === 0 || (letters >= MIN_LETTERS && engineState.status === 'ready' && !result?.occurrences.length));
   const occCount = result?.occurrences.length ?? 0;
-  const groupHead = 'px-4 pt-3 pb-1.5 text-[10px] font-bold uppercase tracking-widest text-muted ';
+  const groupHead = 'px-4 pt-3 pb-1 text-[13px] text-muted';
 
   const optionCls = (i, layout = 'flex items-start gap-3') => `w-full text-start ${layout} px-4 py-2.5 cursor-pointer transition-colors ${
-    i === activeIndex ? 'bg-subtle ' : 'hover:bg-subtle '
+    i === activeIndex ? 'bg-subtle' : 'hover:bg-subtle'
   }`;
   // An option is pressed with the mouse without taking focus off the box.
   const keepFocus = (e) => e.preventDefault();
 
   return (
     <div className="fixed inset-0 z-60 flex justify-center items-start p-3 sm:p-4 sm:pt-[9vh]" data-keeps-selection>
-      <div data-dialog-keep className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={onClose} aria-hidden="true" />
+      <div data-dialog-keep className="absolute inset-0 bg-black/50" onClick={onClose} aria-hidden="true" />
       <div
         {...dialogProps}
         onKeyDown={(e) => { onKeyDown(e); dialogProps.onKeyDown(e); }}
         aria-labelledby={undefined}
         aria-label={t('library.search.dialogLabel')}
-        className="relative z-10 w-full max-w-160 max-h-[calc(100dvh-1.5rem)] sm:max-h-[78vh] flex flex-col bg-surface rounded-2xl sacred-shadow border border-line overflow-hidden"
+        className="relative z-10 w-full max-w-160 max-h-[calc(100dvh-1.5rem)] sm:max-h-[78vh] flex flex-col bg-surface rounded-2xl shadow-float overflow-hidden"
       >
-        <div className="flex items-center gap-2 px-4 border-b border-line ">
-          <FiSearch className="w-5 h-5 shrink-0 text-brand-ink " aria-hidden="true" />
+        <div className="flex items-center gap-2 ps-4 pe-2 border-b border-line">
+          <FiSearch className="w-5 h-5 shrink-0 text-muted" aria-hidden="true" />
           <input
             ref={inputRef}
             type="search"
@@ -279,30 +281,16 @@ export default function VerseSearch({ open, query, onQueryChange, onClose, onPic
             enterKeyHint="search"
             className="search-input flex-1 min-w-0 bg-transparent py-3.5 text-base text-ink placeholder:text-muted focus:outline-none [&::-webkit-search-cancel-button]:hidden"
           />
-          {typed && (
-            <button
-              type="button"
-              onClick={() => { onQueryChange(''); inputRef.current?.focus(); }}
-              aria-label={t('library.search.clear')}
-              className="w-7 h-7 shrink-0 rounded-full flex items-center justify-center text-muted hover:bg-subtle "
-            >
-              <FiX className="w-4 h-4" />
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={onClose}
-            className="shrink-0 text-xs font-semibold text-ink-2 px-2 py-1 rounded-md border border-line hover:bg-subtle "
-          >
-            {t('library.search.esc')}
-          </button>
+          {typed && <IconButton size="sm" icon={FiX} iconClassName="w-4 h-4" label={t('library.search.clear')} tooltip={null} onClick={() => { onQueryChange(''); inputRef.current?.focus(); }} />}
+          <Button variant="ghost" size="sm" onClick={onClose}>{t('common.close')}</Button>
         </div>
 
-        <div ref={listRef} className="flex-1 min-h-0 overflow-y-auto overscroll-contain">
+        {/* What scrolls is the list itself, which the box's own arrow keys walk. */}
+        <div className={`flex-1 min-h-0 ${typed ? 'flex flex-col' : 'overflow-y-auto overscroll-contain'}`}>
           {!typed ? (
             <div data-search-empty>
               {recent.length > 0 && (
-                <div className="pb-2 border-b border-line " data-testid="recent-list">
+                <div className="pb-3 border-b border-line" data-testid="recent-list">
                   <div className={`${groupHead} flex items-center justify-between gap-2`}>
                     <span id={`${listId}-recent-title`}>{t('library.recent.title')}</span>
                     <button
@@ -310,7 +298,7 @@ export default function VerseSearch({ open, query, onQueryChange, onClose, onPic
                       onMouseDown={keepFocus}
                       onClick={() => { onClearRecent(); inputRef.current?.focus(); }}
                       data-testid="recent-clear"
-                      className="normal-case tracking-normal text-[11px] font-semibold text-brand-ink hover:underline"
+                      className="min-h-7 px-1 -me-1 font-semibold text-brand-ink hover:underline"
                     >
                       {t('library.recent.clear')}
                     </button>
@@ -319,17 +307,17 @@ export default function VerseSearch({ open, query, onQueryChange, onClose, onPic
                     {recent.map((r, i) => (
                       <div key={r.key} id={recentId(i)} role="option" aria-selected={i === recentIndex} data-recent={r.key}
                         className={`w-full text-start flex items-center gap-3 px-4 py-2 cursor-pointer transition-colors ${
-                          i === recentIndex ? 'bg-subtle ' : 'hover:bg-subtle '
+                          i === recentIndex ? 'bg-subtle' : 'hover:bg-subtle'
                         }`}
                         onMouseDown={keepFocus}
                         onMouseMove={() => { if (recentIndex !== i) setRecentActive(i); }}
                         onClick={() => onPickRecent(r.entry)}>
-                        <FiClock className="w-4 h-4 shrink-0 text-muted " aria-hidden="true" />
-                        <span className="flex-1 min-w-0 flex items-baseline gap-2 text-sm">
-                          <span className="font-semibold text-ink whitespace-nowrap">{r.label}</span>
-                          {r.surah && <span className="truncate text-muted ">{r.surah}</span>}
+                        <FiClock className="w-4 h-4 shrink-0 text-muted" aria-hidden="true" />
+                        <span className="flex-1 min-w-0 flex items-baseline gap-2 text-[15px]">
+                          <span className="font-medium text-ink whitespace-nowrap">{r.label}</span>
+                          {r.surah && <span className="truncate text-muted">{r.surah}</span>}
                         </span>
-                        <span className="shrink-0 text-xs text-muted ">{r.ago}</span>
+                        <span className="shrink-0 text-[13px] text-muted">{r.ago}</span>
                         <button
                           type="button"
                           tabIndex={-1}
@@ -337,19 +325,17 @@ export default function VerseSearch({ open, query, onQueryChange, onClose, onPic
                           onClick={(e) => { e.stopPropagation(); onRemoveRecent(r.key); inputRef.current?.focus(); }}
                           aria-label={t('library.recent.remove', { label: r.label })}
                           data-testid="recent-remove"
-                          className="w-6 h-6 -me-1 shrink-0 rounded-full flex items-center justify-center text-muted hover:bg-surface hover:text-ink   "
+                          className="w-7 h-7 pointer-coarse:w-10 pointer-coarse:h-10 -me-1.5 shrink-0 rounded-lg flex items-center justify-center text-muted hover:bg-surface hover:text-ink"
                         >
-                          <FiX className="w-3.5 h-3.5" aria-hidden="true" />
+                          <FiX className="w-4 h-4" aria-hidden="true" />
                         </button>
                       </div>
                     ))}
                   </div>
-                  <p className="px-4 pt-1 text-[11px] text-muted ">{t('library.recent.deviceNote')}</p>
                 </div>
               )}
               <div className="px-4 py-5">
-                <p className="text-sm font-semibold text-ink ">{t('library.search.emptyTitle')}</p>
-                <p className="mt-1 text-sm text-muted ">{t('library.search.emptyBody')}</p>
+                <p className="text-sm text-muted">{t('library.search.emptyBody')}</p>
                 <div className="mt-3 flex flex-wrap gap-2">
                   {['الرحمن', 'يا أيها الذين آمنوا', '2:255', t('library.search.exampleSurah'), t('library.search.examplePage')].map((ex) => (
                     <button
@@ -357,7 +343,7 @@ export default function VerseSearch({ open, query, onQueryChange, onClose, onPic
                       type="button"
                       onClick={() => { onQueryChange(ex); inputRef.current?.focus(); }}
                       dir="auto"
-                      className="px-2.5 py-1 rounded-full border border-line text-xs text-ink-2 hover:bg-subtle "
+                      className="min-h-8 pointer-coarse:min-h-11 px-3 rounded-lg bg-subtle text-sm text-ink hover:bg-sunken transition-colors"
                     >
                       {ex}
                     </button>
@@ -366,7 +352,7 @@ export default function VerseSearch({ open, query, onQueryChange, onClose, onPic
               </div>
             </div>
           ) : (
-            <div id={listId} role="listbox" aria-label={t('library.search.dialogLabel')} className="pb-2">
+            <div id={listId} role="listbox" aria-label={t('library.search.dialogLabel')} className="min-h-0 overflow-y-auto overscroll-contain pb-2">
               {jumps.length > 0 && (
                 <div role="group" aria-label={t('library.search.goTo')}>
                   <div className={groupHead} aria-hidden="true">{t('library.search.goTo')}</div>
@@ -378,9 +364,9 @@ export default function VerseSearch({ open, query, onQueryChange, onClose, onPic
                         onMouseDown={keepFocus}
                         onMouseMove={() => { if (activeIndex !== i) setActive(i); }}
                         onClick={() => choose(items[i])}>
-                        <Icon className="w-4 h-4 mt-0.5 shrink-0 text-brand-ink " aria-hidden="true" />
-                        <span className="flex-1 min-w-0 text-sm font-semibold text-ink ">{r.title}</span>
-                        {r.meta && <span className="text-xs text-muted shrink-0">{r.meta}</span>}
+                        <Icon className="w-4 h-4 mt-1 shrink-0 text-muted" aria-hidden="true" />
+                        <span className="flex-1 min-w-0 text-[15px] font-medium text-ink">{r.title}</span>
+                        {r.meta && <span className="mt-0.5 text-[13px] text-muted shrink-0">{r.meta}</span>}
                       </div>
                     );
                   })}
@@ -394,24 +380,22 @@ export default function VerseSearch({ open, query, onQueryChange, onClose, onPic
                 </p>
               )}
               {engineState.status === 'error' && letters >= MIN_LETTERS && (
-                <div className="px-4 py-4 text-sm text-ink-2 flex items-center gap-2" role="alert">
-                  <FiAlertCircle className="w-4 h-4 shrink-0 text-review-ink" aria-hidden="true" />
-                  {/* "Check your connection" only when the request failed. */}
-                  <span className="flex-1">{t(engineState.kind === 'content' ? 'library.search.loadErrorContent' : 'library.search.loadError')}</span>
-                  <button type="button" onClick={() => setRetryKey((k) => k + 1)} className="font-semibold text-brand-ink hover:underline">
-                    {t('common.retry')}
-                  </button>
-                </div>
+                // "Check your connection" only when the request failed.
+                <ErrorNotice
+                  className="m-4"
+                  message={t(engineState.kind === 'content' ? 'library.search.loadErrorContent' : 'library.search.loadError')}
+                  onRetry={() => setRetryKey((k) => k + 1)}
+                />
               )}
               {tooShort && !jumps.length && (
-                <p className="px-4 py-4 text-sm text-muted ">{t('library.search.tooShort')}</p>
+                <p className="px-4 py-4 text-sm text-muted">{t('library.search.tooShort')}</p>
               )}
 
               {result && result.verses.length > 0 && (
                 <div role="group" aria-label={t('library.search.verses')}>
                   <div className={`${groupHead} flex items-center justify-between gap-2`}>
                     <span aria-hidden="true">{t('library.search.verses')}</span>
-                    <span className="normal-case tracking-normal font-semibold text-[11px] text-ink-2 ">
+                    <span>
                       {t('library.search.occurrences', { count: occCount, n: fmtNum(occCount) })}
                       {' '}{t('library.search.inVerses', { count: result.verses.length, n: fmtNum(result.verses.length) })}
                     </span>
@@ -424,13 +408,13 @@ export default function VerseSearch({ open, query, onQueryChange, onClose, onPic
                         onMouseDown={keepFocus}
                         onMouseMove={() => { if (activeIndex !== i) setActive(i); }}
                         onClick={() => choose(items[i])}>
-                        <span className="w-full flex items-center gap-2 text-xs">
-                          <span className="font-semibold text-ink ">
+                        <span className="w-full flex items-center gap-2 text-[13px]">
+                          <span className="font-medium text-ink">
                             {t('library.search.verseRef', { surah: surahName(v.surahNumber), ayah: fmtNum(v.ayahNumber) })}
                           </span>
-                          <span className="text-muted ">· {t('library.search.pageShort', { n: fmtNum(pageOfOrd(row.ord)) })}</span>
+                          <span className="text-muted">· {t('library.search.pageShort', { n: fmtNum(pageOfOrd(row.ord)) })}</span>
                           {row.hits.length > 1 && (
-                            <span className="ms-auto px-1.5 rounded-full bg-review-soft text-review-ink font-semibold"
+                            <span className="ms-auto px-1.5 rounded-md bg-review-soft text-review-ink font-medium"
                               title={t('library.search.inThisVerse', { count: row.hits.length, n: fmtNum(row.hits.length) })}>
                               ×{fmtNum(row.hits.length)}
                             </span>
@@ -442,7 +426,7 @@ export default function VerseSearch({ open, query, onQueryChange, onClose, onPic
                   })}
                   {moreCount > 0 && (
                     <div id={optionId(items.length - 1)} role="option" aria-selected={activeIndex === items.length - 1} data-testid="search-more"
-                      className={`${optionCls(items.length - 1, 'flex justify-center')} text-sm font-semibold text-brand-ink `}
+                      className={`${optionCls(items.length - 1, 'flex justify-center')} text-sm font-semibold text-brand-ink`}
                       onMouseDown={keepFocus}
                         onMouseMove={() => { if (activeIndex !== items.length - 1) setActive(items.length - 1); }}
                       onClick={() => choose({ kind: 'more' })}>
@@ -454,16 +438,16 @@ export default function VerseSearch({ open, query, onQueryChange, onClose, onPic
 
               {noResults && (
                 <div className="px-4 py-6 text-center" role="status">
-                  <p className="text-sm font-semibold text-ink ">{t('library.search.noResults', { q: query.trim() })}</p>
-                  <p className="mt-1 text-xs text-muted ">{t('library.search.noResultsHint')}</p>
+                  <p className="text-[15px] font-semibold text-ink">{t('library.search.noResults', { q: query.trim() })}</p>
+                  <p className="mt-1 text-sm text-muted">{t('library.search.noResultsHint')}</p>
                 </div>
               )}
             </div>
           )}
         </div>
 
-        {/* The key legend is one hint (keyboards only: hidden on phones). */}
-        <div className="hidden sm:flex items-center justify-end gap-1 px-4 py-1.5 border-t border-line text-[11px] text-muted ">
+        {/* The key legend is one hint, for whoever has the keys. */}
+        <div className="hidden sm:flex pointer-coarse:hidden items-center justify-end gap-1 px-4 py-1 border-t border-line text-[13px] text-muted">
           <span>{t('library.search.keys.title')}</span>
           <InfoHint
             label={t('library.search.keys.title')}

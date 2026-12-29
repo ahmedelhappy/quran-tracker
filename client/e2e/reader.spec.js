@@ -1,0 +1,103 @@
+// The reader itself: its one bar at the bottom, and what a phone and a computer each
+// do with it. (Highlights and notes: library-annotations.spec.js; the keyboard:
+// keyboard.spec.js.)
+import { test, expect, createAccount, signIn } from './support/test.js'
+
+const verse = (page, key) => page.locator(`[data-verse-key="${key}"][data-word-position="1"]`)
+const isPhone = (testInfo) => testInfo.project.name === 'mobile'
+const openReader = async (page, request, label, onboard = { dailyNewPages: 1 }) => {
+  await signIn(page, await createAccount(request, { label, onboard }))
+  await page.goto('/library?page=50')
+  await expect(verse(page, '3:2')).toBeVisible()
+}
+
+test('on a phone the page comes first, and finding a page and the tools are sheets', async ({ page, request }, testInfo) => {
+  test.skip(!isPhone(testInfo), 'a computer has the panel beside the page')
+  await openReader(page, request, 'reader-phone')
+  // The whole width of the mushaf is on screen, and nothing scrolls sideways.
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+  await expect(page.locator('aside')).toHaveCount(0)
+
+  // The page's name in the bar opens the ways to somewhere else.
+  await page.getByRole('button', { name: /Aal-Imran · 50/ }).click()
+  const goTo = page.getByRole('dialog', { name: 'Go to' })
+  await goTo.getByLabel('Page', { exact: true }).fill('51')
+  await goTo.getByRole('button', { name: 'Go', exact: true }).click()
+  await expect(goTo).toHaveCount(0)
+  await expect(page).toHaveURL(/page=51/)
+  await page.getByRole('button', { name: 'Previous page' }).click()
+  await expect(page).toHaveURL(/page=50/)
+
+  // Testing yourself is in Tools; while it is on, the bar says how to uncover a verse.
+  await page.getByRole('button', { name: 'Tools', exact: true }).click()
+  await page.getByRole('dialog', { name: 'Tools' }).getByRole('button', { name: 'Hide', exact: true }).click()
+  await expect(page.getByText('Tap a verse to show it')).toBeVisible()
+  await expect(page.locator('.mushaf-concealed').first()).toBeVisible()
+  await verse(page, '3:2').click()
+  await expect(verse(page, '3:2')).not.toHaveClass(/mushaf-concealed/)
+  await page.getByRole('button', { name: 'Show all' }).click()
+  await expect(page.locator('.mushaf-concealed')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Stop the test' }).click()
+  await expect(page.getByText('Tap a verse to show it')).toHaveCount(0)
+})
+
+test("a verse's actions are in the bar, one set at a time", async ({ page, request }) => {
+  await openReader(page, request, 'reader-actions')
+  const actions = page.getByRole('group', { name: /Aal-Imran · Verse/ })
+
+  await verse(page, '3:2').click()
+  await expect(actions).toHaveCount(1)
+  await expect(actions).toContainText('Verse 2')
+  await actions.getByRole('button', { name: 'Next verse' }).click()
+  await expect(actions).toContainText('Verse 3')
+  await expect(page.locator('.mushaf-word[role="button"][data-verse-key="3:3"]')).toHaveAttribute('aria-pressed', 'true')
+
+  // The verse picked again lets go of it, and the bar goes back to the recitation.
+  await verse(page, '3:3').click()
+  await expect(actions).toHaveCount(0)
+})
+
+test('a page is marked memorized, unmarked, and put back with Undo', async ({ page, request }) => {
+  await openReader(page, request, 'reader-mark')
+  const mark = page.getByRole('button', { name: /memorized Page 50/i })
+  await expect(mark).toContainText('Mark memorized')
+  await mark.click()
+  await expect(mark).toContainText(/^Memorized/)
+  await mark.click()
+  await expect(mark).toContainText('Mark memorized')
+  await page.getByRole('status').getByRole('button', { name: 'Undo' }).click()
+  await expect(mark).toContainText(/^Memorized/)
+  await page.reload()
+  await expect(mark).toContainText(/^Memorized/)
+})
+
+test('on a computer the panel, the tafsir and the settings leave the page readable', async ({ page, request }, testInfo) => {
+  test.skip(isPhone(testInfo), 'a phone has sheets')
+  await openReader(page, request, 'reader-wide')
+  const card = page.locator('.mushaf-card')
+  // The whole page is above the bar: no text behind a toolbar.
+  const fits = async () => {
+    const [c, b] = [await card.boundingBox(), await page.locator('[data-tour="lib-audio"]').boundingBox()]
+    return c.y + c.height <= b.y + 1
+  }
+  expect(await fits()).toBe(true)
+
+  // The tafsir docks beside the page, and the side panel makes room for it.
+  await page.getByRole('button', { name: 'Tafsir', exact: true }).click()
+  await expect(page.getByRole('dialog', { name: 'Tafsir' })).toBeVisible()
+  await expect(page.locator('aside')).toHaveCount(0)
+  expect(await fits()).toBe(true)
+  await page.getByRole('dialog', { name: 'Tafsir' }).getByRole('button', { name: 'Close' }).click()
+  await expect(page.locator('aside')).toHaveCount(1)
+
+  // The recitation's settings open over the bar; Escape puts focus back.
+  await page.keyboard.press('Escape')
+  const settings = page.getByRole('button', { name: 'Recitation settings' })
+  await settings.click()
+  const dialog = page.getByRole('dialog', { name: 'Recitation settings' })
+  await dialog.getByRole('button', { name: 'Passage', exact: true }).click()
+  await expect(dialog.getByRole('button', { name: 'Play passage' })).toBeInViewport()
+  await page.keyboard.press('Escape')
+  await expect(dialog).toHaveCount(0)
+  await expect(settings).toBeFocused()
+})

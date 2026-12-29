@@ -87,7 +87,7 @@ export function useBookmarks({ signedIn, targetPage, noteRead, showToast, t, fmt
   const bookmarkedPages = useMemo(() => new Set(bookmarks.map(b => b.pageNumber)), [bookmarks]);
 
   const addBookmark = async () => {
-    if (savingBookmark) return;
+    if (savingBookmark) return false;
     noteRead();
     setSavingBookmark(true);
     const label = bookmarkLabel.trim();
@@ -97,12 +97,14 @@ export function useBookmarks({ signedIn, targetPage, noteRead, showToast, t, fmt
       setBookmarks(prev => [...prev, added].sort(byBookmarkOrder));
       setBookmarkLabel('');
       showToast(t('library.bookmarks.added', { n: fmtNum(targetPage) }), 'success');
+      return true;
     } catch (e) {
       // 409: an unnamed bookmark already sits on this page, or the name is taken.
       const msg = e.response?.status === 409
         ? (label ? t('library.bookmarks.duplicateName') : t('library.bookmarks.unnamedTaken', { n: fmtNum(targetPage) }))
         : apiErrorMessage(e, t);
       showToast(msg, 'error');
+      return false;
     } finally {
       setSavingBookmark(false);
     }

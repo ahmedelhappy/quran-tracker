@@ -1,8 +1,11 @@
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FiBookOpen, FiChevronLeft, FiChevronRight, FiX, FiPlay, FiPause, FiAlertCircle } from 'react-icons/fi';
-import Tooltip from './Tooltip';
+import { FiChevronLeft, FiChevronRight, FiX, FiPlay, FiPause } from 'react-icons/fi';
+import ErrorNotice from './ErrorNotice';
 import InfoHint from './InfoHint';
+import Button from './ui/Button';
+import IconButton from './ui/IconButton';
+import { selectCls } from './ui/styles';
 import {
   fetchPageTafsir, fetchEditionAyahTafsir, findTafsirRun, toArabicDigits, TAFSIR_EDITIONS,
 } from '../services/quranApi';
@@ -28,8 +31,8 @@ const tafsirSkeleton = (
 // The Library's tafsir panel: the verse, its commentary in the chosen edition,
 // and the docked column's resize handle.
 //
-// Below lg it is a bottom sheet with a backdrop on phones and an overlaying side
-// panel on tablets. From lg it is a COLUMN OF THE ROW instead of a `fixed`
+// Below lg it is a bottom sheet with a backdrop on phones and a side panel over the
+// page on tablets. From lg it is a COLUMN OF THE ROW instead of a `fixed`
 // overlay, so the reader column shrinks and the page — uniformly scaled inside
 // its fixed 576×852 frame — simply renders smaller rather than being covered.
 //
@@ -53,7 +56,6 @@ export default function TafsirPanel({
   isWide,
   width,
   onWidthCommit,
-  onWidthPreview,
   stepOrd,
   onStep,
   playingOrd,
@@ -62,7 +64,6 @@ export default function TafsirPanel({
   verseRef,
   fmtNum,
   isArabic,
-  selectClassName,
 }) {
   const { t } = useTranslation();
   const [text, setText] = useState('');
@@ -132,12 +133,9 @@ export default function TafsirPanel({
   // panel's INLINE-START edge — the side facing the mushaf in both writing
   // directions — so dragging toward the mushaf widens the panel in LTR and
   // dragging away from it does in RTL; `dir` decides which way that is.
-  // Ends a resize in progress without committing it: the panel is closing
-  // (Escape, the close button) or the layout left the docked column. Without
-  // this the window listeners outlived the panel and kept writing a width onto
-  // the edge tab, which then sat over the page with the panel gone. Nothing is
-  // written on the way out: in both cases the tab's own style prop has just
-  // changed (to 0), so React has already put it where it belongs.
+  // Ends a resize in progress without committing it: the panel is closing (Escape,
+  // the close button) or the layout left the docked column, and the window listeners
+  // must not outlive it.
   const endResizeRef = useRef(null);
   useEffect(() => () => endResizeRef.current?.(), []);
   useEffect(() => { if (!isWide) endResizeRef.current?.(); }, [isWide]);
@@ -153,9 +151,7 @@ export default function TafsirPanel({
     setDragWidth(startW);
     const onMove = (ev) => {
       // Inline-start edge: in LTR the panel grows as the pointer moves LEFT.
-      const next = widthAt(ev);
-      setDragWidth(next);
-      onWidthPreview?.(next);
+      setDragWidth(widthAt(ev));
     };
     const stop = () => {
       endResizeRef.current = null;
@@ -172,7 +168,7 @@ export default function TafsirPanel({
     window.addEventListener('pointermove', onMove);
     window.addEventListener('pointerup', onUp);
     window.addEventListener('pointercancel', onUp);
-  }, [width, onWidthCommit, onWidthPreview]);
+  }, [width, onWidthCommit]);
 
   // Same job from the keyboard, for anyone not using a pointer.
   // The arrow moves the handle the way it points, as the pointer drag does: the
@@ -194,28 +190,25 @@ export default function TafsirPanel({
     onWidthCommit(clampTafsirWidth(next));
   }, [width, onWidthCommit, isArabic]);
 
+  const ord = verse ? ordOfKey(verse.verseKey) : null;
+  const playing = ord != null && ord === playingOrd && isPlaying;
+
   return (
     <>
-      <div
-        data-dialog-keep
-        className="md:hidden fixed inset-0 bg-black/40 backdrop-blur-sm z-40"
-        onClick={onClose}
-      />
+      <div data-dialog-keep className="md:hidden fixed inset-0 bg-black/50 z-50" onClick={onClose} />
       <div
         {...dialog.dialogProps}
         data-testid="tafsir-panel"
         data-keeps-selection
-        className="fixed z-50 bg-surface shadow-2xl border-line flex flex-col
- bottom-0 inset-x-0 max-h-[78vh] rounded-t-3xl border-t
- md:bottom-0 md:top-0 md:inset-x-auto md:end-0 md:h-full md:max-h-full md:w-[420px] md:rounded-none md:border-s md:border-t-0
- lg:sticky lg:top-20 lg:self-start lg:inset-auto lg:z-auto lg:h-auto lg:max-h-[calc(100vh-6rem)]
- lg:shrink-0 lg:rounded-2xl lg:rounded-e-none lg:border lg:border-e-0 lg:shadow-xl
- reader-panel reader-panel--end"
+        className="reader-panel reader-panel--end fixed z-50 bg-surface flex flex-col
+ inset-x-0 bottom-0 max-h-[78dvh] rounded-t-3xl shadow-float
+ md:inset-x-auto md:inset-y-0 md:end-0 md:w-[400px] md:max-h-none md:rounded-none md:border-s md:border-line
+ lg:sticky lg:inset-auto lg:top-0 lg:h-dvh lg:pt-16 lg:z-auto lg:shrink-0 lg:shadow-none"
         style={isWide ? { width: shownWidth } : undefined}
       >
         {/* Resize handle on the panel's inner edge — only where the panel is
-            part of the layout. Absolutely positioned and 1px wide in flow
-            terms, so it changes nothing about the panel's own box. */}
+            part of the layout. Absolutely positioned, so it changes nothing about
+            the panel's own box. */}
         {isWide && (
           <div
             role="separator"
@@ -229,79 +222,46 @@ export default function TafsirPanel({
             onPointerDown={startResize}
             onKeyDown={onResizeKey}
             onDoubleClick={() => onWidthCommit(clampTafsirWidth(TAFSIR_DEFAULT_W))}
-            className={`absolute inset-y-0 start-0 w-2 -ms-1 cursor-col-resize z-10 group
- flex items-center justify-center touch-none
- focus:outline-none focus-visible:ring-2 focus-visible:ring-brand  ${
-              dragWidth != null ? 'bg-brand-soft ' : ''
-            }`}
+            className={`absolute inset-y-0 start-0 w-3 -ms-1.5 cursor-col-resize z-10 group flex items-center justify-center touch-none ${
+              dragWidth != null ? 'bg-brand-soft' : ''}`}
           >
-            <span className="w-0.5 h-10 rounded-full bg-sunken group-hover:bg-brand-hover transition-colors" />
+            <span className="w-1 h-10 rounded-full bg-line-strong group-hover:bg-brand-ink group-focus-visible:bg-brand-ink transition-colors" />
           </div>
         )}
-        {/* Header */}
-        <div className="px-5 lg:pe-[25px] py-4 border-b border-line flex items-center justify-between gap-3">
-          <div className="flex items-center gap-1.5 min-w-0">
-            <FiBookOpen className="w-4 h-4 text-brand-ink shrink-0" aria-hidden="true" />
-            <h2 id={dialog.titleId} className="text-sm font-bold text-ink truncate">
-              {t(ed.kind === 'irab' ? 'library.irabTitle' : 'library.tafsirTitle')}
-            </h2>
-            <InfoHint text={t('hints.tafsir')} label={t('library.tafsir')} />
+
+        <div className="flex items-start justify-between gap-2 ps-5 pe-3 pt-3 pb-2 shrink-0">
+          <div className="min-w-0 pt-1">
+            <div className="flex items-center gap-1">
+              <h2 id={dialog.titleId} className="text-lg font-semibold text-ink truncate">
+                {t(ed.kind === 'irab' ? 'library.irabTitle' : 'library.tafsir')}
+              </h2>
+              <InfoHint text={t('hints.tafsir')} label={t('library.tafsir')} />
+            </div>
+            {verse && <p data-testid="tafsir-verse-ref" className="text-sm text-muted">{verseRef(verse)}</p>}
           </div>
           {/* Prev/next move the SELECTION, so the mushaf's highlight travels
               with the panel — crossing to the next page when it runs off
               the end of the visible one. */}
-          <div className="flex items-center gap-1 shrink-0">
-            <Tooltip label={t('tooltips.prevVerse')}>
-              <button
-                onClick={() => onStep(-1)}
-                disabled={stepOrd == null || stepOrd === 1}
-                aria-label={t('tooltips.prevVerse')}
-                className="w-8 h-8 rounded-lg border border-line text-ink-2 flex items-center justify-center hover:bg-subtle disabled:opacity-30 transition-colors"
-              >
-                <FiChevronLeft className="w-4 h-4 rtl:rotate-180" />
-              </button>
-            </Tooltip>
-            <Tooltip label={t('tooltips.nextVerse')}>
-              <button
-                onClick={() => onStep(1)}
-                disabled={stepOrd == null || stepOrd === TOTAL_AYAHS}
-                aria-label={t('tooltips.nextVerse')}
-                className="w-8 h-8 rounded-lg border border-line text-ink-2 flex items-center justify-center hover:bg-subtle disabled:opacity-30 transition-colors"
-              >
-                <FiChevronRight className="w-4 h-4 rtl:rotate-180" />
-              </button>
-            </Tooltip>
-            <Tooltip label={t('tooltips.close')}>
-              <button
-                onClick={onClose}
-                aria-label={t('tooltips.close')}
-                className="w-8 h-8 rounded-lg text-muted flex items-center justify-center hover:bg-sunken transition-colors"
-              >
-                <FiX className="w-4 h-4" />
-              </button>
-            </Tooltip>
+          <div className="flex items-center shrink-0">
+            <IconButton icon={FiChevronLeft} iconClassName="w-[18px] h-[18px] rtl:rotate-180" label={t('tooltips.prevVerse')} onClick={() => onStep(-1)} disabled={stepOrd == null || stepOrd === 1} />
+            <IconButton icon={FiChevronRight} iconClassName="w-[18px] h-[18px] rtl:rotate-180" label={t('tooltips.nextVerse')} onClick={() => onStep(1)} disabled={stepOrd == null || stepOrd === TOTAL_AYAHS} />
+            <IconButton icon={FiX} label={t('tooltips.close')} onClick={onClose} />
           </div>
         </div>
 
-        {/* Body */}
-        {/* pe-[25px]: the panel is flush against the window edge now, so the
-            text needs a little room on that side to breathe. */}
-        <div className="flex-1 overflow-y-auto p-5 lg:pe-[25px] flex flex-col gap-4">
+        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-5 pt-2 pb-[calc(1.5rem+env(safe-area-inset-bottom))] space-y-4">
           {/* Nothing selected at all: say so. An empty panel reads like a
               load that never finished. (A selected verse whose page is
               still arriving — a cross-page step — keeps the skeleton,
               because that one really IS loading.) */}
           {!verse && !panelVerseKey ? (
-            <div data-testid="tafsir-empty" className="flex flex-col items-center gap-3 py-10 text-center">
-              <FiBookOpen className="w-8 h-8 text-muted " />
-              <p className="text-sm text-muted max-w-[24ch]">{t('library.tafsirPickVerse')}</p>
-            </div>
+            <p data-testid="tafsir-empty" className="py-10 text-center text-[15px] text-muted">{t('library.tafsirPickVerse')}</p>
           ) : !verse ? tafsirSkeleton : (
             <>
               {/* The verse, mushaf-styled — only once its text is known, never an empty frame */}
               {verseText(verse) && (
-                <div dir="rtl" data-testid="tafsir-verse-text" className="rounded-xl bg-[#fdf8ec] dark:bg-[#1f1b14] border border-review-line px-4 py-3">
-                  <p className="mushaf-text !text-xl text-[#1f1505] dark:text-[#f3e9d2]">
+                <div dir="rtl" data-testid="tafsir-verse-text" className="rounded-xl bg-paper ring-1 ring-review-line px-4 py-3">
+                  <p className="mushaf-text !text-xl text-ink">
                     {verseText(verse)}
                     <span className="text-brand-ink select-none mx-1 text-[0.85em]">
                       ﴿{toArabicDigits(verse.ayahNumber)}﴾
@@ -309,78 +269,39 @@ export default function TafsirPanel({
                   </p>
                 </div>
               )}
-
-              {/* Surah / verse + play (toggles: pauses if this verse is playing) */}
-              <div className="flex items-center justify-between gap-3">
-                <p data-testid="tafsir-verse-ref" className="text-xs font-semibold text-ink-2 ">{verseRef(verse)}</p>
-                {(() => {
-                  const ord = ordOfKey(verse.verseKey);
-                  const playing = ord != null && ord === playingOrd && isPlaying;
-                  return (
-                    <button
-                      onClick={() => onToggleVerseAudio(ord)}
-                      title={playing ? t('library.pause') : t('library.playThisVerse')}
-                      aria-label={playing ? t('library.pause') : t('library.playThisVerse')}
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-ink border border-brand-line px-3 py-1.5 rounded-full hover:bg-brand-soft transition-colors"
-                    >
-                      {playing
-                        ? <><FiPause className="w-3 h-3" /> {t('library.pause')}</>
-                        : <><FiPlay className="w-3 h-3 rtl:rotate-180" /> {t('library.playThisVerse')}</>}
-                    </button>
-                  );
-                })()}
+              <div className="flex items-center gap-2">
+                <select
+                  value={edition}
+                  aria-label={t('library.tafsirEdition')}
+                  onChange={e => onEditionChange(e.target.value)}
+                  className={`${selectCls} min-w-0`}
+                >
+                  {TAFSIR_EDITIONS.map(option => (
+                    <option key={option.id} value={option.id}>{isArabic ? option.nameAr : option.nameEn}</option>
+                  ))}
+                </select>
+                <Button variant="secondary" className="h-11 shrink-0" icon={playing ? FiPause : FiPlay} onClick={() => onToggleVerseAudio(ord)}>
+                  {t(playing ? 'library.pause' : 'library.act.play')}
+                </Button>
               </div>
 
-              {/* Edition select */}
-              <div className="flex flex-col gap-1.5">
-                <label className="text-[10px] font-bold uppercase tracking-widest text-muted ">
-                  {t('library.tafsirEdition')}
-                </label>
-                <Tooltip label={t('tooltips.tafsirEdition')} className="w-full">
-                  <select
-                    value={edition}
-                    aria-label={t('library.tafsirEdition')}
-                    onChange={e => onEditionChange(e.target.value)}
-                    className={selectClassName}
-                  >
-                    {TAFSIR_EDITIONS.map(option => (
-                      <option key={option.id} value={option.id}>{isArabic ? option.nameAr : option.nameEn}</option>
-                    ))}
-                  </select>
-                </Tooltip>
-              </div>
-
-              {/* Tafsir text */}
-              {loading ? tafsirSkeleton : error ? (
-                <div className="flex flex-col items-center gap-3 py-6 text-center">
-                  <FiAlertCircle className="w-8 h-8 text-muted " />
-                  <p className="text-sm text-ink-2 ">{t('library.tafsirError')}</p>
-                  <button
-                    onClick={() => setReloadKey(k => k + 1)}
-                    className="text-sm font-semibold text-white bg-brand hover:bg-brand-hover px-4 py-2 rounded-lg transition-colors"
-                  >
-                    {t('common.retry')}
-                  </button>
-                </div>
-              ) : (
-                <>
-                  {/* This book comments on a whole passage at once and returns
-                      the same text for every verse in it. Say so, rather than
-                      let it look as though the wrong verse loaded. */}
-                  {run && (
-                    <p
-                      data-testid="tafsir-run"
-                      dir={isArabic ? 'rtl' : 'ltr'}
-                      className="rounded-xl border border-review-line bg-review-soft px-3 py-2 text-xs leading-relaxed text-review-ink "
-                    >
-                      {t('library.tafsirCovers', { from: fmtNum(run.from), to: fmtNum(run.to) })}
-                    </p>
+              {loading ? tafsirSkeleton
+                : error ? <ErrorNotice message={t('library.tafsirError')} onRetry={() => setReloadKey(k => k + 1)} />
+                  : (
+                    <>
+                      {/* This book comments on a whole passage at once and returns
+                          the same text for every verse in it. Say so, rather than
+                          let it look as though the wrong verse loaded. */}
+                      {run && (
+                        <p data-testid="tafsir-run" dir={isArabic ? 'rtl' : 'ltr'} className="rounded-xl bg-review-soft px-3.5 py-2.5 text-[13px] text-review-ink">
+                          {t('library.tafsirCovers', { from: fmtNum(run.from), to: fmtNum(run.to) })}
+                        </p>
+                      )}
+                      <div data-testid="tafsir-text" dir="rtl" className="tafsir-prose text-ink">
+                        {paragraphs}
+                      </div>
+                    </>
                   )}
-                  <div data-testid="tafsir-text" dir="rtl" className="tafsir-prose text-ink ">
-                    {paragraphs}
-                  </div>
-                </>
-              )}
             </>
           )}
         </div>

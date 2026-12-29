@@ -23,7 +23,7 @@ const NAV_LINKS = [
   { to: '/leaderboard', labelKey: 'nav.leaderboard', icon: FiAward },
 ];
 
-const barCls = 'fixed top-0 inset-x-0 z-50 bg-surface border-b border-line navbar-idle';
+const barCls = 'top-0 inset-x-0 z-50 bg-surface border-b border-line navbar-idle';
 const rowCls = 'max-w-6xl mx-auto h-14 md:h-16 px-4 sm:px-6 flex items-center justify-between gap-3';
 
 // The dark / light switch of a signed-out reader; signed in it is in the
@@ -188,9 +188,11 @@ const AccountMenu = ({ open, setOpen }) => {
 // `autoHide` lets a page hand the window over to its content: the bar fades out
 // after a few idle seconds and comes straight back when reached for. Off by
 // default, so every other page keeps a bar that never moves. `holdOpen` lets a
-// page pin it open (a tour walking the navbar, say). `sections` are the links
-// into a long public page (the landing page), shown on wide screens only.
-const Navbar = ({ autoHide = false, holdOpen = false, sections }) => {
+// page pin it open (a tour walking the navbar, say). `scrollAway` leaves it at the
+// top of the page instead of the window, for the reader on a small screen, where the
+// text needs every line. `sections` are the links into a long public page (the
+// landing page), shown on wide screens only.
+const Navbar = ({ autoHide = false, holdOpen = false, scrollAway = false, sections }) => {
   const { user, loading: authLoading } = useAuth();
   const { t } = useTranslation();
   const location = useLocation();
@@ -212,7 +214,7 @@ const Navbar = ({ autoHide = false, holdOpen = false, sections }) => {
         data-testid="navbar"
         data-signed-out="true"
         data-hidden={idleHidden ? 'true' : 'false'}
-        className={`${barCls} ${idleHidden ? 'is-idle-hidden' : ''}`}
+        className={`${scrollAway ? 'absolute' : 'fixed'} ${barCls} ${idleHidden ? 'is-idle-hidden' : ''}`}
       >
         <div className={rowCls}>
           <Logo textClassName="max-[359px]:sr-only" />
@@ -247,7 +249,7 @@ const Navbar = ({ autoHide = false, holdOpen = false, sections }) => {
       <header
         data-testid="navbar"
         data-hidden={idleHidden ? 'true' : 'false'}
-        className={`${barCls} ${idleHidden ? 'is-idle-hidden' : ''}`}
+        className={`${scrollAway ? 'absolute' : 'fixed'} ${barCls} ${idleHidden ? 'is-idle-hidden' : ''}`}
       >
         <div className={rowCls}>
           <div className="flex items-center gap-6 lg:gap-8">

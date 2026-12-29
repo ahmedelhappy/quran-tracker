@@ -94,9 +94,10 @@ const computeMarks = (pageData, prevLastRub) => {
 // ornament hangs: clears the frame's decorative border + padding (14 + 12 =
 // 26px) plus a visible gap, so it reads as hanging IN the margin rather than
 // sitting on the border art. Sized to fit inside the outer gutter
-// `.mushaf-canvas-frame` reserves around the canvas (see index.css) — keep the
-// two in sync if either the mark size or the gutter percentage changes.
-const MARK_HANG = 80;
+// `.mushaf-canvas-frame` reserves around the canvas (see index.css, which also
+// gives a phone's narrower gutter its own --mark-hang) — keep the two in sync if
+// either the mark size or the gutter percentage changes.
+const MARK_HANG = 'calc(-1 * var(--mark-hang, 80px))';
 
 export default function MushafMarks({ pageData, outerEdge = 'right', prevLastRub = null }) {
   const { t, i18n } = useTranslation();
@@ -126,7 +127,7 @@ export default function MushafMarks({ pageData, outerEdge = 'right', prevLastRub
           <div
             key={m.key}
             className={`mushaf-mark mushaf-mark--${m.kind}`}
-            style={{ top: `${top}%`, [outerEdge]: `-${MARK_HANG}px`, transform: `translateY(calc(-50% + ${stackOffset}px))` }}
+            style={{ top: `${top}%`, [outerEdge]: MARK_HANG, transform: `translateY(calc(-50% + ${stackOffset}px))` }}
           >
             <Tooltip label={tip}>
               <span className="mushaf-mark-btn" role="img" aria-label={tip}>

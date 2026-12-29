@@ -1,30 +1,19 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FiZoomIn, FiZoomOut, FiMinimize2 } from 'react-icons/fi';
-import Tooltip from './Tooltip';
+import IconButton from './ui/IconButton';
 import { ZOOM_MIN, ZOOM_MAX } from '../hooks/useMushafZoom';
 
-const BTN = 'inline-flex items-center justify-center w-8 h-8 rounded-full shrink-0 text-ink-2  ' +
-  'hover:bg-subtle disabled:opacity-30 disabled:cursor-not-allowed transition-colors';
-
-// The reader's zoom control: a magnifier that opens into − · level · + · fit.
+// The reader's zoom: smaller, the level, larger, back to fit.
 //
-// WHERE: in the sticky audio bar — the one strip of the reader that is always on
-// screen, already counted in the page's height budget and outside the zoomed
-// page's scroll box. So it can never cover a glyph, never crowds the pencil, the
-// eye or the footer tick, and stays in reach however far a zoomed page is panned.
-// On touch screens it is the only way to zoom the page (a pinch there is left to
-// the browser).
-//
-// WHY A MAGNIFIER THAT OPENS: the bar has room for one more button, not four —
-// measured, the full group wrapped it onto a second row at every desktop width,
-// and a taller bar covers the page's footer. So the open controls are drawn OVER
-// the bar's own controls, anchored at the magnifier (opening toward the rest of
-// the bar from whichever end it sits at), and never change its layout.
+// `inline` is the row itself, for the phone's Tools sheet. Otherwise it is a
+// magnifier in the reader's bar that opens the row above itself: zooming is a thing
+// one does now and then, so the bar gives it one button, not four. On touch screens
+// this is the only way to zoom the page (a pinch there is left to the browser).
 //
 // It subscribes to the zoom store directly, so a pinch re-renders this and not
 // the reader.
-export default function MushafZoomControl({ zoom, fmtNum, className = '' }) {
+export default function MushafZoomControl({ zoom, fmtNum, inline = false }) {
   const { t } = useTranslation();
   const level = useSyncExternalStore(zoom.store.subscribe, zoom.store.get);
   const [open, setOpen] = useState(false);
@@ -42,6 +31,7 @@ export default function MushafZoomControl({ zoom, fmtNum, className = '' }) {
       if (e.key !== 'Escape') return;
       e.stopPropagation();
       setOpen(false);
+      if (rootRef.current?.contains(document.activeElement)) rootRef.current.querySelector('[data-testid="zoom-toggle"]')?.focus();
     };
     document.addEventListener('pointerdown', onDown, true);
     window.addEventListener('keydown', onKey, true);
@@ -51,54 +41,30 @@ export default function MushafZoomControl({ zoom, fmtNum, className = '' }) {
     };
   }, [open]);
 
-  const toggle = (
-    <Tooltip label={zoomed ? t('library.zoom.toggleZoomed', { pct }) : t('library.zoom.toggle')}>
-      <button
-        type="button"
-        onClick={() => setOpen((o) => !o)}
-        aria-expanded={open}
-        aria-label={zoomed ? t('library.zoom.toggleZoomed', { pct }) : t('library.zoom.toggle')}
-        data-testid="zoom-toggle"
-        className={`${BTN} relative ${zoomed || open ? 'text-brand-ink ' : ''}`}
-      >
-        <FiZoomIn className="w-4 h-4" />
-        {/* Zoomed and folded away: a dot says the page is not at fit. */}
-        {zoomed && !open && <span className="absolute top-1 end-1 w-1.5 h-1.5 rounded-full bg-brand " aria-hidden="true" />}
-      </button>
-    </Tooltip>
+  const row = (
+    <>
+      <IconButton data-testid="zoom-out" icon={FiZoomOut} label={t('library.zoom.out')} onClick={zoom.zoomOut} disabled={!zoomed} />
+      <span data-testid="zoom-level" aria-live="polite" className="min-w-12 text-center text-sm font-semibold tabular-nums text-ink">{pct}</span>
+      <IconButton data-testid="zoom-in" icon={FiZoomIn} label={t('library.zoom.in')} onClick={zoom.zoomIn} disabled={level >= ZOOM_MAX} />
+      <IconButton data-testid="zoom-fit" icon={FiMinimize2} label={t('library.zoom.fit')} onClick={zoom.reset} disabled={!zoomed} />
+    </>
   );
+  if (inline) return <div role="group" aria-label={t('library.zoom.group')} className="flex items-center gap-0.5">{row}</div>;
 
+  const label = zoomed ? t('library.zoom.toggleZoomed', { pct }) : t('library.zoom.toggle');
   return (
-    <div ref={rootRef} className={`relative shrink-0 ${className}`}>
-      {/* Hidden (not removed) while open: the panel's own copy sits exactly over it. */}
-      <div className={open ? 'invisible' : undefined}>{toggle}</div>
+    <div ref={rootRef} className="relative shrink-0">
+      <IconButton data-testid="zoom-toggle" active={open || zoomed} aria-expanded={open} label={label} tooltip={open ? null : label} onClick={() => setOpen((o) => !o)}>
+        <FiZoomIn className="w-[18px] h-[18px]" aria-hidden="true" />
+      </IconButton>
       {open && (
         <div
           role="group"
           aria-label={t('library.zoom.group')}
           data-testid="zoom-panel"
-          className="absolute start-0 sm:start-auto sm:end-0 top-1/2 -translate-y-1/2 z-10 flex items-center gap-0.5 rounded-full border border-line bg-surface shadow-md p-0.5"
+          className="absolute bottom-full mb-3 start-1/2 -translate-x-1/2 rtl:translate-x-1/2 z-40 flex items-center gap-0.5 rounded-2xl border border-line bg-surface shadow-float p-1"
         >
-          <Tooltip label={t('library.zoom.out')}>
-            <button type="button" onClick={zoom.zoomOut} disabled={!zoomed} data-testid="zoom-out" className={BTN}>
-              <FiZoomOut className="w-4 h-4" />
-            </button>
-          </Tooltip>
-          <span data-testid="zoom-level" aria-live="polite" className="min-w-12 text-center text-xs font-semibold tabular-nums text-ink ">
-            {pct}
-          </span>
-          <Tooltip label={t('library.zoom.in')}>
-            <button type="button" onClick={zoom.zoomIn} disabled={level >= ZOOM_MAX} data-testid="zoom-in" className={BTN}>
-              <FiZoomIn className="w-4 h-4" />
-            </button>
-          </Tooltip>
-          <Tooltip label={t('library.zoom.fit')}>
-            <button type="button" onClick={zoom.reset} disabled={!zoomed} data-testid="zoom-fit" className={BTN}>
-              <FiMinimize2 className="w-4 h-4" />
-            </button>
-          </Tooltip>
-          <span className="w-px h-5 bg-sunken mx-0.5" aria-hidden="true" />
-          {toggle}
+          {row}
         </div>
       )}
     </div>

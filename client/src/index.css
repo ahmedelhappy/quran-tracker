@@ -148,6 +148,8 @@ html { scroll-behavior: smooth; }
    (M-12, WCAG 2.4.11 Focus Not Obscured). And the same at the bottom, for the
    phone's tab bar. */
 html { scroll-padding-top: 5rem; scroll-padding-bottom: calc(var(--tabbar) + 1rem); }
+/* The reader has its own bar at the bottom too. */
+html:has(.reader-column) { scroll-padding-bottom: calc(var(--tabbar) + 6rem); }
 
 /* Tell the browser the page is dark, so what it draws ITSELF — the native face of
    a <select>, the scrollbars — is dark too. Without it WebKit painted its own light
@@ -274,23 +276,18 @@ html[lang='ar'] body {
    then 852/576 as tall. Inverting it:
        box = availableHeight x (576/852) / 0.82 + 32px
            = availableHeight x 0.8245 + 32px
-   --mushaf-chrome is everything sharing the window with the canvas: the navbar
-   offset, the card's running head and page-number foot, and the sticky audio bar.
+   --mushaf-chrome is everything sharing the window with the canvas.
    The spread is two of those cards plus the 12px gap between them.
 
    dvh where it exists (it accounts for mobile browser chrome); vh otherwise. */
 .mushaf-page-cap,
 .mushaf-spread-cap {
-  /* Everything that shares the window height with the canvas and sits above or
-     below it: the navbar offset (pt-20 = 80px), the card's running head and
-     page-number foot with its padding (~92px), and the sticky audio bar with its
-     offset (~82px).
-     The audio bar HAS to be counted. It was left out at first on the theory that
-     it only floats over the page's bottom margin — but the document scrolls (the
-     footer alone is ~200px), so the bar really is stuck to the window bottom, and
-     measuring it found it covering NINE WORDS of the page's last line. Text behind
-     a toolbar is not a trade-off worth making for a slightly larger page. */
-  --mushaf-chrome: 284px;
+  /* What sits above and below the canvas from lg up: the navbar and its gap (76px),
+     the card's own head, foot and padding (92px), and the reader's bar with the gaps
+     around it (84px). The bar HAS to be counted: text behind a toolbar is not a
+     trade-off worth making for a slightly larger page. --reader-notice is the line
+     above the page, while there is one (Library.jsx sets it). */
+  --mushaf-chrome: calc(252px + var(--reader-notice, 0px));
   --mushaf-avail-h: calc(100vh - var(--mushaf-chrome));
   /* The part of that chrome that belongs to the page CARD itself — its padding,
      running head and footer — so the canvas plus this is the fitted card's
@@ -304,14 +301,28 @@ html[lang='ar'] body {
   .mushaf-page-cap,
   .mushaf-spread-cap { --mushaf-avail-h: calc(100dvh - var(--mushaf-chrome)); }
 }
+/* On a tablet the bar is one row at the window's bottom: the navbar and its gap
+   (72px), the card's 92px, that row (57px) and a gap. */
+@media (max-width: 1023px) {
+  .mushaf-page-cap { --mushaf-chrome: calc(230px + var(--reader-notice, 0px) + var(--tabbar)); }
+}
 .mushaf-page-cap { --mushaf-fit-w: min(920px, calc(var(--mushaf-avail-h) * 0.8245 + 32px)); }
 .mushaf-spread-cap { --mushaf-fit-w: min(1560px, calc((var(--mushaf-avail-h) * 0.8245 + 32px) * 2 + 12px)); }
+/* A window too short to hold a readable page (a phone on its side): the page is as
+   wide as is comfortable instead, and is scrolled. */
+@media (max-height: 560px) {
+  .mushaf-page-cap { --mushaf-fit-w: min(100%, 640px); }
+}
+/* A phone held upright: the page is the width of the screen, whatever the height. */
+@media (max-width: 639px) {
+  .mushaf-page-cap { --mushaf-fit-w: 100%; }
+}
 /* The part of that width that is NOT page and must not grow with the zoom: the
-   card's side padding (px-3 below sm, px-4 above), and in the spread the 12px
+   card's side padding (px-2 below sm, px-4 above), and in the spread the 12px
    between the two cards. Leaving it out of the multiplication is what makes
    "150%" mean the text is exactly 1.5x — not 1.54x. (The spread only exists from
    lg up, so it only needs the sm+ padding.) */
-.mushaf-page-cap { --mushaf-fixed-w: 24px; }
+.mushaf-page-cap { --mushaf-fixed-w: 16px; }
 @media (min-width: 640px) { .mushaf-page-cap { --mushaf-fixed-w: 32px; } }
 .mushaf-spread-cap { --mushaf-fixed-w: 76px; }
 
@@ -347,12 +358,6 @@ html[lang='ar'] body {
 @media (hover: hover) and (pointer: fine) {
   .mushaf-scroller[data-zoomed] { overscroll-behavior: contain; }
 }
-/* Below sm the audio bar wraps to two rows, ~48px taller than the one the height
-   budget counts. A fitted phone page is width-bound and never reaches it, but a
-   zoomed one fills its box — so the box leaves that room too. */
-@media (max-width: 639px) {
-  .mushaf-scroller[data-zoomed] { max-height: max(16rem, calc(var(--mushaf-avail-h) + var(--mushaf-card-chrome) - 48px)); }
-}
 .mushaf-scroller[data-zoomed] .mushaf-viewport {
   max-width: none;
   width: calc((min(100%, var(--mushaf-fit-w)) - var(--mushaf-fixed-w)) * var(--mushaf-zoom) + var(--mushaf-fixed-w));
@@ -367,6 +372,11 @@ html[lang='ar'] body {
   width: 100%;
   box-sizing: border-box;
   padding-inline: 9%;
+}
+/* On a phone the outer gutters give way to larger text, and the ornaments hang
+   closer in (MushafMarks). */
+@media (max-width: 639px) {
+  .mushaf-canvas-frame { padding-inline: 5%; --mark-hang: 68px; }
 }
 .mushaf-canvas {
   container-type: inline-size;
@@ -615,22 +625,32 @@ html[lang='ar'] body {
 @media (pointer: coarse) { .search-kbd--hint { display: none; } }
 
 /* Note indicator: a small dot pinned inside the ayah medallion's word box
-   (never outside it, so the line's overflow:hidden can't clip it). */
+   (never outside it, so the line's overflow:hidden can't clip it). What answers a
+   press is the whole corner around it. (The note is also in the verse's actions.) */
 .mushaf-note-dot {
+  position: absolute;
+  top: 0;
+  inset-inline-end: 0;
+  width: 1em;
+  height: 1em;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  z-index: 2;
+}
+.mushaf-note-dot::before {
+  content: '';
   position: absolute;
   top: 0.05em;
   inset-inline-end: 0.05em;
   width: 0.42em;
   height: 0.42em;
-  padding: 0;
-  border: none;
   border-radius: 9999px;
   background: #2563eb;
   box-shadow: 0 0 0 0.06em rgba(255, 255, 255, 0.85);
-  cursor: pointer;
-  z-index: 2;
 }
-.dark .mushaf-note-dot { background: #60a5fa; box-shadow: 0 0 0 0.06em rgba(17, 24, 39, 0.9); }
+.dark .mushaf-note-dot::before { background: #60a5fa; box-shadow: 0 0 0 0.06em rgba(17, 24, 39, 0.9); }
 
 /* A docked reader panel slides in from the edge it lives on, the way an editor's
    side bar does. The slide direction follows the writing direction, so the start
@@ -644,25 +664,24 @@ html[lang='ar'] body {
   from { transform: translateX(var(--panel-from)); opacity: 0; }
   to { transform: none; opacity: 1; }
 }
-
-/* The handle rides its panel's inner edge rather than sitting at the window edge,
-   so it reads as part of the panel; it slides across as the panel opens. */
-.reader-edge-tab {
-  transition: inset-inline-start 0.22s ease, inset-inline-end 0.22s ease;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .reader-panel { animation: none; }
-  .reader-edge-tab { transition: none; }
 }
 
-/* ── Time tool (components/TimeTool.jsx) ──────────────────────────────────────
-   The edge indicator's time runs sideways, like an IDE's edge-stripe label, so
-   it fits the 24px the sidebar handle already takes. Read from the bottom up on
-   the left edge (English) and from the top down on the right edge (Arabic) —
-   either way the text's top faces the page. */
-.timer-edge-text { writing-mode: vertical-rl; transform: rotate(180deg); }
-[dir="rtl"] .timer-edge-text { transform: none; }
+/* The column the page is in: clear of the navbar above it (76px from lg up, where
+   the bar stays) and, below lg, of the reader's bar, which is fixed over it. */
+.reader-column {
+  min-height: 100dvh;
+  padding: calc(3.5rem + 8px) 8px calc(var(--tabbar) + 7.5rem);
+}
+@media (min-width: 640px) { .reader-column { padding-inline: 16px; } }
+@media (min-width: 768px) { .reader-column { padding-top: calc(4rem + 8px); } }
+@media (min-width: 1024px) { .reader-column { padding: 76px 24px 12px; } }
+/* Out from under the notch of a phone on its side. */
+.reader-bar { padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); }
+@media (min-width: 768px) { .reader-bar { padding-bottom: env(safe-area-inset-bottom); } }
+
+/* ── Time tool (components/TimeTool.jsx) ── */
 /* An ended countdown pulses until it is dismissed; a running one shows a
    breathing dot. Both are still under reduced motion — the colour carries it. */
 .timer-done { animation: timer-done-pulse 1.2s ease-in-out infinite; }
@@ -1018,6 +1037,14 @@ html[lang='ar'] body {
   line-height: 1.1;
   letter-spacing: -0.2px;
 }
+/* At a phone's size the words would be 5px tall: the ornament alone, larger. (Its
+   accessible name still says which quarter, Hizb or Juz begins.) */
+@media (max-width: 639px) {
+  .mushaf-mark-label { display: none; }
+  .mushaf-mark-star { font-size: 30px; }
+  .mushaf-mark--juz .mushaf-mark-star { font-size: 38px; }
+  .mushaf-mark--sajda .mushaf-mark-star { font-size: 28px; }
+}
 
 /* Sacred geometric star pattern — used as page background texture */
 .sacred-pattern {
@@ -1110,13 +1137,12 @@ html[dir="rtl"] .driver-popover.qt-tour .driver-popover-navigation-btns button +
    transform, so this CSS is identical for both UI languages. */
 .page-scrubber {
   position: relative;
-  padding-top: 26px; /* room for the drag bubble above the track */
+  padding-top: 6px;   /* the drag bubble covers what is above while it is up */
 }
 .page-scrubber-track {
   position: relative;
   display: flex;
   align-items: center;
-  height: 20px;
 }
 .page-scrubber-tick {
   position: absolute;
@@ -1130,7 +1156,7 @@ html[dir="rtl"] .driver-popover.qt-tour .driver-popover-navigation-btns button +
 }
 .page-scrubber-bubble {
   position: absolute;
-  top: -6px;
+  top: 4px;
   transform: translate(-50%, -100%);
   background: var(--color-ink);
   color: var(--color-canvas);
@@ -1158,11 +1184,12 @@ html[dir="rtl"] .driver-popover.qt-tour .driver-popover-navigation-btns button +
   position: relative;
   z-index: 2;
   width: 100%;
-  height: 20px;
+  height: 28px;
   margin: 0;
   background: transparent;
   cursor: pointer;
 }
+@media (pointer: coarse) { .page-scrubber-input { height: 44px; } }
 .page-scrubber-input:focus-visible { outline: none; }
 
 .page-scrubber-input::-webkit-slider-runnable-track {

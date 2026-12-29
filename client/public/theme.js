@@ -5,7 +5,7 @@
 // Content-Security-Policy can keep script-src 'self'.
 (function () {
   var theme;
-  try { theme = localStorage.getItem('theme'); } catch (e) { /* storage blocked: follow the device */ }
+  try { theme = localStorage.getItem('theme'); } catch { /* storage blocked: follow the device */ }
   var system = !!window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
   if (theme === 'dark' || (theme !== 'light' && system)) document.documentElement.classList.add('dark');
 })();

@@ -71,9 +71,9 @@ test('a verse is selected, its actions opened and put away, and the page turned,
   await expect(actions).toBeVisible()
   await expect.poll(async () => (await focused(page)).inActions).toBe(true)
 
-  // Escape puts them away and focus back on the verse, still selected.
+  // Escape leaves them: focus is back on the verse, which is still selected (its
+  // actions stay in the bar at the bottom).
   await page.keyboard.press('Escape')
-  await expect(actions).toHaveCount(0)
   await expect(anchor).toBeFocused()
   await expect(anchor).toHaveAttribute('aria-pressed', 'true')
 
@@ -86,8 +86,11 @@ test('a verse is selected, its actions opened and put away, and the page turned,
   await expect(search).toHaveCount(0)
   await expect(anchor).toBeFocused()
 
-  // An RTL book: ArrowLeft goes FORWARD, in both languages.
+  // Escape again lets go of the verse, and its actions go with it.
   await page.keyboard.press('Escape')
+  await expect(actions).toHaveCount(0)
+
+  // An RTL book: ArrowLeft goes FORWARD, in both languages.
   await page.keyboard.press('ArrowLeft')
   await expect(page).toHaveURL(/page=51/)
 })

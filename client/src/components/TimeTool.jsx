@@ -405,7 +405,8 @@ export default function TimeTool({ showRecitationOption = false }) {
 // The time that matters most (utils/timerCore liveReadout), or, with nothing
 // running, the selected mode's resting value. `onlyLive`: nothing at all unless
 // a time is running or a countdown has just ended (beside another tool's tab).
-export function TimerSummary({ onlyLive = false }) {
+// `plain`: the time alone, for a tight corner.
+export function TimerSummary({ onlyLive = false, plain = false }) {
   const { t } = useTranslation();
   const { isArabic, digits } = useDigits();
   const state = useTimerState();
@@ -425,22 +426,19 @@ export function TimerSummary({ onlyLive = false }) {
     ? 'text-review-ink'
     : status === 'running' ? 'text-brand-ink' : 'text-muted';
   return (
-    <span className={`inline-flex items-center gap-1 text-[13px] font-medium tabular-nums ${tone}`}>
-      {status === 'running' && <span className="w-1.5 h-1.5 rounded-full bg-current timer-live-dot" aria-hidden="true" />}
-      {status === 'done' ? <FiBell className="w-3.5 h-3.5" aria-hidden="true" /> : <Icon className="w-3.5 h-3.5" aria-hidden="true" />}
+    <span className={`inline-flex items-center gap-1 font-medium tabular-nums ${plain ? 'text-xs' : 'text-[13px]'} ${tone}`}>
+      {status === 'running' && !plain && <span className="w-1.5 h-1.5 rounded-full bg-current timer-live-dot" aria-hidden="true" />}
+      {!plain && (status === 'done' ? <FiBell className="w-3.5 h-3.5" aria-hidden="true" /> : <Icon className="w-3.5 h-3.5" aria-hidden="true" />)}
       <span dir={which === 'clock' ? undefined : 'ltr'}>{status === 'done' ? t('timer.ended.short') : text}</span>
       {status === 'paused' && <span className="sr-only">{t('timer.pausedSr')}</span>}
     </span>
   );
 }
 
-// ── The edge indicator: a running time while the sidebar is hidden ──────────
-// It hangs under the sidebar's own edge handle, as narrow as the handle, with
-// its text turned sideways the way an IDE labels a tool window on its edge
-// stripe. Narrow on purpose: the handle's 24px is the room the reader already
-// gives up beside the page, so the indicator never reaches the page text. It
-// is a button: pressing it brings the sidebar (and the timer) back.
-export function TimerEdgeIndicator({ onOpen, top }) {
+// ── A running time whose tool is out of sight ───────────────────────────────
+// For the reader's bar while its side panel is hidden: the time, and a press brings
+// the timer back. Nothing at all while nothing is running (or has just ended).
+export function TimerChip({ onOpen }) {
   const { t } = useTranslation();
   const { digits } = useDigits();
   const state = useTimerState();
@@ -450,30 +448,22 @@ export function TimerEdgeIndicator({ onOpen, top }) {
   }, { live: isLive(state) });
   if (!key) return null;
   const [which, status, text] = key.split('|');
-  const Icon = status === 'done' ? FiBell : MODE_ICONS[which];
-  const label = status === 'done'
-    ? t('timer.indicator.done')
-    : t(`timer.indicator.${which}`, { time: text });
+  const done = status === 'done';
+  const Icon = done ? FiBell : MODE_ICONS[which];
+  const label = done ? t('timer.indicator.done') : t(`timer.indicator.${which}`, { time: text });
   return (
-    <div className="reader-edge-tab fixed z-40" style={{ insetInlineStart: 0, top }}>
-      <Tooltip label={label} placement="bottom">
-        <button
-          type="button"
-          onClick={onOpen}
-          aria-label={label}
-          data-testid="timer-edge-indicator"
-          className={`inline-flex flex-col items-center gap-1 w-6 py-2 rounded-e-lg border border-s-0 shadow-md backdrop-blur transition-colors ${
-            status === 'done'
-              ? 'bg-review-soft border-review-line text-review-ink timer-done'
-              : 'bg-surface/95 border-line text-brand-ink hover:bg-surface '
-          }`}
-        >
-          <Icon className="w-3 h-3 shrink-0" aria-hidden="true" />
-          <span className="timer-edge-text text-[11px] font-semibold tabular-nums leading-none" aria-hidden="true">
-            {status === 'done' ? digits('00:00') : text}
-          </span>
-        </button>
-      </Tooltip>
-    </div>
+    <Tooltip label={label}>
+      <button
+        type="button"
+        onClick={onOpen}
+        aria-label={label}
+        data-testid="timer-chip"
+        className={`shrink-0 h-9 px-2 inline-flex items-center gap-1.5 rounded-xl text-[13px] font-semibold tabular-nums transition-colors ${
+          done ? 'bg-review-soft text-review-ink timer-done' : 'text-brand-ink hover:bg-brand-soft'}`}
+      >
+        <Icon className="w-4 h-4" aria-hidden="true" />
+        <span dir="ltr">{done ? digits('00:00') : text}</span>
+      </button>
+    </Tooltip>
   );
 }
