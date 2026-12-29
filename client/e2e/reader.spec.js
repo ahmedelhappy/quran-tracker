@@ -101,3 +101,40 @@ test('on a computer the panel, the tafsir and the settings leave the page readab
   await expect(dialog).toHaveCount(0)
   await expect(settings).toBeFocused()
 })
+
+test("Settings replays the reader's tour", async ({ page, request }) => {
+  await openReader(page, request, 'reader-tour')
+  await page.goto('/settings?tab=appearance')
+  await page.locator('a[href="/library?tour=1"]').click()
+  await expect(page.getByRole('dialog', { name: 'Go anywhere' })).toBeVisible()
+  await expect(page).toHaveURL(/\/library\?page=50$/) // back on the last page read, the request spent
+})
+
+test('drawing that was switched off stays off when a slow save comes in', async ({ page, request }) => {
+  await openReader(page, request, 'reader-slow-ink')
+  let finishSave
+  await page.route('**/api/annotations/drawing', async (route) => {
+    await new Promise((resolve) => { finishSave = resolve })
+    await route.continue()
+  })
+  const drawing = page.locator('.is-annotating')
+  await page.keyboard.press('p')
+  // Well below the tools, which hang from the pencil at the top.
+  const { x, y, height } = await page.locator('.mushaf-draw-svg').boundingBox()
+  await page.mouse.move(x + 100, y + height * 0.6)
+  await page.mouse.down()
+  await page.mouse.move(x + 180, y + height * 0.65, { steps: 4 })
+  await page.mouse.up()
+
+  await page.keyboard.press('ArrowLeft') // turning saves what was drawn, and that save is slow
+  await expect(page).toHaveURL(/page=51/)
+  await expect(drawing).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(drawing).toHaveCount(0)
+  await expect.poll(() => typeof finishSave).toBe('function')
+  const saved = page.waitForResponse('**/api/annotations/drawing')
+  finishSave()
+  await saved
+  await page.waitForTimeout(300)
+  await expect(drawing).toHaveCount(0)
+})

@@ -80,7 +80,8 @@ export function useDrawing({
     if (anchor == null || visiblePages.includes(anchor)) return;
     book.flush().finally(() => {
       setLastDrawn(visiblePages[0]);
-      setAnchor(visiblePages[0]);
+      // Not when it was switched off while the save was on its way.
+      setAnchor((page) => (page == null ? null : visiblePages[0]));
       setAsking((what) => (what === 'clear' ? null : what));
     });
   }, [visiblePages, anchor, book]);
