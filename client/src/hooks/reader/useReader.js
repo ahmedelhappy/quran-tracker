@@ -1,15 +1,12 @@
 import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
 import { startLibraryTour } from '../../components/libraryTour';
 import { ordOfKey } from '../../utils/verseIndex';
 import { useAuth } from '../useAuth';
-import { useBookmarks } from '../useBookmarks';
-import { useFmtNum } from '../useFmtNum';
+import { useBookmarks } from '../bookmarks/useBookmarks';
 import { useGuidedTour } from '../useGuidedTour';
 import { useMediaQuery } from '../useMediaQuery';
 import { useRecentPageTracker } from '../useRecentPageTracker';
 import { useStored } from '../useStored';
-import { useToast } from '../useToast';
 import { useAnnotations } from './useAnnotations';
 import { useDrawing } from './useDrawing';
 import { useEditHistory } from './useEditHistory';
@@ -69,12 +66,9 @@ function useReading({ isWide }) {
 // Hidden, and never even ASKED for, while signed out: anyone can read, and a single 401 would send
 // a visitor to the login page.
 function useAccountData({ signedIn, authLoading, nav, noteRead }) {
-  const { t } = useTranslation();
-  const { showToast } = useToast();
-  const fmtNum = useFmtNum();
   const { visiblePages, activePage, landed, landOn } = nav;
   const memorized = useMemorizedPages({ signedIn, authLoading, landOn, onUse: noteRead });
-  const bookmarks = useBookmarks({ signedIn, targetPage: activePage, noteRead, showToast, t, fmtNum });
+  const bookmarks = useBookmarks({ signedIn, targetPage: activePage, noteRead });
   const annotations = useAnnotations({ signedIn, ready: landed, visiblePages });
   const history = useEditHistory();
   const { change, saving } = useMarkChanges({ annotations, history, noteRead });
@@ -193,7 +187,7 @@ export function useReader() {
   // After the panel crashed (M-14). Drawing the same lists again would only crash again, so they are
   // emptied at once, as they are while they first load, and read afresh.
   const reloadPanel = () => {
-    bookmarks.reloadBookmarks({ clear: true });
+    bookmarks.reload({ isCleared: true });
     annotations.reloadLists();
     memorized.refresh();
   };

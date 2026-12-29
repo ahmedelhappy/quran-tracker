@@ -73,10 +73,9 @@ function SignInNudge() {
 }
 
 function BookmarkList() {
-  const fmtNum = useFmtNum();
   const { signedIn, layout: { closeSheet }, nav, bookmarks } = useReaderContext();
   if (!signedIn) return null;
-  return <Bookmarks bm={bookmarks} targetPage={nav.activePage} onGo={(page) => { nav.goToPage(page); closeSheet(); }} fmtNum={fmtNum} />;
+  return <Bookmarks bookmarks={bookmarks} targetPage={nav.activePage} onGo={(page) => { nav.goToPage(page); closeSheet(); }} />;
 }
 
 function PracticePart() {

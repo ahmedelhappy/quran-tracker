@@ -39,7 +39,7 @@ export default function MushafCard({ pageData }) {
         <PageHead
           surah={names.surahsOf(pageData.verses)}
           juz={juzOfPage(page)}
-          bookmarked={bookmarks.bookmarkedPages.has(page)}
+          bookmarked={bookmarks.pages.has(page)}
           fmtNum={fmtNum}
           pencilRef={drawing.anchor === page ? drawing.pencilRef : undefined}
           tools={signedIn && layout.isWide ? {

@@ -2,8 +2,9 @@ import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FiEdit2, FiX } from 'react-icons/fi';
 import { LuGripVertical } from 'react-icons/lu';
+import { MAX_TODO_TEXT } from '../../services/todoBackends';
 import Tooltip from '../Tooltip';
-import EditField from './EditField';
+import InlineEdit from '../ui/InlineEdit';
 import { useTextDirection } from './useTextDirection';
 
 const iconBtn = 'shrink-0 inline-flex items-center justify-center w-7 h-8 pointer-coarse:w-10 pointer-coarse:h-11 rounded-lg text-muted hover:text-ink hover:bg-subtle transition-colors';
@@ -83,7 +84,16 @@ export default function TodoRow({ ref, item, hintId, look, gripProps, isEditing,
     >
       <Grip text={text} hintId={hintId} isDragged={look?.isDragged} isHintOff={!!look} {...gripProps} />
       <Tick isDone={isDone} textId={textId} onToggle={onToggle} />
-      {isEditing ? <EditField text={text} onDone={onEdited} /> : (
+      {isEditing ? (
+        <InlineEdit
+          text={text}
+          onDone={onEdited}
+          {...direction}
+          maxLength={MAX_TODO_TEXT}
+          aria-label={t('todo.editField')}
+          className="flex-1 min-w-0 h-8 pointer-coarse:h-11 rounded-lg border border-brand-ink bg-surface px-1.5 text-sm pointer-coarse:text-base text-ink focus-visible:outline-offset-[-1px]!"
+        />
+      ) : (
         <>
           <span
             id={textId}
