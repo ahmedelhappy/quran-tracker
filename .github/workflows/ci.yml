@@ -1,5 +1,5 @@
 # Every push and pull request to main runs the same gates as locally:
-# server integration tests, client lint + build, client unit tests, and the
+# server lint and integration tests, client lint + build, client unit tests, and the
 # Playwright end-to-end flows. No job uses a secret: the tests run on an
 # in-memory MongoDB and never read MONGODB_URI or GROQ_API_KEY.
 name: CI
@@ -33,7 +33,7 @@ env:
 
 jobs:
   server-tests:
-    name: Server tests
+    name: Server lint + tests
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     defaults:
@@ -52,6 +52,7 @@ jobs:
           path: ~/.cache/mongodb-binaries
           key: mongod-${{ runner.os }}-${{ hashFiles('server/package-lock.json') }}
       - run: npm ci
+      - run: npm run lint
       - run: npm test
 
   client-lint-build:
