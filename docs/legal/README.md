@@ -100,13 +100,13 @@ rate-limit counters keyed by IP, user id (chat, 5 min) or email (password-reset 
 (`server/middleware/chatRateLimit.js:11`, `server/middleware/rateLimiters.js:59-80`);
 the leaderboard cache (display names, 5 min).
 
-**Browser localStorage** (registry: `client/src/utils/safeStorage.js:72-102`):
+**Browser localStorage** (registry: `client/src/utils/safeStorage.js:72-103`):
 - cleared on sign-out and account deletion: `token` (the JWT, valid 30 days —
   `server/controllers/authController.js:25`), `lastMushafPage`, `recentPages`;
 - kept as device settings: `theme`, `lang`, `langExplicit`, `reciter`, `recentReciters`,
   `playbackRate`, `versePause`, `tafsirEdition`, `tafsirPanelWidth`, `mushafView`,
-  `mushafSidebar`, `mushafAnnoVisible`, `mushafZoom`, `readerTools`, `readerToolsTab`,
-  `chatbotPosY`, `singleKeyShortcuts`, the `seen…` first-run hints, `timerState`,
+  `mushafSidebar`, `mushafAnnoVisible`, `mushafZoom`, `readerTools`, `dashboardTimer`,
+  `dashboardTodo`, `singleKeyShortcuts`, the `seen…` first-run hints, `timerState`,
   `timerSettings`, `guestTodos` (the signed-out to-do list), `dailyVerse:<day>:<lang>`.
 - No cookies are set by the app (no `res.cookie`, no `document.cookie`), no
   sessionStorage, no IndexedDB, no service worker.

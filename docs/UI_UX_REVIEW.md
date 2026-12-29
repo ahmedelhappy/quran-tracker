@@ -1,5 +1,8 @@
 # UI / UX design review — 2026-11-24
 
+> **Done.** The layout proposals below were carried out in the overhaul of December 2026; what
+> was measured, changed and left is in [UI_UX_AUDIT_2026-12.md](UI_UX_AUDIT_2026-12.md).
+
 Read-only review of every page and shared component in `client/src`, done before the
 declutter commits on `ui/declutter-review`. Evidence:
 

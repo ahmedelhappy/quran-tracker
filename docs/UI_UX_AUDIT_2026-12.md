@@ -48,7 +48,7 @@ Severity: **H** blocks or slows a main task, **M** adds effort or doubt, **L** p
 | G3 | H | The chat bubble covers content on every page and the audio bar in the reader | The assistant opens from the top bar; nothing floats over content |
 | G4 | M | Targets of 16 to 20 px (hints, links, footer) | 24 px minimum with a mouse, 44 px on touch |
 | G5 | M | Uppercase, wide-spaced 10 px labels | Sentence case, 12 px minimum |
-| G6 | M | Star pattern and three page colours behind busy cards | One quiet background; the pattern stays on sign-in only |
+| G6 | M | Star pattern and three page colours behind busy cards | One quiet background on every page, no pattern |
 | G7 | M | Five button styles, four greens, cards with and without borders or shadows | Shared Button, Card, Field, Switch, Segmented and PageHeader parts |
 | G8 | M | Header: language, theme, gear and avatar all compete; the active link sits 1 px off | One account menu holds profile, settings, theme, language and log out |
 | G9 | L | Footer takes 140 px on every page, says 2025 | One slim line with the current year |
@@ -120,7 +120,7 @@ Severity: **H** blocks or slows a main task, **M** adds effort or doubt, **L** p
 | # | Sev | Finding | Fix |
 |---|---|---|---|
 | T1 | M | Two fields called "Display name" | "Name" and "Public name" |
-| T2 | M | An unknown tab in the address shows an empty page | Falls back to Profile |
+| T2 | M | An unknown tab in the address shows an empty page | Falls back to Plan |
 | T3 | M | Three password boxes always open | Opens from "Change password" |
 | T4 | M | Language is set in two tabs; Theme and Help are nearly empty tabs | One Preferences tab |
 | T5 | M | Review pace: four cards with three text styles each | One list of choices, one line each |
@@ -140,6 +140,85 @@ Severity: **H** blocks or slows a main task, **M** adds effort or doubt, **L** p
 | R7 | M | The mushaf text is small on phones because of wide margins | Narrower margins, larger text |
 | R8 | L | Footer and page caption repeat what the page already shows | Removed in the reader |
 
+### Found on the way (W)
+
+Met while reworking the screens and in the strict re-test at the end. All fixed.
+
+| # | Sev | Finding | Fix |
+|---|---|---|---|
+| W1 | H | Reader: pressing the tick on a page that is 60% memorized removed the page, and the progress with it | It completes the page |
+| W2 | H | Reader: taking a page out of what is memorized could not be undone | Undo in the message |
+| W3 | H | Reader on a phone held sideways: the page shrank to a stamp | Fits the width and scrolls |
+| W4 | H | Following a link inside the app left keyboard focus on a button that was gone, and Back opened the last page at its top | Focus goes to the new page's title; Back returns to the same place |
+| W5 | M | Arabic showed Western and Arabic digits on one screen, and a "·" beside ٥٠ read as ٥٠٠ | One set of digits; an Arabic comma between facts |
+| W6 | M | One thing had several names (ayah and verse, off day and rest day, Restore and Undo) | One word for each, in both languages |
+| W7 | M | A dark-mode reader got a white flash on every load | The theme is set before the first paint |
+| W8 | M | A link to a page of the app was lost when it asked for a login first | Kept, and opened after logging in |
+| W9 | M | Text sizes were fixed in px, so a larger browser font changed nothing | All in rem, breakpoints too |
+| W10 | M | Hints vanished when the pointer moved to them, and Escape did not close them | Stay, close on Escape, one at a time |
+| W11 | M | Windows high contrast lost borders, selected states and progress bars | Drawn with system colours |
+| W12 | M | The guided tour closed when Enter was pressed | Enter goes to the next step |
+| W13 | M | A page that failed to load kept the last page's surah name | Cleared |
+| W14 | M | The dashboard and the progress page counted half pages differently | One rule: a half page counts as half |
+| W15 | M | "Review only" was on with nothing on the plan page saying so | The folded row says it |
+| W16 | L | The to-do's check was 18 px, on phones too | 28 px with a mouse, 44 px on touch |
+| W17 | L | Letter-spacing pulled joined Arabic letters apart; tafsir text was justified with wide gaps | Both off |
+
 ## 4. Result
 
-_Filled in when the work is finished: the same measurements on the new version, and what is left._
+Measured on the finished version with the same data, the same way.
+
+### Before and after, on a phone (390 × 844, English)
+
+| Screen | Page height | Words on screen | Controls |
+|---|---|---|---|
+| Landing | 6,044 → 3,154 px | 515 → 206 | 16 → 22 |
+| About | 2,092 → 872 px | 208 → 102 | 6 → 7 |
+| Log in | 844 → 844 px | 44 → 25 | 10 → 11 |
+| Register | 970 → 844 px | 40 → 28 | 12 → 12 |
+| Onboarding, step 1 | 2,234 → 1,046 px | 128 → 63 | 33 → 20 |
+| Dashboard | 3,178 → 1,607 px | 225 → 116 | 65 → 38 |
+| Progress | 2,377 → 1,302 px | 199 → 107 | 11 → 49 |
+| Leaderboard | 1,551 → 1,048 px | 134 → 76 | 9 → 12 |
+| Settings, plan | 2,427 → 1,590 px | 242 → 125 | 31 → 29 |
+| Reader | 1,882 → 844 px | 83 → 18 | 51 → 14 |
+
+Words on screen are down by half. Progress has more controls because every Juz on the map now
+opens its page; the landing page because its sample plan is the real component.
+
+| The main thing on the screen | Before | After |
+|---|---|---|
+| Dashboard on a phone: where today's plan starts | 1,441 px | 277 px |
+| Dashboard on a computer (1440 px) | 765 px | 297 px |
+| Reader on a phone: where the mushaf page starts | 974 px | 106 px |
+| Reader on a phone: size of the mushaf's text | 15.2 px | 17.9 px |
+| Reader on a laptop (1280 × 720): the page and its bar | scrolls, 1,093 px | fits, 720 px |
+
+### The checks
+
+| Check | Before | After |
+|---|---|---|
+| Screens and states shot (width × theme × language) | 340 | 1,274 |
+| Contrast failures (WCAG 1.4.3) | 2,693 | 0 |
+| All automatic findings (axe-core, WCAG 2.2 AA and best practice) | 3,077 | 112, all read by hand, see below |
+| Screens with text under 12 px | 159 | 0 |
+| Screens that scroll sideways | 0 | 0, also at 320 px |
+| Interface text, English | 6,423 words | 4,387 words |
+| Colour classes in the code | 445 | 27 named colours |
+
+Also passed by hand or by script, on every page and reader state: 200% text, WCAG text
+spacing, a 150% browser font, a phone held sideways, long names and addresses, Windows high
+contrast, reduced motion, a full keyboard walk (every stop is visible and in order), and
+screen-reader names. On a mid-range phone with a slow connection (4× CPU, 1.6 Mbps, 150 ms)
+every page shows its main content in under 3 seconds and layout shift is 0.02 or less.
+
+### What is left, on purpose
+
+- **The note dot on the mushaf** is 18 px on a phone (76 of the 112 findings). Making it bigger
+  would take taps from the words beside it; the same note opens from the verse's actions.
+- **False alarms** (24): the mushaf's glyph font and the Arabic surah tiles, whose spoken name
+  does contain what is shown.
+- **A hint's bubble** sits outside the page's landmarks (12, a best practice, not a rule).
+- **Streak badges** are lost when a streak ends. That needs a new field on the server; it is in
+  [TODO.md](TODO.md).
+- **Privacy and terms** have no links until the two pages are published.
