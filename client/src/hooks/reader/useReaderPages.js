@@ -7,15 +7,12 @@ import { useStored } from '../useStored';
 
 const isOdd = (n) => n % 2 === 1;
 
-const lastOpenedPage = () => {
-  const page = Number(storage.get('lastMushafPage'));
-  return page >= 1 && page <= TOTAL_PAGES ? page : null;
-};
+const lastOpenedPage = () => pageFromInput(storage.get('lastMushafPage'));
+const addressParams = () => new URLSearchParams(window.location.search);
 
 // Where the reader is: the page in the address, one page or a spread, and turning.
 export function useReaderPages({ isWide }) {
   const [searchParams, setSearchParams] = useSearchParams();
-  const currentPage = clampPage(searchParams.get('page') ?? 1);
   // Only the page changes; the rest of the address stays. (Dropping it lost the ?tour=1 that
   // Settings sends the reader here with, and the tour never started.)
   //
@@ -23,10 +20,27 @@ export function useReaderPages({ isWide }) {
   // it would run again at every turn, as asking the server for the memorized pages did.
   const setParamsRef = useLatest(setSearchParams);
   const showPage = useCallback((page) => {
-    const params = new URLSearchParams(window.location.search);
+    const params = addressParams();
     params.set('page', page);
     setParamsRef.current(params, { replace: true });
   }, [setParamsRef]);
+
+  // ── Which page. One in the address always wins (dashboard links, bookmarks). A bare /library,
+  // also pressed in the menu while reading, is the LAST PAGE THAT WAS OPEN, so that coming back is
+  // like picking the mushaf up where it was put down. Without one the caller says which with
+  // landOn(), once it knows: the first page not memorized yet, or page 1. Nothing is loaded until
+  // then, so page 1 never flashes by on the way.
+  const named = searchParams.has('page') ? clampPage(searchParams.get('page')) : null;
+  const [last, setLast] = useState(lastOpenedPage);
+  if (named != null && named !== last) setLast(named);
+  const page = named ?? last;
+  const landed = page != null;
+  const currentPage = page ?? 1;
+  useEffect(() => {
+    if (named != null) storage.set('lastMushafPage', named);
+    else if (last != null) showPage(last);
+  }, [named, last, showPage]);
+  const landOn = useCallback((first) => { if (!addressParams().has('page')) showPage(first); }, [showPage]);
 
   // A two-page spread needs width, so it is only honoured on large screens. It is anchored to
   // its right-hand page, which is the odd one.
@@ -37,24 +51,6 @@ export function useReaderPages({ isWide }) {
     const right = isOdd(currentPage) ? currentPage : currentPage - 1;
     return right < TOTAL_PAGES ? [right, right + 1] : [right];
   }, [twoPage, currentPage]);
-
-  // ── Which page a bare /library opens. A page in the address always wins (dashboard links,
-  // bookmarks). Then the LAST PAGE THE READER HAD OPEN, so that reopening the Library is like
-  // picking the mushaf up where it was put down. Then the first page not memorized yet, or page
-  // 1: the caller says which with landOn(), once it knows. Nothing is loaded until that is
-  // settled, so page 1 never flashes by on the way.
-  const [landed, setLanded] = useState(() => searchParams.has('page'));
-  const landedRef = useRef(landed);
-  const landOn = useCallback((page) => {
-    if (landedRef.current) return;
-    landedRef.current = true;
-    showPage(page);
-    setLanded(true);
-  }, [showPage]);
-  // Read at the first render, before anything can write it.
-  const [openedLast] = useState(lastOpenedPage);
-  useEffect(() => { if (openedLast) landOn(openedLast); }, [openedLast, landOn]);
-  useEffect(() => { if (landed) storage.set('lastMushafPage', String(currentPage)); }, [currentPage, landed]);
 
   // ── Turning. The router re-renders in a transition, so on a busy device several key presses
   // can land before currentPage catches up, and a handler from an earlier render still sees an
@@ -71,13 +67,13 @@ export function useReaderPages({ isWide }) {
   const [turnDir, setTurnDir] = useState('fwd'); // which way the last turn went, for its animation
   // Answers whether it turned at all.
   const goToPage = useCallback((n) => {
-    let page = clampPage(n);
-    if (twoPage && !isOdd(page)) page -= 1;
+    let to = clampPage(n);
+    if (twoPage && !isOdd(to)) to -= 1;
     const from = askedRef.current ?? shownRef.current;
-    if (page === from) return false;
-    setTurnDir(page > from ? 'fwd' : 'back');
-    askedRef.current = page === shownRef.current ? null : page;
-    showPage(page);
+    if (to === from) return false;
+    setTurnDir(to > from ? 'fwd' : 'back');
+    askedRef.current = to === shownRef.current ? null : to;
+    showPage(to);
     return true;
   }, [twoPage, showPage]);
 
@@ -96,7 +92,7 @@ export function useReaderPages({ isWide }) {
   // from the right-hand page.
   const [used, setUsed] = useState({ of: null, page: null });
   const activePage = twoPage && used.of === visiblePages ? used.page : visiblePages[0];
-  const setActivePage = (page) => setUsed({ of: visiblePages, page });
+  const setActivePage = (half) => setUsed({ of: visiblePages, page: half });
 
   // ── The go-to field. It follows the page; adjusted during render rather than in an effect, so
   // a turn doesn't spend a second commit on it.
@@ -108,9 +104,9 @@ export function useReaderPages({ isWide }) {
   }
   // A whole page number goes there; anything else (empty, 0, 605, 12.5) puts the page back.
   const commitPageInput = () => {
-    const page = pageFromInput(pageInput);
-    if (page == null) setPageInput(String(currentPage));
-    else goToPage(page);
+    const typed = pageFromInput(pageInput);
+    if (typed == null) setPageInput(String(currentPage));
+    else goToPage(typed);
   };
 
   const maxPage = twoPage ? TOTAL_PAGES - 1 : TOTAL_PAGES;

@@ -1,6 +1,6 @@
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
-import { BrowserRouter } from 'react-router-dom';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { BrowserRouter, useNavigate } from 'react-router-dom';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useReaderPages } from './useReaderPages';
 
 const open = (address, { isWide = true } = {}) => {
@@ -8,6 +8,17 @@ const open = (address, { isWide = true } = {}) => {
   return renderHook(() => useReaderPages({ isWide }), { wrapper: BrowserRouter }).result;
 };
 const address = () => window.location.pathname + window.location.search;
+// The same, with every render kept, and the router's own way to go somewhere.
+const watch = (start) => {
+  window.history.replaceState(null, '', start);
+  const renders = [];
+  const { result } = renderHook(() => {
+    const nav = useReaderPages({ isWide: true });
+    renders.push(nav);
+    return { nav, navigate: useNavigate() };
+  }, { wrapper: BrowserRouter });
+  return { result, renders };
+};
 
 describe('useReaderPages', () => {
   beforeEach(() => { localStorage.clear(); });
@@ -34,6 +45,31 @@ describe('useReaderPages', () => {
       expect(nav.current.landed).toBe(false);
       act(() => nav.current.landOn(12));
       await waitFor(() => expect(nav.current).toMatchObject({ currentPage: 12, landed: true }));
+    });
+
+    it('without passing by page 1, which would load it and remember it as the last one', async () => {
+      localStorage.setItem('lastMushafPage', '77');
+      const { result, renders } = watch('/library');
+      await waitFor(() => expect(result.current.nav.landed).toBe(true));
+      expect(renders.filter((nav) => nav.landed).map((nav) => nav.currentPage)).not.toContain(1);
+    });
+
+    it("and the same again when Library is pressed in the menu: the reader's place is not lost", async () => {
+      const { result, renders } = watch('/library?page=50');
+      act(() => { result.current.navigate('/library'); });
+      await waitFor(() => expect(address()).toBe('/library?page=50'));
+      await waitFor(() => expect(result.current.nav).toMatchObject({ currentPage: 50, landed: true }));
+      expect(renders.filter((nav) => nav.landed).every((nav) => nav.currentPage === 50)).toBe(true);
+      expect(localStorage.getItem('lastMushafPage')).toBe('50');
+    });
+
+    it('also where the browser lets nothing be stored', async () => {
+      const blocked = vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => { throw new Error('blocked'); });
+      const { result } = watch('/library?page=50');
+      act(() => { result.current.navigate('/library'); });
+      await waitFor(() => expect(address()).toBe('/library?page=50'));
+      expect(result.current.nav).toMatchObject({ currentPage: 50, landed: true });
+      blocked.mockRestore();
     });
 
     it('and the rest of the address stays: ?tour=1 is still there for the tour to see', async () => {

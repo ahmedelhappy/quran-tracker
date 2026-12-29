@@ -102,6 +102,14 @@ test('on a computer the panel, the tafsir and the settings leave the page readab
   await expect(settings).toBeFocused()
 })
 
+test("pressing Library in the menu while reading keeps the reader's place", async ({ page, request }) => {
+  await openReader(page, request, 'reader-menu')
+  await page.locator('a[href="/library"]:visible').first().click()
+  await expect(page).toHaveURL(/\/library\?page=50$/)
+  await expect(verse(page, '3:2')).toBeVisible()
+  expect(await page.evaluate(() => localStorage.getItem('lastMushafPage'))).toBe('50')
+})
+
 test("Settings replays the reader's tour", async ({ page, request }) => {
   await openReader(page, request, 'reader-tour')
   await page.goto('/settings?tab=appearance')
