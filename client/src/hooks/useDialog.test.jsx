@@ -179,6 +179,38 @@ describe('useDialog (M-12)', () => {
     expect(document.activeElement).toBe(b);
   });
 
+  it('keeps its keys when what had the focus in it is gone', () => {
+    function Form({ onClose, name, children }) {
+      const [isSent, setIsSent] = useState(false);
+      const { dialogProps } = useDialog({ open: true, onClose });
+      return (
+        <div>
+          <div {...dialogProps} aria-label={name}>
+            <button>First of {name}</button>
+            {!isSent && <button data-autofocus onClick={() => setIsSent(true)}>Send {name}</button>}
+          </div>
+          {children}
+        </div>
+      );
+    }
+    const [closeSheet, closeQuestion] = [vi.fn(), vi.fn()];
+    const { rerender } = render(<Form name="sheet" onClose={closeSheet} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Send sheet' }));
+    expect(document.activeElement).toBe(document.body);
+    fireEvent.keyDown(document.body, { key: 'Tab' });
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'First of sheet' }));
+    document.activeElement.blur();
+    fireEvent.keyDown(document.body, { key: 'Escape' });
+    expect(closeSheet).toHaveBeenCalledTimes(1);
+
+    // With a question open over it, only the question hears them.
+    rerender(<Form name="sheet" onClose={closeSheet}><Form name="question" onClose={closeQuestion} /></Form>);
+    fireEvent.click(screen.getByRole('button', { name: 'Send question' }));
+    fireEvent.keyDown(document.body, { key: 'Escape' });
+    expect(closeQuestion).toHaveBeenCalledTimes(1);
+    expect(closeSheet).toHaveBeenCalledTimes(1);
+  });
+
   it('falls back to fallbackFocus() when the opener is gone', () => {
     function Popover() {
       const [open, setOpen] = useState(false);

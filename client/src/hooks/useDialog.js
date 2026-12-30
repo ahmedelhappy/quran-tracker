@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useId, useRef } from 'react';
 import { keepTabInside } from '../utils/focusable';
 import { inertOutside } from '../utils/inertOutside';
+import { listen } from '../utils/listen';
 
 // Everything a keyboard or screen-reader user needs from a dialog, in one place (M-12). ConfirmModal got this
 // right first; every other modal, sheet and panel now shares the same behaviour instead of a copy of it:
@@ -88,6 +89,15 @@ export function useDialog({
       keepTabInside(e, ref.current);
     }
   }, [modal]);
+
+  // What had the focus inside can be gone the next moment (a form that folds away once it is sent), and the focus
+  // falls to <body>, outside the dialog. A modal's keys are its own then too, or Escape and Tab would do nothing.
+  // One that is asleep under another leaves them to that.
+  useEffect(() => {
+    if (!open || !modal) return undefined;
+    const isMine = () => document.activeElement === document.body && !ref.current?.closest('[inert]');
+    return listen(document, { keydown: (e) => { if (isMine()) handleKeyDown(e); } });
+  }, [open, modal, handleKeyDown]);
 
   return {
     ref,

@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FiBookmark, FiEdit2, FiMapPin, FiPlus, FiTrash2, FiX } from 'react-icons/fi';
 import { useReaderContext } from '../../../hooks/reader/readerContext';
@@ -119,10 +119,16 @@ export default function Bookmarks() {
   const { signedIn, nav: { activePage: targetPage }, bookmarks } = useReaderContext();
   const [isAdding, setIsAdding] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
+  const plusRef = useRef(null);
   const { list, isFailed, reload, rowRef } = bookmarks;
   const isManaging = isEditing && list.length > 0;
   if (!signedIn) return null;
 
+  // The form goes, and the focus with it, unless it is given back to the button that opened it.
+  const closeForm = () => {
+    setIsAdding(false);
+    plusRef.current.focus();
+  };
   return (
     <section aria-labelledby={titleId}>
       <div className="flex items-center gap-1 min-h-9">
@@ -133,6 +139,7 @@ export default function Bookmarks() {
           </Button>
         )}
         <IconButton
+          ref={plusRef}
           icon={isAdding ? FiX : FiPlus}
           label={isAdding ? t('common.cancel') : t('library.bookmarks.add', { n: targetPage })}
           aria-expanded={isAdding}
@@ -140,7 +147,7 @@ export default function Bookmarks() {
         />
       </div>
 
-      {isAdding && <AddForm bookmarks={bookmarks} onAdded={() => setIsAdding(false)} />}
+      {isAdding && <AddForm bookmarks={bookmarks} onAdded={closeForm} />}
       {isFailed && <ErrorNotice variant="inline" message={t('library.bookmarks.loadError')} onRetry={() => reload()} />}
       {list.length === 0 && !isFailed && !isAdding && <p className="text-sm text-muted">{t('library.bookmarks.empty')}</p>}
       {list.length > 0 && (
