@@ -6,7 +6,7 @@ import { SURAH_PAGES } from '../../data/surahPages';
 import { useReaderContext } from '../../hooks/reader/readerContext';
 import { useAuth } from '../../hooks/useAuth';
 import { useFmtNum } from '../../hooks/useFmtNum';
-import { holdPrefetch, resumePrefetch } from '../../services/pagePrefetch';
+import { holdPrefetch, resumePrefetch } from '../../services/mushaf/pagePrefetch';
 import { loginPathFor } from '../../utils/returnTo';
 import MushafZoomControl from '../MushafZoomControl';
 import Button from '../ui/Button';

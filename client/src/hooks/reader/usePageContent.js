@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ensurePageFont, fetchMushafPage, peekMushafPage, takeReadyPages } from '../../services/mushafApi';
+import { ensurePageFont } from '../../services/mushaf/pageFonts';
+import { fetchMushafPage, peekMushafPage, takeReadyPages } from '../../services/mushaf/pages';
 import { buildPageOrder } from '../../utils/pageOrder';
 import { reportLoadFailure } from '../../utils/reportError';
 
@@ -11,7 +12,7 @@ const loadPage = async (page) => {
 // The words and glyph font of the pages on screen. `ready` holds everything back until it is
 // known which page to open.
 //
-// When all of it is in memory already, the usual case (services/pagePrefetch.js keeps the
+// When all of it is in memory already, the usual case (services/mushaf/pagePrefetch.js keeps the
 // neighbours ready), the pages are drawn in the SAME render that turned to them: no loading
 // state, no await, no extra commit. Only otherwise are they fetched, with the old page left on
 // screen meanwhile.

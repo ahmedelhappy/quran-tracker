@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
 // Page 76 ends Aal-Imran with a blank last line, which holds An-Nisa's plate —
-// so drawing it needs page 77 too. Trimmed to what mushafApi reads.
+// so drawing it needs page 77 too. Trimmed to what verses.js reads.
 const verse = (id, verseKey, page, line) => ({
   id, verse_key: verseKey, text_uthmani: 'x', juz_number: 4, hizb_number: 8, rub_el_hizb_number: 32, sajdah_number: null,
   words: [
@@ -19,7 +19,7 @@ const pageOf = (url) => Number(String(url).match(/by_page\/(\d+)\?/)[1]);
 let api;
 beforeEach(async () => {
   vi.resetModules();
-  api = await import('./mushafApi');
+  api = await import('./pages');
 });
 afterEach(() => { vi.unstubAllGlobals(); });
 

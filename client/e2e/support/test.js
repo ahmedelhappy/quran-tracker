@@ -22,7 +22,7 @@ const uniqueEmail = (label) => `e2e-${label}-${process.pid}-${Date.now()}-${coun
 // Only the app and its API are reachable. Mushaf pages a flow reads come from
 // committed api.quran.com responses (e2e/fixtures/quran-com: the reader's own
 // /verses/by_page request, recorded once and trimmed to the fields
-// services/mushafApi.js reads); everything else
+// services/mushaf/verses.js reads); everything else
 // outside — Google Fonts, audio, tafsir, the daily verse — fails at once, as
 // offline, so no flow depends on a third party being up. The app already has a
 // fallback for each of those. Used for every context a flow opens, including a

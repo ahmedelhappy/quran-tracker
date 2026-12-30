@@ -15,7 +15,7 @@ import { TAFSIR_MIN_W, TAFSIR_MAX_W, TAFSIR_DEFAULT_W, clampTafsirWidth } from '
 
 // The ayah's plain Uthmani text (basmala excluded), used for the legible
 // preview. Taken verse-level from the API — word-level text is no longer
-// fetched (it corrupts boundary page numbers; see mushafApi fetch note).
+// fetched (it corrupts boundary page numbers; see services/mushaf/verses.js).
 const verseText = (verse) => verse.textUthmani ?? '';
 
 // Shown while the tafsir text loads, and while the panel waits on the page a

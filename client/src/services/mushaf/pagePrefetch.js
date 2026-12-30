@@ -1,7 +1,7 @@
 // Keeps the pages around the reader ready to draw, so a turn by hand is instant.
 //
 // "Ready" means a page's word data is shaped and in memory, and its glyph font is
-// fetched and DECODED (see decodePageFont in mushafApi) — the reader registers it
+// fetched and DECODED (pageFonts.js) — the reader registers it
 // synchronously on arrival. The work is a single persistent queue, not a job
 // restarted on every turn: each turn re-ranks what is needed around the new page,
 // keeps whatever is already done, and simply stops asking for pages that are now
@@ -21,11 +21,10 @@
 // gets the line between our steps). Failures are remembered for a while and
 // skipped — this is a head start, never something anyone waits on.
 
-import {
-  fetchMushafPage, peekMushafPage, decodePageFont, isPageFontReady, primePageFont, isPageFontPrimed,
-} from './mushafApi';
+import { TOTAL_PAGES } from '../../utils/verseIndex';
+import { decodePageFont, isPageFontPrimed, isPageFontReady, primePageFont } from './pageFonts';
+import { fetchMushafPage, peekMushafPage } from './pages';
 
-const TOTAL_PAGES = 604;
 const DEPTH = 2;                    // turns each way
 const MAX_PARALLEL = 2;
 const PLAYING_HEAD_START = 2500;    // ms after a turn before the first step while reciting…
@@ -79,28 +78,36 @@ const plan = ({ visible, step }) => {
   return tasks;
 };
 
-const isDone = ({ kind, p }) => (kind === 'data' ? !!peekMushafPage(p)
-  : kind === 'font' ? isPageFontReady(p)
-    : isPageFontPrimed(p));
-// Priming needs the page's data and decoded font in hand first.
-const isReady = ({ kind, p }) => kind !== 'prime' || (!!peekMushafPage(p) && isPageFontReady(p));
-const isEligible = (task) =>
-  !running.has(task.id) && !isDone(task) && isReady(task)
-  && !(Date.now() - (failedAt.get(task.id) ?? -Infinity) < FAILED_RETRY_AFTER);
+const failsUnless = (ok) => { if (!ok) throw new Error('not ready'); };
+const STEPS = {
+  data: {
+    isDone: (page) => !!peekMushafPage(page),
+    isReady: () => true,
+    // A page comes back WITHOUT being kept when the next page, which its header plate needs, could not be
+    // had: the reader can still draw it. Here that is a failure like any other. Counted as done, it is
+    // not (isDone stays false), and the queue asked again at once, sending a request for the next page
+    // every idle slot while offline or while quran.com fails.
+    run: (page) => fetchMushafPage(page).then(() => failsUnless(peekMushafPage(page))),
+  },
+  font: {
+    isDone: isPageFontReady,
+    isReady: () => true,
+    run: (page) => decodePageFont(page).then(failsUnless),
+  },
+  prime: {
+    isDone: isPageFontPrimed,
+    isReady: (page) => !!peekMushafPage(page) && isPageFontReady(page),
+    run: (page) => primePageFont(page, peekMushafPage(page), idleStep).then(failsUnless),
+  },
+};
+const isEligible = ({ id, kind, p }) =>
+  !running.has(id) && !STEPS[kind].isDone(p) && STEPS[kind].isReady(p)
+  && !(Date.now() - (failedAt.get(id) ?? -Infinity) < FAILED_RETRY_AFTER);
 
 const runTask = (task) => {
   running.add(task.id);
   inFlight += 1;
-  // A page comes back WITHOUT being cached when page+1 (which its header plate
-  // needs) could not be had — fetchMushafPage still hands it over for the reader
-  // to draw. For the queue that is a failure like any other: counted as done, it
-  // is not (isDone stays false), and the queue asked again at once, sending a
-  // request for page+1 every idle slot while offline or while quran.com fails.
-  const job = task.kind === 'data'
-    ? fetchMushafPage(task.p).then(() => { if (!peekMushafPage(task.p)) throw new Error('incomplete page'); })
-    : task.kind === 'font' ? decodePageFont(task.p).then((ok) => { if (!ok) throw new Error('font'); })
-      : primePageFont(task.p, idleStep).then((ok) => { if (!ok) throw new Error('prime'); });
-  job
+  STEPS[task.kind].run(task.p)
     .catch(() => { failedAt.set(task.id, Date.now()); })
     .finally(() => {
       running.delete(task.id);

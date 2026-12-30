@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { readSavedTafsirWidth } from '../../components/tafsirWidth';
-import { fetchMushafPage, peekMushafPage } from '../../services/mushafApi';
+import { fetchMushafPage, peekMushafPage } from '../../services/mushaf/pages';
 import { TAFSIR_EDITIONS } from '../../services/quranApi';
 import { verseButton } from '../../utils/mushafDom';
 import { reportLoadFailure } from '../../utils/reportError';

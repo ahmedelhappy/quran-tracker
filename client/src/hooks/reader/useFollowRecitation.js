@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
-import { decodePageFont, fetchMushafPage } from '../../services/mushafApi';
-import { holdPrefetch, setPrefetchFocus, stopPrefetch } from '../../services/pagePrefetch';
+import { decodePageFont } from '../../services/mushaf/pageFonts';
+import { fetchMushafPage } from '../../services/mushaf/pages';
+import { holdPrefetch, setPrefetchFocus, stopPrefetch } from '../../services/mushaf/pagePrefetch';
 import { keyOfOrd, ordOfKey, pageOfOrd, TOTAL_AYAHS } from '../../utils/verseIndex';
 
 // Who leads, the reader or the recitation: what a page turn does to the picked verse, and how
@@ -83,7 +84,7 @@ export function useFollowRecitation({ nav, content, recitation, selection }) {
     decodePageFont(page);
   }, [prepared, visiblePages]);
 
-  // The pages around the one being read, ready to draw (services/pagePrefetch.js). It waits while
+  // The pages around the one being read, ready to draw (services/mushaf/pagePrefetch.js). It waits while
   // a page is still loading, so that one has the connection, and yields to the audio.
   useEffect(() => {
     if (!hasArrived || hasFailed) { holdPrefetch(); return; }

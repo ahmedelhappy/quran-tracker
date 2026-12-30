@@ -4,9 +4,11 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 // "cached" only once the test says so.
 const cached = new Set();
 const fetchMushafPage = vi.fn();
-vi.mock('./mushafApi', () => ({
+vi.mock('./pages', () => ({
   fetchMushafPage: (p) => fetchMushafPage(p),
   peekMushafPage: (p) => (cached.has(p) ? { page: p } : null),
+}));
+vi.mock('./pageFonts', () => ({
   decodePageFont: async () => true,
   isPageFontReady: () => true,
   primePageFont: async () => true,

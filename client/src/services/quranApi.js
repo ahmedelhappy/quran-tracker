@@ -263,7 +263,7 @@ const fetchPageEdition = async (pageNumber, edition) => {
 // pages and thousands of verses, and these used to keep all of them for as long
 // as the tab was open. Least recently used goes first.
 //
-// Per page: the same 40 the mushaf's own page cache keeps (mushafApi.js) — two
+// Per page: the same 40 the mushaf's own page cache keeps (mushaf/pages.js) — two
 // turns either way of a spread several times over.
 export const PAGE_CACHE_MAX = 40;
 // Per verse: a single entry of the long books runs to 20–32 K characters, and a
