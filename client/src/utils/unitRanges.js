@@ -17,6 +17,7 @@
 import { RUB_BOUNDARIES } from '../data/rubBoundaries';
 import { PAGE_FIRST_AYAH } from '../data/pageAyahStarts';
 import { ordOf, ordOfKey, keyOfOrd, ayahCount, TOTAL_AYAHS, TOTAL_PAGES } from './verseIndex';
+import { round1 } from './formatNumber';
 
 // Global ayah number each rub opens on, in reading order.
 const RUB_START_ORDS = RUB_BOUNDARIES.map(ordOfKey);
@@ -71,20 +72,37 @@ export const mergeOrdRanges = (ranges) => {
   return out;
 };
 
-// 'full' | 'partial' | 'none' — how much of `range` the merged coverage holds.
-// This is what a Hizb / quarter-Hizb tile shows: full only when every verse of
-// the unit is covered, partial when some are, so a unit whose neighbour merely
-// shares its boundary page no longer looks selected.
-export const coverageOf = (merged, range) => {
-  if (!range) return 'none';
+// The share of `range`'s verses the merged coverage holds, 0 to 1.
+export const shareOf = (merged, range) => {
+  if (!range) return 0;
   let covered = 0;
   for (const m of merged) {
     if (m.to < range.from) continue;
     if (m.from > range.to) break;
     covered += Math.min(m.to, range.to) - Math.max(m.from, range.from) + 1;
   }
-  if (covered === 0) return 'none';
-  return covered === range.to - range.from + 1 ? 'full' : 'partial';
+  return covered / (range.to - range.from + 1);
+};
+
+// A part of a whole in percent, never rounded up to done or down to untouched.
+export const percent = (share) => (share <= 0 ? 0 : share >= 1 ? 100 : Math.min(99, Math.max(1, Math.round(share * 100))));
+
+// How many pages of [start, end] a coverage comes to, a part page counting for its
+// share: the count the server gives (pageFraction in its utils/segments.js), so
+// the editor and the page behind it say the same number.
+export const pagesCovered = (merged, start = 1, end = TOTAL_PAGES) => {
+  let total = 0;
+  for (let p = start; p <= end; p++) total += shareOf(merged, pageOrdRange(p));
+  return round1(total);
+};
+
+// 'full' | 'partial' | 'none' — how much of `range` the merged coverage holds.
+// This is what a Hizb / quarter-Hizb tile shows: full only when every verse of
+// the unit is covered, partial when some are, so a unit whose neighbour merely
+// shares its boundary page no longer looks selected.
+export const coverageOf = (merged, range) => {
+  const share = shareOf(merged, range);
+  return share === 0 ? 'none' : share === 1 ? 'full' : 'partial';
 };
 
 // The pressed state a selection tile reports to assistive tech (M-12): the

@@ -2,37 +2,37 @@ import { useState, useEffect, useMemo, useRef, useCallback, useLayoutEffect, use
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
-  FiPlay, FiPause, FiSkipBack, FiSkipForward, FiX,
-  FiBookOpen, FiChevronLeft, FiChevronRight, FiChevronDown, FiAlertCircle, FiHeadphones, FiInfo, FiMove,
-  FiEye, FiEyeOff, FiHelpCircle, FiCheckSquare, FiSquare, FiFile, FiColumns,
-  FiMaximize2, FiMinimize2, FiCheckCircle, FiCircle, FiBookmark, FiTrash2, FiPlus, FiMapPin,
-  FiFlag, FiMessageSquare, FiCornerUpRight, FiSlash, FiRefreshCw,
-  FiPenTool, FiEdit2, FiEdit3, FiRotateCcw, FiRotateCw, FiCheck, FiDroplet, FiType, FiRepeat, FiSearch,
+  FiAlertCircle, FiChevronLeft, FiChevronRight, FiEdit2, FiRefreshCw, FiSliders, FiX,
 } from 'react-icons/fi';
-// Feather has no eraser; this one actually looks like the thing it does.
-import { BsEraser } from 'react-icons/bs';
-// Nor a highlighter; Lucide is a Feather fork, so its one matches the stroke style.
-import { LuHighlighter, LuHourglass, LuListTodo } from 'react-icons/lu';
 import Navbar from '../components/Navbar';
-import Footer from '../components/Footer';
 import Tooltip from '../components/Tooltip';
-import InfoHint from '../components/InfoHint';
 import HowToMemorizeModal from '../components/HowToMemorizeModal';
 import ConfirmModal from '../components/ConfirmModal';
 import MushafPage from '../components/MushafPage';
 import MushafMarks from '../components/MushafMarks';
 import MushafDrawLayer from '../components/MushafDrawLayer';
-import PageScrubber from '../components/PageScrubber';
 import MushafZoomControl from '../components/MushafZoomControl';
-import ReciterPicker from '../components/ReciterPicker';
-import ReaderTools from '../components/ReaderTools';
-import TimeTool, { TimerSummary, TimerEdgeIndicator } from '../components/TimeTool';
-import TodoList, { TodoSummary } from '../components/TodoList';
+import AudioSettings from '../components/reader/AudioSettings';
+import Bookmarks from '../components/reader/Bookmarks';
+import DrawTools from '../components/reader/DrawTools';
+import GoTo from '../components/reader/GoTo';
+import Marks from '../components/reader/Marks';
+import { PageFoot, PageHead } from '../components/reader/PageFurniture';
+import Practice from '../components/reader/Practice';
+import { CompactBar, WideBar } from '../components/reader/ReaderBar';
+import TestBar from '../components/reader/TestBar';
+import VerseActions from '../components/reader/VerseActions';
+import { DRAW_TOOLS, HIGHLIGHT_COLORS, JUZ_START_PAGES, SPEEDS } from '../components/reader/options';
+import Button from '../components/ui/Button';
+import Disclosure from '../components/ui/Disclosure';
+import IconButton from '../components/ui/IconButton';
+import Modal from '../components/ui/Modal';
+import Switch from '../components/ui/Switch';
+import { inputCls } from '../components/ui/styles';
 import SearchFindBar from '../components/SearchFindBar';
 import TafsirPanel from '../components/TafsirPanel';
 import { readSavedTafsirWidth } from '../components/tafsirWidth';
-import RecentPagesRow from '../components/RecentPagesRow';
-import { startLibraryTour, startVerseActionsCoachmark } from '../components/libraryTour';
+import { startLibraryTour } from '../components/libraryTour';
 import { progressAPI, annotationsAPI, getSessionToken } from '../services/api';
 import { useToast } from '../hooks/useToast';
 import { useAuth } from '../hooks/useAuth';
@@ -48,6 +48,7 @@ import {
   getLeadingSilenceMs,
   toArabicDigits,
   resolveReciterId,
+  getReciter,
   TAFSIR_EDITIONS,
 } from '../services/quranApi';
 import { verseEdges, peekVerseEdges, matchesDuration } from '../services/verseEdges';
@@ -57,11 +58,9 @@ import { fetchWithTimeout } from '../utils/fetchWithTimeout';
 import ErrorBoundary from '../components/ErrorBoundary';
 import ErrorNotice, { RegionFallback } from '../components/ErrorNotice';
 import { SURAH_PAGES } from '../data/surahPages';
-import {
-  TOTAL_AYAHS, ordOf, ordOfKey, keyOfOrd, verseOfOrd, pageOfOrd, ayahCount,
-} from '../utils/verseIndex';
-import { useDraggable } from '../hooks/useDraggable';
+import { TOTAL_AYAHS, ordOfKey, keyOfOrd, verseOfOrd, pageOfOrd } from '../utils/verseIndex';
 import { useDialog } from '../hooks/useDialog';
+import { BELOW_LG, BELOW_MD, useMediaQuery } from '../hooks/useMediaQuery';
 import { useMushafZoom } from '../hooks/useMushafZoom';
 import { isShortcutKey, singleKeyShortcutsOn } from '../utils/shortcutKeys';
 import { hideModeStep, isSecondaryPress } from '../utils/selfTestCycle';
@@ -70,40 +69,23 @@ import { reportError, reportLoadFailure } from '../utils/reportError';
 import { isChunkLoadError } from '../utils/staleChunkReload';
 import { clampPage, pageFromInput, adjacentAnnotatedPage } from '../utils/readerNav';
 import { apiErrorMessage } from '../utils/apiError';
+import { joinParts, partSeparator } from '../utils/formatNumber';
 
 // The search box (and the matching it pulls in) loads the first time it is opened;
 // the word index it searches loads after that (services/quranSearch.js).
 const VerseSearch = lazy(() => import('../components/VerseSearch'));
 
-const JUZ_START_PAGES = [
-  1,22,42,62,82,102,122,142,162,182,
-  202,222,242,262,282,302,322,342,362,382,
-  402,422,442,462,482,502,522,542,562,582,
-];
-
-const SIDEBAR_WIDTH = 288;   // lg:w-72 — the offset the sidebar's edge tab rides to
-
 // "Clicking off the verse" has to mean clicking EMPTY SPACE. Reaching for the
-// tafsir panel, the sidebar, the audio bar or any control is the reader doing
+// tafsir panel, the side panel, the bar or any control is the reader doing
 // something WITH the verse they picked — throwing the selection away there made
 // the panels almost unusable. Anything matching this keeps the selection exactly
-// as it is; only bare background walks the select -> hide -> deselect ladder.
+// as it is; only bare background lets go of it.
 const KEEPS_VERSE_SELECTION = [
   'button', 'a', 'input', 'select', 'textarea', 'label',
   '[role="button"]', '[role="separator"]', '[contenteditable="true"]',
   'aside', 'header', '[data-keeps-selection]',
 ].join(', ');
 
-// The reader's two panel handles: a small tab hugging one edge of the viewport,
-// rounded on its inner side only so it reads as something tucked against the edge.
-// `edge` is logical ('start' | 'end'), so the pair mirrors itself in Arabic.
-const READER_EDGE_TAB = (edge) =>
-  'inline-flex items-center justify-center w-6 h-14 shadow-md backdrop-blur transition-colors ' +
-  'bg-white/95 dark:bg-gray-800/95 border border-[#dce2f3] dark:border-gray-700 ' +
-  'text-[#004f35] dark:text-emerald-400 hover:bg-white dark:hover:bg-gray-700 ' +
-  (edge === 'start'
-    ? 'rounded-e-lg border-s-0'
-    : 'rounded-s-lg border-e-0');
 const EMPTY_SET = new Set(); // stable empty set for the hidden-annotations state
 // The list in an API reply, or a throw when the reply holds something else or
 // nothing (an HTML page from a misrouted request has no list either) — which the
@@ -119,12 +101,6 @@ const listFrom = (res, what) => {
 const wordAtPoint = (x, y) => document.elementsFromPoint(x, y)
   .map((el) => el.closest?.('.mushaf-word[data-verse-key]'))
   .find(Boolean) ?? null;
-const REP_COUNTS = [2, 3, 5, Infinity]; // repeat-count choices (verse & range)
-// The PER-VERSE count inside a range needs one more choice than those: ×1, "say
-// each verse once and move on", which is what range repeat did before it could
-// repeat verses too. Without it a range could no longer be played straight through.
-const RANGE_VERSE_COUNTS = [1, ...REP_COUNTS];
-
 // Drag-across-verses range picking (see the block in the component).
 const RANGE_DRAG_SLOP = 5;      // px before a press counts as a drag rather than a tap
 const RANGE_TOUCH_HOLD = 400;   // ms a finger must rest before it starts picking
@@ -156,44 +132,15 @@ const ENCODER_DELAY_MAX_MS = 100;
 const HANDOVER_LEAD_OK = typeof navigator !== 'undefined'
   && !!navigator.userAgentData?.brands?.some((b) => b.brand === 'Chromium');
 
-// The four highlight colours offered in the verse popover (must match the
-// server's Annotation color enum). `cls` is the swatch's fill in the picker.
-const ANNOTATION_COLORS = [
-  { key: 'yellow', cls: 'bg-yellow-300', labelKey: 'library.annotations.colorYellow' },
-  { key: 'green',  cls: 'bg-emerald-300', labelKey: 'library.annotations.colorGreen' },
-  { key: 'blue',   cls: 'bg-blue-300', labelKey: 'library.annotations.colorBlue' },
-  { key: 'pink',   cls: 'bg-pink-300', labelKey: 'library.annotations.colorPink' },
-];
-
 // The undo history keeps this many steps (ink strokes and verse annotations).
 const HISTORY_CAP = 50;
+// The longest note the server keeps.
+const NOTE_MAX = 2000;
 // The most verses one change can touch — the server's batch limit (MAX_BATCH_OPS).
 const MAX_SPAN_OPS = 300;
 // How long an annotation's "saved — Undo" toast stays (the timer pauses on hover).
 const UNDO_TOAST_MS = 6000;
 
-// Ink colours offered in the drawing toolbar — the highlight enum plus a dark-ink
-// pen (must match the server's stroke-colour set).
-const DRAW_COLORS = [
-  { key: 'ink',    cls: 'bg-gray-800 dark:bg-gray-200', labelKey: 'library.annotations.colorInk' },
-  { key: 'yellow', cls: 'bg-yellow-300', labelKey: 'library.annotations.colorYellow' },
-  { key: 'green',  cls: 'bg-emerald-300', labelKey: 'library.annotations.colorGreen' },
-  { key: 'blue',   cls: 'bg-blue-400', labelKey: 'library.annotations.colorBlue' },
-  { key: 'pink',   cls: 'bg-pink-400', labelKey: 'library.annotations.colorPink' },
-];
-
-// The annotate toolbar's tools, in print order, each with the two keys that
-// select it: a letter and a number. Both are part of the tool's own tooltip, the
-// number is also badged on its button, and pressing (or clicking) the tool that
-// is already active stops annotating — see selectTool. The order IS the
-// numbering: a tool's position in the toolbar matches its number (the text note
-// used to sit before the eraser — swap those two lines back to restore that).
-const DRAW_TOOLS = [
-  { k: 'pen',         key: 'p', num: '1', icon: FiPenTool,     labelKey: 'library.draw.pen' },
-  { k: 'highlighter', key: 'h', num: '2', icon: LuHighlighter, labelKey: 'library.draw.highlighter' },
-  { k: 'eraser',      key: 'e', num: '3', icon: BsEraser,      labelKey: 'library.draw.eraser' },
-  { k: 'text',        key: 't', num: '4', icon: FiType,        labelKey: 'library.draw.text' },
-];
 // The tool a key event selects, or null — by its letter or its number, through
 // the same layout-proof matching (physical key OR produced character, Arabic-Indic
 // digits included), so this works on a non-Latin layout too — see
@@ -224,75 +171,6 @@ const mergeInk = (base, mine, theirs) => {
   const drawnHere = mine.filter((s) => !baseKeys.has(strokeKey(s)) && !keptKeys.has(strokeKey(s)));
   return [...kept, ...drawnHere];
 };
-
-// One repeat count, under its own words. The nested counts are only usable if it
-// is obvious which is which, so each gets a full-width label of its own rather
-// than sharing a "Times" caption with a row of numbers beside it.
-function RepeatCountRow({ label, counts, value, onChange, fmtNum, testId }) {
-  return (
-    <div className="flex flex-col gap-1">
-      <span className="text-xs text-[#707974] dark:text-gray-400">{label}</span>
-      <div className="flex items-center gap-1.5" data-testid={testId} role="group" aria-label={label}>
-        {counts.map((n) => (
-          <button
-            key={String(n)}
-            type="button"
-            onClick={() => onChange(n)}
-            aria-pressed={value === n}
-            className={`flex-1 text-xs font-bold rounded-md py-1 border transition-colors ${
-              value === n ? 'bg-[#004f35] text-white border-[#004f35]' : 'border-[#dce2f3] dark:border-gray-600 text-[#404944] dark:text-gray-300'
-            }`}
-          >
-            {n === Infinity ? '∞' : `×${fmtNum(n)}`}
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-// One end of the repeat range. Any verse of the Quran is reachable, so this is a
-// surah picker plus that surah's ayah picker — two short lists — rather than one
-// flat list of all 6236 verses. Value in / out is the global ayah number.
-function VerseRangePicker({ label, surahName, ayahName, ord, onChange, surahLabelFor, fmtNum, selectCls }) {
-  const v = verseOfOrd(ord) ?? { surahNumber: 1, ayahNumber: 1 };
-  const count = ayahCount(v.surahNumber);
-  return (
-    <label className="flex flex-col gap-1 min-w-0">
-      <span className="text-[10px] font-bold uppercase tracking-wide text-[#707974] dark:text-gray-500">{label}</span>
-      {/* A grid, not a flex row: the shared select class already carries w-full,
-          which would beat any width utility added here. Each select simply fills
-          its own column — wide for the surah, narrow for the ayah — and the
-          columns flip with the writing direction on their own. */}
-      <div className="grid grid-cols-[1fr_4.5rem] items-center gap-1.5 min-w-0">
-        <select
-          value={v.surahNumber}
-          aria-label={surahName}
-          // Keep the ayah in range when the surah shrinks under it.
-          onChange={(e) => {
-            const s = Number(e.target.value);
-            onChange(ordOf(s, Math.min(v.ayahNumber, ayahCount(s))));
-          }}
-          className={`${selectCls} min-w-0 px-2`}
-        >
-          {SURAH_PAGES.map((s) => (
-            <option key={s.number} value={s.number}>{`${fmtNum(s.number)}. ${surahLabelFor(s.number)}`}</option>
-          ))}
-        </select>
-        <select
-          value={v.ayahNumber}
-          aria-label={ayahName}
-          onChange={(e) => onChange(ordOf(v.surahNumber, Number(e.target.value)))}
-          className={`${selectCls} min-w-0 px-2`}
-        >
-          {Array.from({ length: count }, (_, i) => i + 1).map((a) => (
-            <option key={a} value={a}>{fmtNum(a)}</option>
-          ))}
-        </select>
-      </div>
-    </label>
-  );
-}
 
 // A page's reading order for the self-test watermark: every real glyph in
 // `pd.lines` (top line to bottom, right→left within a line — i.e. `pd.lines`
@@ -418,13 +296,14 @@ export default function Library() {
   // is always a clean prefix of the page — see revealVerse/hideVerse/revealThrough.
   const [watermarks, setWatermarks] = useState({}); // { [pageNumber]: lastRevealedIndex }
   const [checkedSteps, setCheckedSteps] = useState(() => new Set()); // ephemeral method ticks
-  const [methodOpen, setMethodOpen] = useState(false); // collapsed by default
   const [howToOpen, setHowToOpen] = useState(false);
 
   // ── View mode: single page or two-page spread (spread needs width, so it's
   // only honoured on large screens — but works in the memorize session too).
   const [view, setView] = useState(() => (storage.get('mushafView') === 'double' ? 'double' : 'single'));
-  const [isWide, setIsWide] = useState(() => typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches);
+  // From lg there is room beside the page: the panel and the tafsir dock there, and a
+  // spread fits. Below it, what the panel holds comes up as sheets over the page.
+  const isWide = !useMediaQuery(BELOW_LG);
   const twoPage = view === 'double' && isWide;
 
   // ── The sidebar is shown or hidden explicitly, by its own toggle (or 'S').
@@ -450,14 +329,15 @@ export default function Library() {
   }, []);
   const toggleSidebarRef = useRef(null);
 
-  // The sidebar's tools row (the timer) — collapsed to one line by default, and
-  // remembered. Kept here rather than in the row so the edge indicator can open
-  // it along with the sidebar.
-  const [toolsOpen, setToolsOpen] = useState(() => storage.get('readerTools') === '1');
-  useEffect(() => { storage.set('readerTools', toolsOpen ? '1' : '0'); }, [toolsOpen]);
-  // Which of the row's tools is showing: 'timer' or 'todo'.
-  const [toolsTab, setToolsTab] = useState(() => (storage.get('readerToolsTab') === 'todo' ? 'todo' : 'timer'));
-  useEffect(() => { storage.set('readerToolsTab', toolsTab); }, [toolsTab]);
+  // The timer's row in the panel, folded to one line by default and remembered. Kept
+  // here so the bar's running time can open it along with the panel.
+  const [timerOpen, setTimerOpen] = useState(() => storage.get('readerTools') === '1');
+  useEffect(() => { storage.set('readerTools', timerOpen ? '1' : '0'); }, [timerOpen]);
+
+  // Below lg there is no room for a panel beside the page: what it holds comes up
+  // as a sheet over it instead. Which one is up: 'goto' (the way around, and the
+  // bookmarks), 'tools', 'audio', or null.
+  const [sheet, setSheet] = useState(null);
 
   // Page-turn animation: the last travel direction ('fwd' | 'back') drives which
   // way the content slides; disabled entirely when the OS asks for reduced motion.
@@ -504,7 +384,6 @@ export default function Library() {
   // surah labels) for the sidebar. notePanel drives the note editor sheet.
   const [annotationsByPage, setAnnotationsByPage] = useState(new Map());
   const [hardList, setHardList] = useState([]);
-  const [hardOpen, setHardOpen] = useState(false);
   const [savingAnnotation, setSavingAnnotation] = useState(false);
   const [notePanel, setNotePanel] = useState(null); // { pageNumber, verseKey, id? } | null
   const [noteDraft, setNoteDraft] = useState('');
@@ -569,13 +448,11 @@ export default function Library() {
 
   // ── Annotation navigation ──────────────────────────────────────────
   const [annoSummary, setAnnoSummary] = useState([]); // [{ pageNumber, counts, noteExcerpt }]
-  const [annoNavOpen, setAnnoNavOpen] = useState(false);
   const [pulsePage, setPulsePage] = useState(null);    // page to pulse after nav arrival
 
   // The "tap a verse" cue retires once the reader has selected a verse (self-test
-  // keeps its own cue). The drag flag suppresses the popover's tooltip mid-drag.
+  // keeps its own cue).
   const [seenVerseTap, setSeenVerseTap] = useState(() => storage.get('seenVerseTapCue') === '1');
-  const [handleDragging, setHandleDragging] = useState(false);
 
   // ── Audio state ─────────────────────────────────────────
   // A saved id from an older build always resolves; one this build doesn't know
@@ -668,7 +545,6 @@ export default function Library() {
   const handleEndedRef = useRef(null);    // the current render's handleEnded, for timers
 
   // ── Playback speed (persisted) ──────────────────────────
-  const SPEEDS = [0.75, 1, 1.25, 1.5, 2];
   const [playbackRate, setPlaybackRate] = useState(() => {
     const v = parseFloat(storage.get('playbackRate'));
     return SPEEDS.includes(v) ? v : 1;
@@ -694,8 +570,9 @@ export default function Library() {
   // then runs `rangeRepeat` times. That nesting is how the memorisation actually
   // goes — drill a verse, join it to its neighbours, then run the passage again.
   const [repeatMode, setRepeatMode] = useState('off');
-  const [repeatOpen, setRepeatOpen] = useState(false);
-  const repeatMenuRef = useRef(null);
+  // The recitation's settings, open over the bar (from lg; a sheet below it).
+  const [audioOpen, setAudioOpen] = useState(false);
+  const audioMenuRef = useRef(null);
   const [verseRepeat, setVerseRepeat] = useState(3);      // 2 | 3 | 5 | Infinity
   // The range is addressed by GLOBAL ayah number, so it can start on the verse in
   // front of the reader and end pages later; playback turns the pages itself.
@@ -759,18 +636,20 @@ export default function Library() {
   // How wide the docked tafsir panel is, in px, remembered across visits (see
   // components/tafsirWidth.js). The panel itself owns a resize in progress.
   const [tafsirWidth, setTafsirWidth] = useState(readSavedTafsirWidth);
-  const tafsirTabRef = useRef(null);   // the edge tab that rides the panel's edge
 
-  // Verse action popover — placed near the selection each time, then draggable via
-  // the grip (current instance only, so no persisted position).
-  const { ref: popoverRef, style: popoverDragStyle, setPos: setPopoverPos, dragHandlers: popoverDragHandlers } = useDraggable(null);
-  useEffect(() => { storage.remove('versePopoverPos'); }, []); // drop the old persisted spot
+  // The actions of the picked verse sit in the bar at the bottom, off the page. On a
+  // computer a right-click (or Enter on the verse) also brings them up beside it, as
+  // a menu: that is the popover, and `popoverHidden` is whether it is away. Away or
+  // not, the verse stays selected and the tafsir panel keeps following it.
+  const popoverRef = useRef(null);
+  const actionsRef = useRef(null);       // the actions, wherever they are: the bar or the popover
+  const attachPopover = useCallback((el) => { popoverRef.current = el; actionsRef.current = el; }, []);
+  const [popoverPos, setPopoverPos] = useState({ x: 0, y: 0 });
+  // What earlier versions kept and nothing reads any more.
+  useEffect(() => { ['versePopoverPos', 'readerToolsTab', 'seenVerseActionsHint'].forEach((key) => storage.remove(key)); }, []);
   const lastPointerRef = useRef(null);   // last pointer-down in the reader (for placement)
-  const placeNextRef = useRef(false);    // re-place the popover only after a word click
-  // The popover can be dismissed WITHOUT dropping the selection: the verse stays
-  // highlighted and the tafsir panel keeps tracking it. Tapping the verse again
-  // brings the actions back (and a hint above the mushaf says so).
-  const [popoverHidden, setPopoverHidden] = useState(false);
+  const placeNextRef = useRef(false);    // place the popover at the next press
+  const [popoverHidden, setPopoverHidden] = useState(true);
   // A picked SPAN of verses is a selection in its own right, and it has to behave
   // like one: a span you cannot get rid of is worse than no span at all. So it sits
   // here beside the single-verse selection and goes away exactly the ways that one
@@ -782,9 +661,8 @@ export default function Library() {
   // whenever the reader picks a range, which is the only time they should agree.
   // Only ever one of this and `selectedVerseKey` is set — picking either clears
   // the other — so nothing has to decide which of the two a gesture meant.
-  // `actions: true` while the span's actions popover is up (a right-click inside
-  // it). Every new span is a new object without it, so a fresh span never opens
-  // its actions by itself.
+  // `actions: true` once the span has been dragged out (or right-clicked): its
+  // actions are in the bar. The span the repeat pickers point at has none.
   const [rangeSelection, setRangeSelection] = useState(null);   // { startOrd, endOrd, actions? }
   const rangeSelectionRef = useRef(null);
   useEffect(() => { rangeSelectionRef.current = rangeSelection; }, [rangeSelection]);
@@ -859,7 +737,9 @@ export default function Library() {
   const bookmarkTargetPage = twoPage ? activePage : currentPage;
 
   useEffect(() => { storage.set('mushafView', view); }, [view]);
-  useEffect(() => { toggleSidebarRef.current = () => setSidebarByUser(!sidebarOpenRef.current); }, [setSidebarByUser]);
+  useEffect(() => {
+    toggleSidebarRef.current = () => (isWide ? setSidebarByUser(!sidebarOpenRef.current) : setSheet('tools'));
+  }, [setSidebarByUser, isWide]);
 
   // Docking the tafsir takes the sidebar's room, so opening it hides the sidebar
   // — as a DEFAULT only. Show the sidebar again and that choice sticks: both stay
@@ -880,28 +760,14 @@ export default function Library() {
     if (!userSetSidebarRef.current) setSidebarOpen(previous);
   }, [tafsirOpen, isWide]);
 
-  // Track the lg breakpoint so the spread only ever renders where it fits.
-  useEffect(() => {
-    const mq = window.matchMedia('(min-width: 1024px)');
-    const onChange = (e) => setIsWide(e.matches);
-    mq.addEventListener('change', onChange);
-    return () => mq.removeEventListener('change', onChange);
-  }, []);
-
   // Below md the tafsir and note sheets come up over the page with a backdrop,
   // so there they are modal dialogs; from md they sit beside it (M-12).
-  const [isPhone, setIsPhone] = useState(() => typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches);
-  useEffect(() => {
-    const mq = window.matchMedia('(max-width: 767px)');
-    const onChange = (e) => setIsPhone(e.matches);
-    mq.addEventListener('change', onChange);
-    return () => mq.removeEventListener('change', onChange);
-  }, []);
+  const isPhone = useMediaQuery(BELOW_MD);
+  const canHover = useMediaQuery('(hover: hover)');
 
-  // The three sheets are dialogs to the keyboard and screen readers (M-12):
-  // named by their heading, focus in on open, Escape closes, focus back to
-  // what opened them — or, when that was a popover button that has folded
-  // away since, to the verse itself on the page.
+  // Both are dialogs to the keyboard and screen readers (M-12): named by their
+  // heading, focus in on open, Escape closes, focus back to what opened them — or,
+  // when that button has gone since, to the verse itself on the page.
   const verseAnchorFor = (verseKey) => (verseKey
     ? document.querySelector(`.mushaf-word[role="button"][data-verse-key="${verseKey}"]`)
     : null);
@@ -926,8 +792,6 @@ export default function Library() {
     fallbackFocus: () => verseAnchorFor(notePanel?.verseKey),
     onKeyDown: (e) => { if (e.key === 'Escape' && noteDirtyRef.current) { e.preventDefault(); holdNote(); } },
   });
-  // Has a backdrop at every width: always modal.
-  const textNoteDialog = useDialog({ open: readTextNote != null, onClose: () => setReadTextNote(null) });
 
   // Mount: memorized pages (for the badge + stat), and — when the URL didn't
   // name a page — resolve the default landing page.
@@ -1006,18 +870,6 @@ export default function Library() {
   useEffect(() => {
     if (pageResolved) storage.set('lastMushafPage', String(currentPage));
   }, [currentPage, pageResolved]);
-
-  // While the popover grip is held, suppress its "drag to move" tooltip.
-  useEffect(() => {
-    if (!handleDragging) return;
-    const stop = () => setHandleDragging(false);
-    window.addEventListener('pointerup', stop);
-    window.addEventListener('pointercancel', stop);
-    return () => {
-      window.removeEventListener('pointerup', stop);
-      window.removeEventListener('pointercancel', stop);
-    };
-  }, [handleDragging]);
 
   // Page / view change: put each visible page's word data + its glyph font on
   // screen. Held until the default-page resolution above (if any) completes, so
@@ -1389,13 +1241,7 @@ export default function Library() {
   });
 
   // ── Bookmarks (account-saved, several per user) ─────────
-  const {
-    bookmarks, bookmarksFailed, reloadBookmarks, bookmarkedPages,
-    bookmarkLabel, setBookmarkLabel, savingBookmark, addBookmark,
-    renamingBookmarkId, renameDraft, setRenameDraft, startRenameBookmark, finishRenameBookmark,
-    requestMoveBookmark, requestRemoveBookmark, bookmarkRowRefs,
-    confirmProps: bookmarkConfirmProps,
-  } = useBookmarks({ signedIn, targetPage: bookmarkTargetPage, noteRead, showToast, t, fmtNum });
+  const bm = useBookmarks({ signedIn, targetPage: bookmarkTargetPage, noteRead, showToast, t, fmtNum });
 
   // Keep the selection on the verse being recited. While the two are in step,
   // every new verse carries the selection along — so the popover, the mushaf
@@ -1436,33 +1282,33 @@ export default function Library() {
     setWatermarks({});
   }, [currentPage]);
 
-  // First-visit reader tour (self-test and the per-page mark tick are folded
-  // in alongside the original nav/audio/verse steps — there's no separate
-  // "memorize mode" tour anymore), gated by `seenLibraryTour`. `?tour=1`
-  // (Settings → Replay) forces it and is then stripped from the URL. Mount-only.
+  // The tour: on the first visit, or whenever `?tour=1` asks for it (Settings →
+  // Replay). It waits for the first page to be drawn, because two of its stops are on
+  // the page, and then a moment for the layout to settle.
+  const pageDrawn = pagesData.length > 0;
   useEffect(() => {
-    if (libTourCheckedRef.current) return;
+    if (libTourCheckedRef.current || !pageDrawn) return;
     const forceTour = searchParams.get('tour') === '1';
     if (!forceTour && storage.get('seenLibraryTour')) {
       libTourCheckedRef.current = true;
       return;
     }
+    // Its first stop is in the panel, so make sure that is on screen.
+    if (isWide) setSidebarByUser(true);
     const id = setTimeout(() => {
       libTourCheckedRef.current = true;
-      // The tour walks the sidebar, so make sure it is actually on screen.
-      setSidebarByUser(true);
       if (forceTour) {
-        // From the URL as it is NOW, not as it was at mount: by this time the
-        // reader has added ?page= (the last page opened), and rebuilding from
-        // the mount-time params dropped it — the reader fell back to page 1 and
-        // saved that as the last page read (L-17). (Router's functional form
-        // would not help: this mount-time setter hands it the mount-time params.)
+        // From the URL as it is NOW, not as it was when this was set up: the reader
+        // adds ?page= by itself (the last page opened), and rebuilding from an older
+        // copy dropped it — the reader fell back to page 1 and saved that as the last
+        // page read (L-17).
         const next = new URLSearchParams(window.location.search);
         next.delete('tour');
         setSearchParams(next, { replace: true });
       }
       const tour = startLibraryTour({
         t,
+        compact: !isWide,
         onDone: () => {
           storage.set('seenLibraryTour', '1');
           markTour(false);
@@ -1474,7 +1320,7 @@ export default function Library() {
     }, 350);
     return () => clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [pageDrawn]);
 
   // Tear down a running tour only on real unmount (navigating away mid-tour).
   useEffect(() => () => {
@@ -1482,22 +1328,6 @@ export default function Library() {
     tourRef.current = null;
     tourActiveRef.current = false;
   }, []);
-
-  // One-time coachmark the first time a verse is selected — highlights the
-  // Play + Tafsir buttons in the popover.
-  useEffect(() => {
-    if (selectedVerseKey == null || tourActiveRef.current) return;
-    if (storage.get('seenVerseActionsHint')) return;
-    const id = setTimeout(() => {
-      if (tourActiveRef.current || storage.get('seenVerseActionsHint')) return;
-      if (!document.querySelector('[data-tour="verse-actions"]')) return;
-      storage.set('seenVerseActionsHint', '1');
-      markTour(true);
-      startVerseActionsCoachmark({ t, onDone: () => { markTour(false); } });
-    }, 200);
-    return () => clearTimeout(id);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedVerseKey]);
 
   // A reciter change invalidates both buffers — same verses, different files. Runs
   // before the playback effect below (declaration order), so that one reloads.
@@ -1700,9 +1530,9 @@ export default function Library() {
   // Every open tab hears the end, so whichever tab is reciting stops. Off by
   // default: the chime alone never touches the recitation.
   useTimerEvent((e) => {
-    // A countdown that ends while the list is showing brings the timer back, so
-    // its end is what the reader sees — unless they are typing in the list.
-    if (e.type === 'phaseEnd' && e.done && !document.activeElement?.closest('[data-testid="todo"]')) setToolsTab('timer');
+    // A countdown that ends unfolds the timer, so its end is what the reader sees
+    // there — unless they are typing in the list beside it.
+    if (e.type === 'phaseEnd' && e.done && !document.activeElement?.closest('[data-testid="todo"]')) setTimerOpen(true);
     if (e.type !== 'phaseEnd' || e.kind !== 'focus' || !e.settings.pauseRecitation) return;
     if (!isPlayingRef.current) return;
     cancelPreStart();
@@ -2136,9 +1966,9 @@ export default function Library() {
   useEffect(() => stopPrefetch, []);
 
   // ── Verse search: opening, landing, stepping ──────────────
-  // Select a verse quietly — banded, the popover folded, as after a plain click —
-  // turning to its page first when it is not on screen. The same hand-over the
-  // popover's verse stepping uses (pendingSelectRef / selectTurnRef), so the turn
+  // Select a verse as a plain click does (its actions in the bar, no popover),
+  // turning to its page first when it is not on screen. The same hand-over stepping
+  // from verse to verse uses (pendingSelectRef / selectTurnRef), so the turn
   // keeps the selection and the tafsir panel follows it. In the spread, goToPage
   // snaps to the pair the page belongs to.
   const landOnVerse = useCallback((verseKey) => {
@@ -2277,16 +2107,21 @@ export default function Library() {
         s.scrollBy({ left: dir * s.clientWidth * 0.4, behavior: 'instant' });
         return Math.abs(s.scrollLeft - before) > 1;
       };
-      // Folding the verse actions while focus is in them would drop it to
-      // <body>: it goes back to the verse they belong to (M-12).
-      const foldVerseActions = () => {
-        const refocus = popoverRef.current?.contains(document.activeElement);
+      // Leaving the actions: the popover goes away, and focus that was in them goes
+      // back to the verse they belong to rather than to <body> (M-12). True when
+      // there was something to leave.
+      const leaveActions = () => {
+        const inside = actionsRef.current?.contains(document.activeElement);
+        const up = isWide && !popoverHidden && (selectedVerseKey != null || rangeSelection?.actions);
+        if (!inside && !up) return false;
         setPopoverHidden(true);
-        if (refocus) {
+        const key = selectedVerseKey ?? keyOfOrd(rangeSelection?.startOrd);
+        if (inside) {
           requestAnimationFrame(() => document
-            .querySelector(`.mushaf-word[role="button"][data-verse-key="${selectedVerseKey}"]`)
+            .querySelector(`.mushaf-word[role="button"][data-verse-key="${key}"]`)
             ?.focus({ preventScroll: true }));
         }
+        return true;
       };
       const el = e.target;
       const tag = el?.tagName;
@@ -2333,12 +2168,10 @@ export default function Library() {
       if (drawPage != null && !isPageTurnKey) {
         if (e.key === 'Escape') {
           e.preventDefault();
-          if (drawMenuOpen) setDrawMenuOpen(false);
-          // Actions opened by a right-click while annotating fold away before the
+          if (drawMenuOpen && isWide) setDrawMenuOpen(false);
+          // Actions opened by a right-click while annotating go away before the
           // mode itself is left — the same top-layer-first peel-back.
-          else if (selectedVerseKey != null && !popoverHidden) foldVerseActions();
-          else if (rangeSelection?.actions) setRangeSelection(({ startOrd, endOrd }) => ({ startOrd, endOrd }));
-          else exitDrawRef.current?.();
+          else if (!leaveActions()) exitDrawRef.current?.();
           return;
         }
         // A tool's own key picks it; pressing it again puts the tools away, and
@@ -2377,15 +2210,14 @@ export default function Library() {
         case 'PageUp':
           e.preventDefault(); goPrev(); break;
         case 'Escape':
-          // The occurrence bar is the most passing layer there is: it goes first.
-          if (find) endFind();
+          // The recitation's settings, then the occurrence bar: the most passing
+          // layers there are go first.
+          if (audioOpen) setAudioOpen(false);
+          else if (find) endFind();
           else if (tafsirOpen) setTafsirOpen(false);
-          else if (readTextNote) setReadTextNote(null);
           else if (notePanel) { if (noteDirtyRef.current) holdNote(); else setNotePanel(null); }
-          else if (selectedVerseKey != null && !popoverHidden) foldVerseActions();
+          else if (leaveActions()) break;
           else if (selectedVerseKey != null) setSelectedVerseKey(null);
-          // A span's actions fold first and the span stays, like a verse's.
-          else if (rangeSelection?.actions) setRangeSelection(({ startOrd, endOrd }) => ({ startOrd, endOrd }));
           else if (rangeSelection) setRangeSelection(null);
           break;
         default: break;
@@ -2393,7 +2225,7 @@ export default function Library() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [goNext, goPrev, tafsirOpen, notePanel, holdNote, readTextNote, selectedVerseKey, rangeSelection, popoverHidden, drawPage, drawMenuOpen, find, openSearch, stepFind, endFind, popoverRef]);
+  }, [goNext, goPrev, tafsirOpen, notePanel, holdNote, selectedVerseKey, rangeSelection, audioOpen, popoverHidden, drawPage, drawMenuOpen, find, openSearch, stepFind, endFind, isWide]);
 
   // ── Touch swipe to turn the page (physical RTL book) ─────
   // Swipe right → next, swipe left → prev, but only when the horizontal move
@@ -2734,14 +2566,12 @@ export default function Library() {
         if (d.touch) showVerseActionsRef.current?.(keyOfOrd(d.startOrd));
         return;
       }
-      // The offer: point the range at what was just dragged out and open the repeat
-      // panel, which is where both counts and "Play range" already live.
+      // Point repeat at what was just dragged out, and put its actions in the bar:
+      // Play, how often to repeat it, and the marks a run of verses can take.
       setRange(startOrd, endOrd);
+      setRangeSelection({ startOrd, endOrd, actions: true });
+      setPopoverHidden(true);
       setRepeatMode('range');
-      setRepeatOpen(true);
-      showToast(t('library.audio.rangeDragHint', {
-        verses: t('library.span.verses', { count: endOrd - startOrd + 1, n: fmtNum(endOrd - startOrd + 1) }),
-      }), 'info');
     };
 
     const onCancel = () => { endRangeDrag(); };
@@ -2754,7 +2584,7 @@ export default function Library() {
       window.removeEventListener('pointercancel', onCancel);
       cancelAnimationFrame(autoRaf);
     };
-  }, [armEdgeTurn, endRangeDrag, setRange, showToast, t, fmtNum, isZoomed]);
+  }, [armEdgeTurn, endRangeDrag, setRange, isZoomed]);
 
   // A page turned under the drag: reach the range onto the verse just across the
   // boundary, so the band grows even if the pointer never moves again. startOrd is
@@ -2844,17 +2674,11 @@ export default function Library() {
   // Routes word taps to the mark-verses flow while it's active, otherwise the
   // normal verse-selection behaviour.
   //
-  // A plain click SELECTS AND NOTHING ELSE. Picking out a verse is the common
-  // thing a reader does — to see where they are, to point at a line — and putting
-  // a toolbar over the page every single time made the mushaf hard to read. The
-  // actions are on the secondary gesture instead (see showVerseActions).
-  //
-  // The rest of the ladder is unchanged, so a popover that IS up still folds away
-  // before the selection drops:
-  //   1. not selected      -> select it, quietly
-  //   2. selected, actions -> put the actions away, KEEP the verse selected
-  //   3. selected, no acts -> deselect entirely
-  // Clicking off the verse does the same thing at each stage: away, then out.
+  // A click picks the verse and puts its actions in the bar at the bottom: nothing
+  // comes up over the page, so picking a verse just to see where one is costs
+  // nothing. (The popover beside the pointer is the right-click's; see
+  // showVerseActions.) Clicking the picked verse again puts the popover away if it
+  // is up, and otherwise lets go of the verse; so does clicking off it.
   const handleWordSelect = useCallback((verseKey) => {
     noteRead();
     if (markVersesMode) { handleMarkVersesTap(verseKey); return; }
@@ -2862,14 +2686,13 @@ export default function Library() {
     // single verse: there is one selection, and this click is now it.
     setRangeSelection(null);
     if (verseKey === selectedVerseKey) {
-      if (!popoverHidden) setPopoverHidden(true);   // 1 -> 2
-      else { setPopoverHidden(false); setSelectedVerseKey(null); }   // 2 -> 3
+      if (isWide && !popoverHidden) setPopoverHidden(true);
+      else setSelectedVerseKey(null);
       return;
     }
-    placeNextRef.current = true; // anchor the popover here if it is asked for next
     setPopoverHidden(true);
     selectVerse(verseKey);
-  }, [markVersesMode, handleMarkVersesTap, selectVerse, popoverHidden, selectedVerseKey, noteRead]);
+  }, [markVersesMode, handleMarkVersesTap, selectVerse, popoverHidden, selectedVerseKey, noteRead, isWide]);
 
   // The secondary gesture: RIGHT-CLICK a verse, or — where there is no right
   // button — press and hold it and let go without dragging, which is the touch
@@ -2891,6 +2714,7 @@ export default function Library() {
     const span = rangeSelectionRef.current;
     if (span && ord != null && ord >= span.startOrd && ord <= span.endOrd) {
       setSelectedVerseKey(null);
+      setPopoverHidden(false);
       setRangeSelection({ startOrd: span.startOrd, endOrd: span.endOrd, actions: true });
       return;
     }
@@ -3046,7 +2870,7 @@ export default function Library() {
   // looks while they first load — and read afresh. (A visitor has none of them;
   // each loader does nothing while signed out.)
   const reloadSidebar = () => {
-    reloadBookmarks({ clear: true });
+    bm.reloadBookmarks({ clear: true });
     setHardList([]);
     setAnnoSummary([]);
     loadHardList();
@@ -3278,7 +3102,7 @@ export default function Library() {
   }, [applyVerseAction, t]);
 
   // ── The picked span's actions ──────────────────────────────────────
-  // Up while a right-click landed inside a picked span. Every verse of the span,
+  // Up once a span has been dragged out or right-clicked. Every verse of the span,
   // each on the page it is annotated on: the on-screen page that shows it (what a
   // single verse's popover uses), else the page it starts on — so a span that
   // crosses a page turn writes each verse to its own page.
@@ -3329,7 +3153,7 @@ export default function Library() {
       const k = `${a.pageNumber}|${a.verseKey ?? ''}|${a.kind}`;
       if (!first.has(k)) first.set(k, a);
     }
-    const colors = Object.fromEntries(ANNOTATION_COLORS.map(({ key }) => [key, 0]));
+    const colors = Object.fromEntries(HIGHLIGHT_COLORS.map(({ key }) => [key, 0]));
     let highlighted = 0;
     let hard = 0;
     for (const v of spanVerses) {
@@ -3615,19 +3439,15 @@ export default function Library() {
     loadAnnotationsForPages(visiblePages);
   }, [flushDrawing, visiblePages, loadAnnotationsForPages, dropInkSteps]);
 
-  // The pencil cycles through the three states, so one button covers all of them:
-  //   1. off            -> annotating, toolbar shown
-  //   2. toolbar shown   -> toolbar hidden, STILL ANNOTATING (same as clicking off it)
-  //   3. toolbar hidden  -> off, normal cursor
-  // State 2 and state 3 have to be tellable apart at a glance — whether the next
-  // stroke draws depends on it — and with the toolbar gone in state 2 there is no
-  // chip to say so. Three things do instead: the page card carries a soft accent
-  // ring (`is-annotating`), the pencil button stays filled, and the cursor over the
-  // page is a crosshair. State 3 has none of them.
+  // The page's pencil (on a computer; a phone starts from its Tools sheet and ends
+  // with Done). Off, it starts drawing with the tools under it. They fold as soon as
+  // the pen touches the page, so they are never in the way of a stroke; the pencil
+  // then brings them back, and with them up it stops. While drawing is on, the page
+  // carries a ring, the pencil is filled and the cursor is a crosshair.
   const toggleDraw = useCallback((page) => {
     if (drawPage !== page) enterDraw(page);
-    else if (drawMenuOpen) setDrawMenuOpen(false);
-    else exitDraw();
+    else if (drawMenuOpen) exitDraw();
+    else setDrawMenuOpen(true);
   }, [drawPage, drawMenuOpen, exitDraw, enterDraw]);
   useEffect(() => { exitDrawRef.current = exitDraw; }, [exitDraw]);
 
@@ -3642,19 +3462,15 @@ export default function Library() {
   const startDrawRef = useRef(null);
   useEffect(() => { startDrawRef.current = startDrawWithTool; }, [startDrawWithTool]);
 
-  // Picking the tool that is ALREADY active puts the tools away and leaves you
-  // drawing — that is the point of picking a tool, and the open menu is sitting
-  // over the page you want to draw on. Only once they are already away does the
-  // same gesture stop annotating, which keeps one rule for the button and its
-  // key: reach for the tool, then get the menu out of the way, then stop.
-  //
-  // (The button can only ever hit the first branch — with the menu shut there is
-  // no button to click — so the second is what a key press does from state 2.)
+  // Picking the tool that is ALREADY active folds the tools and leaves you drawing:
+  // that is the point of picking one, and the menu is sitting over the page. Once
+  // they are folded (or on a phone, where they never cover the page) the same key
+  // stops drawing.
   const selectTool = useCallback((tool) => {
     if (drawTool !== tool) { setDrawTool(tool); return; }
-    if (drawMenuOpen) setDrawMenuOpen(false);
+    if (drawMenuOpen && isWide) setDrawMenuOpen(false);
     else exitDraw();
-  }, [drawTool, drawMenuOpen, exitDraw]);
+  }, [drawTool, drawMenuOpen, exitDraw, isWide]);
 
   // A colour swatch behaves the same way: choosing the one already in use means
   // "yes, this one" — so get the tools out of the way and let the drawing start.
@@ -3672,8 +3488,8 @@ export default function Library() {
     if (drawPage == null || !drawMenuOpen) return;
     const onPointerDown = (e) => {
       if (drawMenuRef.current?.contains(e.target)) return;
-      // The pencil runs the cycle itself (show -> hide -> off); collapsing the
-      // menu from under it here would eat the middle step.
+      // The pencil acts on its own (toggleDraw): folding the menu from under it here
+      // would turn its "stop" into "bring the tools back".
       if (drawAnchorRef.current?.contains(e.target)) return;
       setDrawMenuOpen(false);
     };
@@ -3713,6 +3529,7 @@ export default function Library() {
   // The page clear acts on: whichever was drawn on last, or the anchor before any
   // ink has been laid down.
   const targetDrawPage = () => lastDrawnPageRef.current ?? drawPage;
+  const drawMenuUp = isWide && drawPage != null && drawMenuOpen;
 
   // Moves one page's ink a step back (undo) or forward (redo) along its snapshot
   // stacks. False when there is nothing to move there: annotate mode is off, the
@@ -3942,8 +3759,6 @@ export default function Library() {
     if (n == null) setPageInput(String(currentPage));
     else goToPage(n);
   };
-  const handlePageInputKey = (e) => { if (e.key === 'Enter') commitPageInput(); };
-  const handlePageInputBlur = commitPageInput;
 
   // ── Mark / unmark a single page as memorized ──────────
   // The per-page check button on each page card is the only mark/unmark
@@ -3951,7 +3766,8 @@ export default function Library() {
   // back on failure. Adding uses markComplete (it also registers the
   // memorization event + streak); removing deletes just that page.
   const markPageMemorized = async (page) => {
-    if (progressLoad !== 'ready' || savingMemorized || memorizedPages.has(page)) return;
+    // A partly memorized page counts as memorized here, and can still be finished.
+    if (progressLoad !== 'ready' || savingMemorized || (memorizedPages.has(page) && !partialPages.has(page))) return;
     noteRead();
     const prevPages = memorizedPages;
     const prevPartial = partialPages;
@@ -3986,6 +3802,19 @@ export default function Library() {
     }
   };
 
+  // The Undo of the toast below. The page goes back as memorized before today, so it
+  // does not take the place of one of today's new pages.
+  const restorePage = async (page) => {
+    setMemorizedPages((prev) => new Set(prev).add(page));
+    try {
+      await progressAPI.changeMemorized({ add: [page] });
+      showToast(t('library.markedToast', { n: fmtNum(page) }), 'success');
+    } catch {
+      setMemorizedPages((prev) => { const next = new Set(prev); next.delete(page); return next; });
+      showToast(t('common.error'), 'error');
+    }
+  };
+
   const unmarkPageMemorized = async (page) => {
     if (progressLoad !== 'ready' || savingMemorized || !memorizedPages.has(page)) return;
     noteRead();
@@ -4005,7 +3834,9 @@ export default function Library() {
       // confirmRemoval) refused the untick whenever this view was stale — a
       // page marked elsewhere since it loaded — until a reload.
       await progressAPI.changeMemorized({ remove: [page] });
-      showToast(t('library.unmarkedToast', { n: fmtNum(page) }), 'success');
+      showToast(t('library.unmarkedToast', { n: fmtNum(page) }), 'success', {
+        action: { label: t('library.history.undo'), onClick: () => restorePage(page) },
+      });
     } catch {
       setMemorizedPages(prevPages); // roll back the optimistic change
       setPartialPages(prevPartial);
@@ -4015,9 +3846,7 @@ export default function Library() {
     }
   };
 
-  // The chosen edition — one of them is grammatical analysis (إعراب) rather than
-  // commentary, which only changes what the panel calls itself.
-  const showSidebar = sidebarOpen;
+  const showSidebar = isWide && sidebarOpen;
 
   useEffect(() => {
     storage.set('tafsirEdition', tafsirEdition);
@@ -4042,9 +3871,15 @@ export default function Library() {
   // Every distinct surah actually on a page, in reading order — multi-surah
   // pages (e.g. the short-surah pages near the end) list them all, joined by ' · '.
   const pageSurahLabels = (pageVerses) =>
-    [...new Set((pageVerses ?? []).map((v) => v.surahNumber))].map(surahLabelFor).join(' · ');
-  const currentSurahName = pageSurahLabels(pagesData[0]?.verses);
-  const memorizedCount = memorizedPages.size;
+    joinParts([...new Set((pageVerses ?? []).map((v) => v.surahNumber))].map(surahLabelFor), isArabic);
+  // Localized surah label(s) for a page (from SURAH_PAGES) — used by the hard list and
+  // the phone's bar.
+  const surahsForPage = (page) =>
+    joinParts(SURAH_PAGES.filter(s => s.start <= page && page <= s.end).map(s => surahLabelFor(s.number)), isArabic);
+  // The page in the address may still be on its way: its surahs come from the table then.
+  const placeName = pagesData[0]?.page === currentPage && pagesData[0]?.verses?.length
+    ? pageSurahLabels(pagesData[0].verses)
+    : surahsForPage(currentPage);
 
   const selectedAudioIndex = useMemo(
     () => (selectedVerseKey != null ? verses.findIndex(v => v.verseKey === selectedVerseKey) : -1),
@@ -4056,12 +3891,6 @@ export default function Library() {
   // selection now, so falling back to its verse is what keeps those arrows alive
   // after the reader has deselected or started annotating.
   const panelStepOrd = selectedOrd ?? ordOfKey(tafsirVerseKey);
-  // Where the verse being recited sits among the on-screen verses (-1 while the
-  // view is still catching up to it), for the audio bar's "verse N of M".
-  const playingIndex = useMemo(
-    () => (playingOrd == null ? -1 : verses.findIndex((v) => ordOfKey(v.verseKey) === playingOrd)),
-    [verses, playingOrd]
-  );
   // How far into a nested repeat playback is: "verse 2 of 5 - pass 1 of 3", with
   // the per-verse tally folded in whenever that count is doing anything. Without it
   // a reader hearing the same verse a third time has no way to tell whether the
@@ -4095,12 +3924,30 @@ export default function Library() {
     zoomRevealWords(viewportRef.current?.querySelectorAll(`.mushaf-word[data-verse-key="${followKey}"]`));
   }, [followKey, pagesData, isZoomed, zoomRevealWords]);
 
+  // Below lg the page can be taller than the window, and the bar covers what is at its
+  // bottom. The verse picked, stepped to or recited is scrolled clear of it; one that
+  // is in sight already never moves.
+  const inSightKey = selectedVerseKey ?? playingVerseKey;
+  useEffect(() => {
+    if (isWide || !inSightKey || isZoomed()) return;
+    const rects = [...(viewportRef.current?.querySelectorAll(`.mushaf-word[data-verse-key="${inSightKey}"]`) ?? [])].map((el) => el.getBoundingClientRect());
+    if (!rects.length) return;
+    const top = Math.min(...rects.map((r) => r.top));
+    const bottom = Math.max(...rects.map((r) => r.bottom));
+    const lo = 12;
+    const hi = (audioBarRef.current?.getBoundingClientRect().top ?? window.innerHeight) - 12;
+    if (top >= lo && bottom <= hi) return;
+    // A verse longer than the space there is: its beginning is what counts.
+    const by = top < lo || bottom - top > hi - lo ? top - lo : bottom - hi;
+    window.scrollBy({ top: by, behavior: reduceMotion ? 'instant' : 'smooth' });
+  }, [inSightKey, pagesData, isWide, isZoomed, reduceMotion]);
+
   // The search occurrence being looked at must be in sight — and in sight means
   // between the occurrence bar at the top and the audio bar at the bottom, which
   // both float over whatever scrolls under them. Zoomed, the page's own scroller
   // pans (this runs after the verse-follow above, so in a long verse the hit
-  // itself wins); fitted, the page can still sit partly off-screen — on a phone it
-  // is below the sidebar — so the window scrolls. Already in sight: nothing moves.
+  // itself wins); fitted, the page can still be taller than a phone's window, so the
+  // window scrolls. Already in sight: nothing moves.
   const currentHit = find ? find.occurrences[find.index] : null;
   const currentHitKey = currentHit ? `${currentHit.ord}:${currentHit.from}:${find.index}` : null;
   useEffect(() => {
@@ -4199,29 +4046,15 @@ export default function Library() {
     ?? (lastTafsirVerseRef.current?.verseKey === panelVerseKey ? lastTafsirVerseRef.current : null);
   useEffect(() => { if (onPageTafsirVerse) lastTafsirVerseRef.current = onPageTafsirVerse; }, [onPageTafsirVerse]);
 
-  // The docked panel's width: a resize is the panel's own business while it
-  // runs (it re-renders only the panel), and lands here once, on release. The
-  // edge tab beside it follows the drag directly, without a render.
-  // Where the tab sits is React's to say (its style prop); these only write it
-  // while the panel is docked beside it, and always to what React renders next,
-  // so the two never disagree once the drag is over.
-  const tabDockedRef = useRef(false);
-  useEffect(() => { tabDockedRef.current = tafsirOpen && isWide; }, [tafsirOpen, isWide]);
-  const placeTafsirTab = useCallback((w) => {
-    const tab = tafsirTabRef.current;
-    if (tab) tab.style.insetInlineEnd = `${tabDockedRef.current ? w : 0}px`;
-  }, []);
+  // The docked panel's width: a resize is the panel's own business while it runs (it
+  // re-renders only the panel), and lands here once, on release.
   const commitTafsirWidth = useCallback((w) => {
     setTafsirWidth(w);
     storage.set('tafsirPanelWidth', String(w));
-    // Set here too: a release at the width the drag started from changes no
-    // prop, so React would not write over the last previewed one.
-    placeTafsirTab(w);
-  }, [placeTafsirTab]);
-  const previewTafsirWidth = placeTafsirTab;   // a drag in progress
+  }, []);
 
-  // The popover's tafsir icon — unchanged in effect: read THIS verse. Selecting
-  // it is what points the panel at it.
+  // The verse actions' tafsir button: read THIS verse. Selecting it is what points
+  // the panel at it.
   const openTafsir = (verseKey) => {
     closeNote(); // don't stack the two side panels
     if (verseKey) setSelectedVerseKey(verseKey);
@@ -4315,22 +4148,27 @@ export default function Library() {
     setTafsirOpen(true);
   };
 
+  // Where the actions are: beside the pointer after a right-click on a computer, in
+  // the bar otherwise. One place at a time.
+  const hasActions = !!selectedVerse || spanPopoverShown;
+  const popoverUp = isWide && hasActions && !popoverHidden;
+
   // Actions opened from the keyboard take focus once they are on screen.
   useEffect(() => {
-    if (!focusActionsRef.current || !(selectedVerse || spanPopoverShown) || !popoverRef.current) return;
+    if (!focusActionsRef.current || !hasActions || !actionsRef.current) return;
     focusActionsRef.current = false;
-    popoverRef.current.querySelector('button:not([disabled])')?.focus({ preventScroll: true });
-  }, [selectedVerse, spanPopoverShown, popoverHidden, popoverPlaceTick, popoverRef]);
+    actionsRef.current.querySelector('button:not([disabled])')?.focus({ preventScroll: true });
+  }, [hasActions, selectedVerse, popoverUp, popoverPlaceTick]);
 
-  // Place the popover near the clicked word: below the pointer when it's in the
+  // Place the popover near the pressed word: below the pointer when it's in the
   // top half of the viewport, above it in the bottom half; centred on x; clamped
   // to the viewport with a small offset (standard selection-toolbar flip/shift).
   //
   // The gap is deliberately generous — a toolbar right under the cursor hides the
-  // word just tapped — and larger still when it opens UPWARD, where it would
+  // word just pressed — and larger still when it opens UPWARD, where it would
   // otherwise sit over the line the reader is looking at.
   useLayoutEffect(() => {
-    if (!(selectedVerse || spanPopoverShown) || !popoverRef.current || !placeNextRef.current) return;
+    if (!popoverUp || !popoverRef.current || !placeNextRef.current) return;
     placeNextRef.current = false;
     const el = popoverRef.current;
     const { width: w, height: h } = el.getBoundingClientRect();
@@ -4342,22 +4180,22 @@ export default function Library() {
     left = Math.min(Math.max(left, 8), window.innerWidth - w - 8);
     top = Math.min(Math.max(top, 8), window.innerHeight - h - 8);
     setPopoverPos({ x: left, y: top });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedVerseKey, popoverHidden, spanPopoverShown, popoverPlaceTick]);
+  }, [selectedVerseKey, popoverUp, popoverPlaceTick]);
 
-  // A click anywhere outside the popover folds it away — the mushaf margins, the
-  // sidebar, the tafsir panel, anywhere — while the verse stays selected. Capture
-  // phase and never preventDefault, so whatever was clicked still gets the click:
-  // tapping a WORD collapses on pointerdown and then unfolds again on the click
-  // that selects it, which is why a fresh word tap still opens the actions.
+  // A click on empty space puts the popover away, and the next one lets go of the
+  // verse (or the span). Capture phase and never preventDefault, so whatever was
+  // clicked still gets the click.
   useEffect(() => {
     if (!selectedVerseKey && !rangeSelection) return;
     const onPointerDown = (e) => {
-      if (popoverRef.current?.contains(e.target)) return;
+      if (actionsRef.current?.contains(e.target)) return;
+      // A sheet or dialog over the page: a press there, or on its backdrop, is not
+      // a click off the verse.
+      if (document.querySelector('[aria-modal="true"]')) return;
       // A word click runs the ladder itself (handleWordSelect) — leave it alone.
       if (e.target.closest?.('.mushaf-word')) return;
       // A control, or somewhere inside a panel being used: not "off the verse".
-      // The repeat panel counts, so the pickers can be adjusted with the span lit.
+      // The recitation's settings count, so the span can be adjusted while it is lit.
       if (e.target.closest?.(KEEPS_VERSE_SELECTION)) return;
       // Self-test while annotating: the ink layer is where the verse cycle runs
       // (right-click) and drawing there is working WITH the verse just checked —
@@ -4367,40 +4205,32 @@ export default function Library() {
       // Any other annotate mode: a right-click on the ink layer is the press that
       // opens the actions (see actionsAtPoint), not a click off the verse.
       if (drawPage != null && isSecondaryPress(e) && e.target.closest?.('.mushaf-draw-svg, .mushaf-text-layer')) return;
-      // A picked span: with its actions up they fold first and the span stays,
-      // the same two steps a single verse takes; otherwise the span goes. (It and
-      // a single verse are never both selected — picking either clears the other.)
-      if (rangeSelection) {
-        if (rangeSelection.actions) setRangeSelection(({ startOrd, endOrd }) => ({ startOrd, endOrd }));
-        else setRangeSelection(null);
-        return;
-      }
-      // Empty space. Same ladder as tapping the verse: the first click puts the
-      // actions away, the next one drops the selection.
-      if (!popoverHidden) setPopoverHidden(true);
-      else setSelectedVerseKey(null);
+      if (popoverUp) { setPopoverHidden(true); return; }
+      setRangeSelection(null);
+      setSelectedVerseKey(null);
     };
     document.addEventListener('pointerdown', onPointerDown, true);
     return () => document.removeEventListener('pointerdown', onPointerDown, true);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedVerseKey, rangeSelection, popoverHidden, selfTestWhileDrawing, drawPage]);
+  }, [selectedVerseKey, rangeSelection, popoverUp, selfTestWhileDrawing, drawPage]);
 
-  // The repeat menu goes away on a click anywhere, exactly as the verse actions do
-  // — and by the same means: a capture-phase listener that never preventDefaults,
-  // so whatever was clicked still gets its click. It used to be a full-screen
-  // backdrop div, which closed the menu but ATE the click, making every first
-  // click on the page a wasted one.
+  // The recitation's settings take focus when they open, so Tab goes on into them.
+  useEffect(() => { if (audioOpen) audioMenuRef.current?.focus({ preventScroll: true }); }, [audioOpen]);
+
+  // They go away on a click anywhere else, by the same means as the popover: a
+  // backdrop would eat the click, making every first click on the page a wasted one.
   useEffect(() => {
-    if (!repeatOpen) return;
+    if (!audioOpen) return;
     const onPointerDown = (e) => {
-      if (repeatMenuRef.current?.contains(e.target)) return;  // the menu, or the button that opens it
-      setRepeatOpen(false);
+      if (audioMenuRef.current?.contains(e.target)) return;
+      // The button that opens it, and the reciter list it opens in turn.
+      if (e.target.closest?.('[data-audio-toggle], [data-reciter-panel]')) return;
+      setAudioOpen(false);
     };
     document.addEventListener('pointerdown', onPointerDown, true);
     return () => document.removeEventListener('pointerdown', onPointerDown, true);
-  }, [repeatOpen]);
+  }, [audioOpen]);
 
-  // The selected verse's own annotations, for the popover's active states.
+  // The selected verse's own annotations, for its actions' states.
   const selectedVerseAnns = selectedVerse ? (annotationsByPage.get(selectedVerse.page) ?? []) : [];
   const selectedHighlightColor = selectedVerse
     ? selectedVerseAnns.find(a => a.kind === 'highlight' && a.verseKey === selectedVerse.verseKey)?.color ?? null
@@ -4412,42 +4242,34 @@ export default function Library() {
     ? selectedVerseAnns.some(a => a.kind === 'hard' && a.verseKey === selectedVerse.verseKey)
     : false;
   const selectedAnnoKnown = selectedVerse ? annoKnown(selectedVerse.page) : false;
-  // "Al-Baqarah 255" for any verse in the Quran, on screen or not — the repeat-range
-  // pickers and the audio bar both name verses the current page doesn't hold.
+  // "Al-Baqarah · Verse 255", for a verse on the page; ordLabel does it for any verse in
+  // the Quran, since the repeat-range pickers and the audio bar name verses the current
+  // page doesn't hold.
+  const verseRef = (verse) =>
+    joinParts([surahLabelFor(verse.surahNumber), t('library.verseLabel', { n: fmtNum(verse.ayahNumber) })], isArabic);
   const ordLabel = (ord) => {
     const v = verseOfOrd(ord);
-    return v ? `${surahLabelFor(v.surahNumber)} ${t('library.verseLabel', { n: fmtNum(v.ayahNumber) })}` : '';
+    return v ? verseRef(v) : '';
   };
-  // Localized surah label(s) for a page (from SURAH_PAGES) — used by the hard list.
-  const surahsForPage = (page) =>
-    [...new Set(SURAH_PAGES.filter(s => s.start <= page && page <= s.end).map(s => s.number))]
-      .map(surahLabelFor).filter(Boolean).join(' · ');
   // A one-line label for a hard-list item: page · surah (+ verse, or "whole page").
   const hardItemLabel = (h) => {
     const pageLbl = t('library.pageInfoLabel', { n: fmtNum(h.pageNumber) });
     if (h.verseKey) {
       const [s, a] = h.verseKey.split(':').map(Number);
-      return `${pageLbl} · ${surahLabelFor(s)} ${t('library.verseLabel', { n: fmtNum(a) })}`;
+      return joinParts([pageLbl, `${surahLabelFor(s)} ${t('library.verseLabel', { n: fmtNum(a) })}`], isArabic);
     }
-    return `${pageLbl} · ${surahsForPage(h.pageNumber) || t('library.annotations.wholePage')}`;
+    return joinParts([pageLbl, surahsForPage(h.pageNumber) || t('library.annotations.wholePage')], isArabic);
   };
   // Reuse the shared 7-step method strings (also powering HowToMemorizeModal).
   const methodSteps = t('howTo.steps', { returnObjects: true });
   const stepList = Array.isArray(methodSteps) ? methodSteps : [];
 
-  const verseRef = (verse) =>
-    `${surahLabelFor(verse.surahNumber)} · ${t('library.verseLabel', { n: fmtNum(verse.ayahNumber) })}`;
-
-  const selectCls =
-    'w-full rounded-lg border border-[#dce2f3] dark:border-gray-600 bg-white dark:bg-gray-700 px-3 py-2 text-sm text-[#1A1A1A] dark:text-gray-100 focus:outline-none focus:border-[#004f35] dark:focus:border-emerald-500';
-
-  // One bordered mushaf page card (used for both single and the spread halves).
-  // The top running head (surah · juz) and the centred page number at the foot
-  // mirror a printed mushaf page's furniture. `slot` is a stable key (0/1) so the
-  // card persists across page turns — letting the inner content crossfade.
+  // One mushaf page as a card (single, or either half of a spread): the surah and
+  // Juz above the text and the page number below it, like the print. `slot` is a
+  // stable key (0/1) so the card persists across page turns — letting the inner
+  // content crossfade.
   const renderPageCard = (pd, slot = 0) => {
     const pageJuz = JUZ_START_PAGES.reduce((j, s, i) => (s <= pd.page ? i + 1 : j), 1);
-    const pageSurah = pageSurahLabels(pd.verses);
     // Word concealment is page-scoped: the same verse can be at a different
     // reveal point on each half of a spread, since each page has its own watermark.
     const order = pageOrders.get(pd.page);
@@ -4497,7 +4319,6 @@ export default function Library() {
       }
       return null;
     };
-    const isPageHard = !!pageHard;
     // Drawing: the active page renders the live working strokes; every other page
     // renders its saved doc (display-only). Only the active page captures input.
     const drawDoc = anns.find((a) => a.kind === 'drawing');
@@ -4520,36 +4341,30 @@ export default function Library() {
       <div
         key={slot}
         onClick={() => setActivePage(pd.page)}
-        className={`flex-1 min-w-0 rounded-2xl ring-1 bg-[#f7f0da] dark:bg-[#1f1b14] shadow-xl dark:shadow-black/40 overflow-hidden transition-shadow ${
-          isDrawingHere
-            ? 'ring-2 ring-[#004f35] dark:ring-emerald-400 is-annotating'
-            : 'ring-amber-200/60 dark:ring-amber-900/30'
-        }`}
+        className={`mushaf-card flex-1 min-w-0 flex flex-col bg-paper rounded-xl sm:rounded-2xl overflow-hidden ${
+          isDrawingHere ? 'ring-2 ring-brand is-annotating' : 'ring-1 ring-review-line'}`}
       >
-        <div className="relative px-3 py-3 sm:px-4 sm:py-4 flex flex-col">
+        <div className="relative flex flex-col px-2 pt-1.5 pb-1 sm:px-4 sm:pt-2 sm:pb-1.5">
           {/* This page's notes / drawing could not be read (or, while annotating,
               are still on their way): say so over the top margin — never as an
               empty page the reader could draw over. Overlaid so the fixed page
               frame does not move. */}
           {signedIn && (annoFailed || (isDrawingHere && !inkReady)) && (
-            <div className="absolute inset-x-0 top-9 sm:top-10 z-30 flex justify-center px-3 pointer-events-none">
+            <div className="absolute inset-x-0 top-10 z-30 flex justify-center px-3 pointer-events-none">
               <div
                 role={annoFailed ? 'alert' : 'status'}
-                className={`pointer-events-auto inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-medium shadow-md border ${
-                  annoFailed
-                    ? 'bg-red-50 dark:bg-red-950/80 border-red-200 dark:border-red-800/60 text-red-700 dark:text-red-300'
-                    : 'bg-white/95 dark:bg-gray-800/95 border-[#dce2f3] dark:border-gray-700 text-[#404944] dark:text-gray-300'
-                }`}
+                className={`pointer-events-auto inline-flex items-center gap-2 rounded-2xl ps-3.5 pe-3 py-2 text-caption shadow-float border ${
+                  annoFailed ? 'bg-danger-soft border-danger-line text-danger-ink' : 'bg-surface border-line text-ink-2'}`}
               >
                 {annoFailed
-                  ? <FiAlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                  : <span className="block w-3.5 h-3.5 shrink-0 rounded-full border-2 border-current/25 border-t-current animate-spin" aria-hidden="true" />}
+                  ? <FiAlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  : <span className="block w-4 h-4 shrink-0 rounded-full border-2 border-current/25 border-t-current animate-spin" aria-hidden="true" />}
                 <span>{annoFailed ? t('library.annotations.pageLoadFailed') : t('library.draw.waitingForInk')}</span>
                 {annoFailed && (
                   <button
                     type="button"
                     onClick={(e) => { e.stopPropagation(); loadAnnotationsForPages([pd.page]); }}
-                    className="font-semibold underline underline-offset-2 hover:text-red-900 dark:hover:text-red-200"
+                    className="font-semibold underline underline-offset-2"
                   >
                     {t('common.retry')}
                   </button>
@@ -4557,54 +4372,21 @@ export default function Library() {
               </div>
             </div>
           )}
-          {/* Running head — surah (outer) · juz (toward the spine), with a
-              bookmark ribbon when this page is bookmarked. */}
-          <div className="flex items-center justify-between gap-2 mb-2 px-1.5 text-[11px] font-semibold tracking-wide text-amber-900/55 dark:text-amber-200/35 select-none" dir="rtl">
-            <span className="min-w-0 leading-tight flex items-center gap-1.5">
-              {bookmarkedPages.has(pd.page) && (
-                <FiBookmark className="w-3.5 h-3.5 shrink-0 text-[#004f35] dark:text-emerald-400 fill-current" aria-label={t('library.bookmarks.marked')} />
-              )}
-              {pageSurah}
-            </span>
-            <span className="shrink-0 flex items-center gap-1.5">
-              {t('library.juzInfoLabel', { n: fmtNum(pageJuz) })}
-              {/* Show/hide all annotation visuals (clean reading) */}
-              {signedIn && (
-              <Tooltip label={annoVisible ? t('library.annotations.hideAll') : t('library.annotations.showAll')}>
-                <button
-                  type="button"
-                  onClick={(e) => { e.stopPropagation(); setAnnoVisible((v) => !v); }}
-                  disabled={isDrawingHere}
-                  aria-label={annoVisible ? t('library.annotations.hideAll') : t('library.annotations.showAll')}
-                  aria-pressed={!annoVisible}
-                  className="inline-flex items-center justify-center w-6 h-6 rounded-full text-amber-800/55 dark:text-amber-200/45 hover:bg-black/5 dark:hover:bg-white/10 transition-colors disabled:opacity-40"
-                >
-                  {annoVisible ? <FiEye className="w-3.5 h-3.5" /> : <FiEyeOff className="w-3.5 h-3.5" />}
-                </button>
-              </Tooltip>
-              )}
-              {/* Annotate (free-draw) toggle for this page */}
-              {signedIn && (
-              <Tooltip label={isDrawingHere ? t('library.draw.exit') : t('library.draw.enter')}>
-                <button
-                  ref={isAnchor ? drawAnchorRef : undefined}
-                  type="button"
-                  onClick={(e) => { e.stopPropagation(); toggleDraw(pd.page); }}
-                  disabled={markVersesMode}
-                  aria-label={isDrawingHere ? t('library.draw.exit') : t('library.draw.enter')}
-                  aria-pressed={isDrawingHere}
-                  className={`inline-flex items-center justify-center w-6 h-6 rounded-full transition-colors disabled:opacity-40 ${
-                    isDrawingHere
-                      ? 'bg-[#004f35] text-white'
-                      : 'text-amber-800/55 dark:text-amber-200/45 hover:bg-black/5 dark:hover:bg-white/10'
-                  }`}
-                >
-                  <FiEdit2 className="w-3.5 h-3.5" />
-                </button>
-              </Tooltip>
-              )}
-            </span>
-          </div>
+          <PageHead
+            surah={pageSurahLabels(pd.verses)}
+            juz={pageJuz}
+            bookmarked={bm.bookmarkedPages.has(pd.page)}
+            fmtNum={fmtNum}
+            pencilRef={isAnchor ? drawAnchorRef : undefined}
+            tools={signedIn && isWide ? {
+              visible: annoVisible,
+              onVisible: () => setAnnoVisible((v) => !v),
+              drawing: isDrawingHere,
+              drawLabel: t(!isAnchor ? 'library.draw.enter' : drawMenuOpen ? 'library.draw.exit' : 'library.draw.showTools'),
+              onDraw: () => toggleDraw(pd.page),
+              disabled: markVersesMode,
+            } : null}
+          />
           {/* Fixed-size framed page, uniformly scaled to fit the column. The turn
               animation lives INSIDE the frame so the frame itself never moves.
               `.mushaf-canvas-frame` reserves a proportional gutter around the
@@ -4661,118 +4443,381 @@ export default function Library() {
               </div>
             </div>
           </div>
-          {/* Page number + an interactive per-page memorized toggle, so each half
-              of a spread can be marked/unmarked on its own. */}
-          <div className="mt-2 flex items-center justify-center gap-1.5 text-[11px] font-semibold text-amber-800/60 dark:text-amber-200/40 select-none">
-            {signedIn && (() => {
-              // Not loaded (yet, or at all): the tick cannot know the page's state,
-              // so it is disabled and says why rather than offering a guess.
-              if (progressLoad !== 'ready') {
-                const failed = progressLoad === 'error';
-                const label = failed ? t('library.memorizedLoadFailed') : t('library.memorizedLoading');
-                return (
-                  <>
-                    <Tooltip label={label}>
-                      <button
-                        type="button"
-                        disabled
-                        aria-label={label}
-                        aria-busy={!failed}
-                        data-tour="lib-mark"
-                        className="inline-flex items-center justify-center rounded-full p-0.5 disabled:cursor-not-allowed"
-                      >
-                        {failed
-                          ? <FiAlertCircle className="w-4 h-4 text-red-600 dark:text-red-400" />
-                          : <span className="block w-4 h-4 rounded-full border-2 border-amber-800/25 border-t-amber-800/70 dark:border-amber-200/20 dark:border-t-amber-200/60 animate-spin" />}
-                      </button>
-                    </Tooltip>
-                    {failed && (
-                      <button
-                        type="button"
-                        onClick={loadProgress}
-                        className="text-[11px] font-semibold text-red-700 dark:text-red-400 underline underline-offset-2 hover:text-red-800 dark:hover:text-red-300"
-                      >
-                        {t('common.retry')}
-                      </button>
-                    )}
-                  </>
-                );
-              }
-              const done = memorizedPages.has(pd.page);
-              const fraction = partialPages.get(pd.page);
-              const isPartial = done && fraction != null;
-              const label = isPartial
-                ? t('library.halfMemorized', { n: fmtNum(pd.page), pct: Math.round(fraction * 100) })
-                : done
-                  ? t('library.removePage', { n: fmtNum(pd.page) })
-                  : t('library.markPage', { n: fmtNum(pd.page) });
-              return (
-                <Tooltip label={label}>
-                  <button
-                    type="button"
-                    onClick={() => (done ? unmarkPageMemorized(pd.page) : markPageMemorized(pd.page))}
-                    disabled={savingMemorized}
-                    aria-label={label}
-                    aria-pressed={done}
-                    data-tour="lib-mark"
-                    className="inline-flex items-center justify-center rounded-full p-0.5 hover:bg-black/5 dark:hover:bg-white/10 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                  >
-                    {isPartial
-                      ? <FiCheckCircle className="w-4 h-4 text-amber-500 dark:text-amber-400" />
-                      : done
-                        ? <FiCheckCircle className="w-4 h-4 text-green-600 dark:text-green-400" />
-                        : <FiCircle className="w-4 h-4 text-amber-800/45 dark:text-amber-200/35" />}
-                  </button>
-                </Tooltip>
-              );
-            })()}
-            {/* Whole-page "mark hard" flag — sits beside the memorized tick, same
-                round-icon-button treatment so the pair reads as one control set. */}
-            {signedIn && (() => {
-              const label = isPageHard
-                ? t('library.annotations.unmarkPageHard', { n: fmtNum(pd.page) })
-                : t('library.annotations.markPageHard', { n: fmtNum(pd.page) });
-              return (
-                <Tooltip label={label}>
-                  <button
-                    type="button"
-                    onClick={() => toggleHard(pd.page, null)}
-                    disabled={savingAnnotation || markVersesMode || !annoKnown(pd.page)}
-                    aria-label={label}
-                    aria-pressed={isPageHard}
-                    className="inline-flex items-center justify-center rounded-full p-0.5 hover:bg-black/5 dark:hover:bg-white/10 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                  >
-                    <FiFlag className={`w-4 h-4 ${isPageHard ? 'text-red-600 dark:text-red-400 fill-current' : 'text-amber-800/45 dark:text-amber-200/35'}`} />
-                  </button>
-                </Tooltip>
-              );
-            })()}
-            <span>{fmtNum(pd.page)}</span>
-          </div>
+          <PageFoot
+            page={pd.page}
+            fmtNum={fmtNum}
+            memorized={signedIn ? {
+              load: progressLoad === 'idle' ? 'loading' : progressLoad,
+              done: memorizedPages.has(pd.page),
+              pct: partialPages.has(pd.page) ? Math.round(partialPages.get(pd.page) * 100) : null,
+              saving: savingMemorized,
+              // Half a page is finished by its button, not thrown away.
+              onToggle: () => (memorizedPages.has(pd.page) && !partialPages.has(pd.page)
+                ? unmarkPageMemorized(pd.page) : markPageMemorized(pd.page)),
+              onRetry: loadProgress,
+            } : null}
+            hard={signedIn ? {
+              on: !!pageHard,
+              disabled: savingAnnotation || markVersesMode || !annoKnown(pd.page),
+              onToggle: () => toggleHard(pd.page, null),
+            } : null}
+          />
         </div>
       </div>
     );
   };
 
   const skeletonCard = (key) => (
-    <div key={key} className="flex-1 min-w-0 rounded-2xl border-2 border-amber-200/70 dark:border-amber-900/40 bg-[#f7f0da] dark:bg-[#1f1b14] shadow-xl dark:shadow-black/40 overflow-hidden">
-      <div className="border border-amber-100 dark:border-amber-950/60 m-2 rounded-xl px-5 py-6 sm:px-8 sm:py-8 min-h-[60vh]">
-        <div className="flex flex-col gap-4 animate-pulse pt-2" dir="rtl">
-          {Array(12).fill(0).map((_, i) => (
-            <div key={i} className="h-6 rounded bg-amber-100/70 dark:bg-gray-700/60" style={{ width: `${88 + (i % 3) * 4}%` }} />
-          ))}
+    <div key={key} className="mushaf-card flex-1 min-w-0 rounded-xl sm:rounded-2xl ring-1 ring-review-line bg-paper px-2 pt-1.5 pb-1 sm:px-4 sm:pt-2 sm:pb-1.5" aria-hidden="true">
+      <div className="min-h-8 mb-1" />
+      <div className="mushaf-canvas-frame">
+        <div className="mushaf-canvas">
+          <div className="absolute inset-0 px-[6%] py-[5%] flex flex-col justify-between animate-pulse" dir="rtl">
+            {Array.from({ length: 15 }, (_, i) => <div key={i} className="h-[2.4%] rounded-full bg-review-line/50" style={{ width: `${94 - ((i * 7) % 4) * 3}%` }} />)}
+          </div>
         </div>
+      </div>
+      <div className="mt-1 min-h-9" />
+    </div>
+  );
+
+  // The line above the page: on a computer, what a page being tested needs; and until
+  // the reader has picked a verse, that verses can be picked. (A phone has the first
+  // in its bottom bar.)
+  const testing = !!concealMode;
+  const cue = isWide && testing ? 'test' : !testing && !seenVerseTap ? 'tap' : null;
+
+  // ── What the bar holds ──
+  const reciterNow = getReciter(reciter);
+  const player = {
+    playing: isPlaying,
+    buffering: audioBuffering,
+    active: playingOrd != null,
+    disabled: pageLoading || pageError || verses.length === 0,
+    atStart: playingOrd === 1,
+    atEnd: playingOrd === TOTAL_AYAHS,
+    failed: audioError,
+    status: playingOrd == null ? t('library.listen') : ordLabel(playingOrd),
+    detail: rangeProgress ?? (isArabic ? reciterNow.nameAr : reciterNow.nameEn),
+    counting: rangeProgress != null,
+    onToggle: togglePlayPause,
+    onPrev: () => stepVerse(-1),
+    onNext: () => stepVerse(1),
+    onRetry: resumeActive,
+    onStop: stopAudio,
+  };
+  // The recitation's settings, in the shape AudioSettings takes.
+  const audioSettings = (
+    <AudioSettings
+      compact={!isWide}
+      fmtNum={fmtNum}
+      reciter={reciter}
+      onReciter={setReciter}
+      speed={playbackRate}
+      onSpeed={setPlaybackRate}
+      pause={versePause}
+      onPause={setVersePause}
+      repeat={{
+        mode: repeatMode,
+        onMode: (m) => {
+          setRepeatMode(m);
+          // The span repeat is aimed at IS the selection while Range is on; leaving
+          // Range drops it.
+          setRangeSelection(m === 'range' ? { startOrd: rangeStartOrd, endOrd: rangeEndOrd } : null);
+        },
+        verse: verseRepeat,
+        onVerse: setVerseRepeat,
+        start: rangeStartOrd,
+        end: rangeEndOrd,
+        onRange: setRange,
+        inRange: rangeVerseRepeat,
+        onInRange: setRangeVerseRepeat,
+        whole: rangeRepeat,
+        onWhole: setRangeRepeat,
+        onPlay: () => {
+          setAudioOpen(false);
+          setSheet(null);
+          setRangePasses(0);
+          setRepeatsDone(0);
+          playOrd(rangeStartOrd);
+        },
+      }}
+    />
+  );
+
+  // Lets go of the verse (or the span); focus that was in its actions goes back to it.
+  const closeActions = () => {
+    const key = selectedVerseKey ?? keyOfOrd(rangeSelection?.startOrd);
+    const inside = actionsRef.current?.contains(document.activeElement);
+    setSelectedVerseKey(null);
+    setRangeSelection(null);
+    if (inside) requestAnimationFrame(() => verseAnchorFor(key)?.focus({ preventScroll: true }));
+  };
+  // The picked verse's (or span's) actions, wherever they are shown.
+  const cover = (on) => (on ? 'all' : 'none');
+  const verseActions = (layout, extra) => (selectedVerse ? (
+    <VerseActions
+      ref={actionsRef}
+      layout={layout}
+      title={verseRef(selectedVerse)}
+      playing={isPlaying && playingOrd === selectedOrd}
+      playLabel={t(isPlaying && playingOrd === selectedOrd ? 'tooltips.pause' : 'tooltips.playFromHere')}
+      onPlay={() => toggleVerseAudio(selectedOrd)}
+      onPauseOther={isPlaying && playingOrd !== selectedOrd ? togglePlayPause : undefined}
+      onPrev={() => stepSelection(-1)}
+      onNext={() => stepSelection(1)}
+      atStart={selectedOrd === 1}
+      atEnd={selectedOrd === TOTAL_AYAHS}
+      tafsirLabel={t('tooltips.verseTafsir')}
+      onTafsir={() => openTafsir(selectedVerse.verseKey)}
+      annotate={signedIn && !markVersesMode}
+      busy={savingAnnotation || !selectedAnnoKnown}
+      colors={selectedHighlightColor ? { [selectedHighlightColor]: 'all' } : {}}
+      onColor={(key) => setVerseHighlight(selectedVerse.page, selectedVerse.verseKey, key)}
+      note={selectedHasNote}
+      onNote={() => openNote(selectedVerse.page, selectedVerse.verseKey)}
+      hard={cover(selectedIsHard)}
+      hardLabel={t(selectedIsHard ? 'library.annotations.unmarkHard' : 'library.annotations.markHard')}
+      onHard={() => toggleHard(selectedVerse.page, selectedVerse.verseKey)}
+      onClose={closeActions}
+      {...extra}
+    />
+  ) : (
+    <VerseActions
+      ref={actionsRef}
+      layout={layout}
+      title={t('library.span.label', { range: spanRangeLabel, verses: spanVersesLabel(rangeSelection.endOrd - rangeSelection.startOrd + 1) })}
+      playing={spanIsPlaying}
+      playLabel={t(spanIsPlaying ? 'tooltips.pause' : 'library.span.play')}
+      onPlay={toggleSpanAudio}
+      tafsirLabel={t('library.span.tafsir')}
+      onTafsir={openSpanTafsir}
+      onRepeat={() => (isWide ? setAudioOpen(true) : setSheet('audio'))}
+      annotate={signedIn && !markVersesMode}
+      busy={savingAnnotation || !spanState}
+      colors={spanState?.color}
+      onColor={setSpanHighlight}
+      onClearColors={() => setSpanHighlight(null)}
+      note={null}
+      hard={spanState?.hard}
+      hardLabel={t(spanState?.hard === 'all' ? 'library.span.unmarkHard' : 'library.span.markHard')}
+      onHard={toggleSpanHard}
+      failed={spanFailed}
+      onRetry={loadSpanAnns}
+      onClose={closeActions}
+      {...extra}
+    />
+  ));
+
+  const drawTools = (
+    <DrawTools
+      docked={!isWide}
+      tool={drawTool}
+      onTool={isWide ? selectTool : setDrawTool}
+      color={drawColor}
+      onColor={isWide ? selectColor : setDrawColor}
+      canUndo={historyRef.current.undo.length > 0}
+      canRedo={historyRef.current.redo.length > 0}
+      canClear={(drawStrokesByPage[targetDrawPage()] ?? []).length > 0}
+      onUndo={() => runHistory('undo')}
+      onRedo={() => runHistory('redo')}
+      onClear={() => setClearConfirm(true)}
+      onDone={() => exitDraw()}
+    />
+  );
+
+  // Picking the two ends of the verses to mark: it takes the bar over until it is
+  // finished or called off.
+  const markBar = (
+    <div className="grow flex items-center justify-between gap-3 min-h-12 ps-2">
+      <p role="status" className="text-sm font-medium text-ink">
+        {markingVerses ? t('common.loading') : t(markRangeStart ? 'library.markVerses.tapLast' : 'library.markVerses.tapFirst')}
+      </p>
+      <Button variant="secondary" size="sm" onClick={cancelMarkVerses} disabled={markingVerses}>{t('common.cancel')}</Button>
+    </div>
+  );
+
+  const testBar = (className) => (
+    <TestBar
+      className={className}
+      hint={t(selfTestWhileDrawing ? 'library.selfTest.hint.hideDrawing'
+        : concealMode === 'cover' && !canHover ? 'library.selfTest.cue.coverTouch' : `library.selfTest.cue.${concealMode}`)}
+      revealed={Object.values(watermarks).some((w) => w >= 0)}
+      onShowAll={concealMode === 'hide' ? revealAllVisible : undefined}
+      onHideAll={concealMode === 'hide' ? hideAllVerses : undefined}
+      onStop={() => setSelfTestMode('off')}
+    />
+  );
+
+  const barFailed = ({ reset }) => <RegionFallback className="w-full" onRetry={reset} />;
+  const wideBar = () => (
+    <div
+      ref={audioBarRef}
+      data-tour="lib-audio"
+      data-keeps-selection
+      className="relative w-full max-w-[720px] mx-auto min-h-[60px] ps-2 pe-3 bg-surface border border-line rounded-2xl shadow-float flex items-center gap-1"
+    >
+      {markVersesMode ? markBar : hasActions && !popoverUp ? verseActions('bar') : (
+        <WideBar
+          player={player}
+          zoom={zoom}
+          fmtNum={fmtNum}
+          panelOpen={showSidebar}
+          onPanel={() => setSidebarByUser(!sidebarOpen)}
+          onTimer={() => { setSidebarByUser(true); setTimerOpen(true); }}
+          settings={(
+            <IconButton
+              data-audio-toggle
+              icon={FiSliders}
+              active={audioOpen || repeatMode !== 'off'}
+              label={t('library.audio.settings')}
+              aria-expanded={audioOpen}
+              onClick={() => setAudioOpen((o) => !o)}
+            />
+          )}
+          tafsirOpen={tafsirOpen}
+          onTafsir={toggleTafsir}
+        />
+      )}
+      {audioOpen && (
+        <div
+          ref={audioMenuRef}
+          role="dialog"
+          tabIndex={-1}
+          aria-label={t('library.audio.settings')}
+          data-scrolls
+          // Escape folds it from anywhere inside and puts focus back on its button,
+          // without running the reader's own Escape ladder too (M-12).
+          onKeyDown={(e) => {
+            if (e.key !== 'Escape') return;
+            e.preventDefault();
+            e.stopPropagation();
+            setAudioOpen(false);
+            const bar = audioBarRef.current;
+            (bar?.querySelector('[data-audio-toggle]') ?? bar?.querySelector('button'))?.focus();
+          }}
+          className="absolute bottom-full mb-2 end-0 z-40 w-[26rem] max-h-[calc(100dvh-10rem)] overflow-y-auto bg-surface rounded-2xl border border-line shadow-float p-5"
+        >
+          {audioSettings}
+        </div>
+      )}
+    </div>
+  );
+  const compactBar = () => (
+    <div
+      ref={audioBarRef}
+      data-tour="lib-audio"
+      data-keeps-selection
+      className="reader-bar fixed inset-x-0 bottom-(--tabbar) z-30 bg-surface border-t border-line"
+    >
+      <div className="max-w-xl mx-auto px-2">
+        {markVersesMode ? markBar : drawPage != null ? drawTools : (
+          <>
+            {testing && testBar('justify-between ps-2 pt-1 min-h-11')}
+            {hasActions ? verseActions('docked') : (
+              <CompactBar
+                player={player}
+                onSettings={() => setSheet('audio')}
+                repeating={repeatMode !== 'off'}
+                place={{ name: placeName, page: fmtNum(currentPage), separator: partSeparator(isArabic) }}
+                placeLabel={t('library.search.goTo')}
+                onPlace={() => setSheet('goto')}
+                onNext={goNext}
+                onPrev={goPrev}
+                atLast={currentPage >= maxPage}
+                atFirst={currentPage <= 1}
+                onTools={() => setSheet('tools')}
+              />
+            )}
+          </>
+        )}
       </div>
     </div>
   );
 
+  // ── The panel's parts: beside the page from lg, in two sheets below it ──
+  const closeSheet = () => setSheet(null);
+  // Going somewhere from a sheet leaves it: the page is what was asked for.
+  const goAndClose = (page) => { goToPage(page); closeSheet(); };
+  const goTo = (
+    <GoTo
+      compact={!isWide}
+      page={currentPage}
+      maxPage={maxPage}
+      juz={currentJuz}
+      surah={sidebarSurah?.number}
+      visiblePages={visiblePages}
+      fmtNum={fmtNum}
+      onNext={goNext}
+      onPrev={goPrev}
+      onGo={isWide ? goToPage : goAndClose}
+      onNudge={goToPage}
+      onScrubbing={(on) => (on ? holdPrefetch() : resumePrefetch())}
+      input={pageInput}
+      onInput={setPageInput}
+      onSubmit={() => { commitPageInput(); closeSheet(); }}
+      onSearch={() => { closeSheet(); openSearch(); }}
+      onRecent={(entry) => (isWide ? goToPage(entry.page) : goAndClose(entry.page))}
+      onMoreRecent={() => { closeSheet(); openSearch(true); }}
+      view={view}
+      onView={isWide ? setViewMode : undefined}
+    />
+  );
+  // Signed out: one nudge in place of every account feature (the memorized ticks,
+  // bookmarks, notes and the hard list are all left out while there is no account to
+  // save them to). Not for a reader whose session only could not be checked: they
+  // ARE signed in, and the bar above the page says so.
+  const signInNudge = !signedIn && !authLoading && !sessionError && (
+    <div className="rounded-xl bg-subtle p-4">
+      <p className="text-ui font-semibold text-ink">{t('library.signedOut.title')}</p>
+      <p className="mt-1 text-sm text-ink-2">{t('library.signedOut.body')}</p>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <Button size="sm" to={loginPathFor(location)}>{t('library.signedOut.signIn')}</Button>
+        <Button size="sm" variant="ghost" to="/register">{t('library.signedOut.register')}</Button>
+      </div>
+    </div>
+  );
+  const bookmarkList = signedIn && <Bookmarks bm={bm} targetPage={bookmarkTargetPage} onGo={isWide ? goToPage : goAndClose} fmtNum={fmtNum} />;
+  const practice = (
+    <Practice
+      selfTest={selfTest}
+      onSelfTest={(m) => { setSelfTestMode(m); closeSheet(); }}
+      canDraw={signedIn}
+      steps={stepList}
+      checkedSteps={checkedSteps}
+      onToggleStep={toggleStep}
+      onFullGuide={() => { closeSheet(); setHowToOpen(true); }}
+      canMark={signedIn}
+      onMarkVerses={() => { closeSheet(); startMarkVerses(); }}
+      timerOpen={timerOpen}
+      onTimerOpen={setTimerOpen}
+    />
+  );
+  const marks = signedIn && (
+    <Marks
+      pages={annoSummary}
+      pagesFailed={summaryFailed}
+      onRetryPages={loadSummary}
+      onPage={(page) => { jumpToAnnotatedPage(page); closeSheet(); }}
+      onStep={gotoAdjacentAnnotated}
+      hard={hardList}
+      hardFailed={hardFailed}
+      onRetryHard={loadHardList}
+      hardLabel={hardItemLabel}
+      onHard={(h) => (isWide ? goToPage(h.pageNumber) : goAndClose(h.pageNumber))}
+      onRemoveHard={removeHardItem}
+      currentPage={bookmarkTargetPage}
+      fmtNum={fmtNum}
+    />
+  );
+
   return (
-    <div className="min-h-screen bg-[#FFFDF5] dark:bg-gray-900 sacred-pattern flex flex-col">
-      {/* The reader hands the window over to the mushaf: the navbar fades out after
-          a few idle seconds and returns the moment the pointer nears the top, on
-          Tab into it, or on Escape. It animates by TRANSFORM only and the page
-          keeps its top padding, so the mushaf never jumps. */}
-      <Navbar autoHide holdOpen={tourActive || notePanel != null || readTextNote != null} />
+    <div className="min-h-dvh bg-canvas">
+      {/* The reader hands the window over to the mushaf. With a pointer, the navbar
+          slides away after a few idle seconds and comes back when the pointer nears
+          the top, on Tab into it, or on Escape: by TRANSFORM only, so the page never
+          jumps. On a touch screen it scrolls away with the page instead. */}
+      <Navbar autoHide scrollAway={!isWide} holdOpen={tourActive || notePanel != null || readTextNote != null} />
 
       {/* While a search is being stepped through, the occurrence bar takes over the
           navbar's band — see SearchFindBar for why there and nowhere else. */}
@@ -4797,760 +4842,56 @@ export default function Library() {
         />
       )}
 
-      {/* The page header is gone: its title and subtitle told a returning reader
-          nothing the navbar doesn't, and the mushaf wants the height. `pt-20`
-          clears the navbar with a little less air than before, for the same
-          reason. */}
-      {/* Full-bleed: the panels dock against the WINDOW edges, the way an editor
-          docks its side bars, so neither is floating in a gutter. Only the reading
-          column between them gets padding and a measure. */}
-      <main id="main-content" className="grow w-full pt-20 pb-6">
-        {/* No visible title (see above), but the page still needs one for a
-            screen reader's heading list and the skip link to land on. */}
+      {/* From lg the panels dock against the WINDOW's edges, full height, the way an
+          editor docks its side bars, and the page is what is between them. */}
+      <main id="main-content" className="flex items-start">
+        {/* No visible title, but the page still needs one for a screen reader's
+            heading list and the skip link to land on. */}
         <h1 className="sr-only">{t('nav.library')}</h1>
-        {/* The two panel handles: small chevron tabs flush to the viewport edges,
-            the way an IDE hangs a panel handle. The sidebar's sits on the START
-            edge it lives on, the tafsir's on the END edge its panel opens from, so
-            they mirror correctly in Arabic without either being hard-coded to a
-            side.
 
-            Both hang from the TOP of their panel rather than the middle of the
-            window, so each stays attached to its panel however short it gets.
-
-            The chevron POINTS THE WAY THE PANEL WILL MOVE: with the sidebar open
-            it points back toward the start edge (click to tuck it away), and when
-            closed it points inward (click to bring it out). `rtl:rotate-180` flips
-            the glyph with the writing direction, so "outward" stays outward.
-            No text label — the tooltip and aria-label carry the meaning. */}
-        {/* Each tab rides its own panel's inner edge, so it reads as the panel's
-            handle rather than a button stranded at the window edge — and it slides
-            across as the panel opens and closes. With the panel shut it rests
-            against the window edge itself. */}
-        <div
-          className="reader-edge-tab fixed top-24 z-40"
-          style={{ insetInlineStart: sidebarOpen && isWide ? SIDEBAR_WIDTH : 0 }}
-        >
-          <Tooltip label={sidebarOpen ? t('library.sidebar.hide') : t('library.sidebar.show')} placement="bottom">
-            <button
-              onClick={() => setSidebarByUser(!sidebarOpen)}
-              data-testid="sidebar-toggle"
-              aria-label={sidebarOpen ? t('library.sidebar.hide') : t('library.sidebar.show')}
-              aria-pressed={sidebarOpen}
-              className={READER_EDGE_TAB('start')}
-            >
-              {sidebarOpen
-                ? <FiChevronLeft className="w-4 h-4 rtl:rotate-180" />
-                : <FiChevronRight className="w-4 h-4 rtl:rotate-180" />}
-            </button>
-          </Tooltip>
-        </div>
-
-        {/* With the sidebar hidden, a RUNNING timer or stopwatch (or a countdown
-            that has just ended) still shows: a narrow tab hung under the
-            sidebar's handle, 8px below it. That is the one strip the reader
-            already gives to chrome beside the page, so it never covers a glyph;
-            it is at the top, clear of the audio bar and the zoom control at the
-            bottom and of the edge arrows at mid-height; and it sits with the
-            handle of the panel the timer lives in. Pressing it brings both back. */}
-        {!showSidebar && (
-          <TimerEdgeIndicator
-            top="calc(6rem + 3.5rem + 0.5rem)"
-            onOpen={() => {
-              setSidebarByUser(true);
-              setToolsOpen(true);
-              setToolsTab('timer');
-              requestAnimationFrame(() => document.getElementById('reader-tools')?.scrollIntoView({ block: 'nearest' }));
-            }}
-          />
+        {/* Each pane of the reader has a boundary of its own (M-14): a crash in the
+            panel, the bar, the tafsir or the search box is shown in its place, with
+            Retry, while the mushaf stays readable. The panel and the bar are passed
+            as functions: a throw in their JSX then happens inside their boundary,
+            not in the reader's own render (see ErrorBoundary). */}
+        {showSidebar && (
+          <ErrorBoundary name="reader sidebar" onReset={reloadSidebar} fallback={({ reset }) => <RegionFallback className="w-80 shrink-0 mt-20 ms-4" onRetry={reset} />}>
+            {() => (
+              <aside aria-label={t('library.sidebar.label')} data-keeps-selection className="reader-panel reader-panel--start sticky top-0 h-dvh w-80 shrink-0 pt-16 bg-surface border-e border-line">
+                <div className="h-full overflow-y-auto overscroll-contain px-5 pt-5 pb-8 space-y-6">
+                  {goTo}
+                  {signInNudge}
+                  {bookmarkList}
+                  {practice}
+                  {marks}
+                </div>
+              </aside>
+            )}
+          </ErrorBoundary>
         )}
 
-        {/* Level with the panel's header rather than the middle of the window:
-            with no verse picked the panel is short, and a chevron floating beside
-            empty space read as unattached to anything. */}
+        {/* The measure: without a panel the column could stretch across an ultrawide
+            monitor. 1620px is the widest spread (1560) plus this column's gutters. */}
         <div
-          ref={tafsirTabRef}
-          className="reader-edge-tab fixed top-24 z-40"
-          style={{ insetInlineEnd: tafsirOpen && isWide ? tafsirWidth : 0 }}
+          className="reader-column flex-1 min-w-0 max-w-[1620px] mx-auto flex flex-col"
+          style={cue ? { '--reader-notice': '2.75rem' } : undefined}
         >
-          <Tooltip label={tafsirOpen ? t('library.tafsirHide') : t('library.tafsirShow')} placement="bottom">
-            <button
-              onClick={toggleTafsir}
-              data-testid="tafsir-toggle"
-              aria-label={tafsirOpen ? t('library.tafsirHide') : t('library.tafsirShow')}
-              aria-pressed={tafsirOpen}
-              className={READER_EDGE_TAB('end')}
-            >
-              {tafsirOpen
-                ? <FiChevronRight className="w-4 h-4 rtl:rotate-180" />
-                : <FiChevronLeft className="w-4 h-4 rtl:rotate-180" />}
-            </button>
-          </Tooltip>
-        </div>
-
-        <div className="flex flex-col lg:flex-row lg:gap-0 gap-6 items-start">
-
-          {/* ── Sidebar — shown or hidden by its own toggle. Docking the tafsir
-              hides it by default (that column of room is what the panel takes),
-              but an explicit toggle outranks that; see the effect above. ── */}
-          {/* Each pane of the reader has a boundary of its own (M-14): a crash in
-              the sidebar, the audio bar, the tafsir or the search box is shown
-              in its place, with Retry, while the mushaf stays readable. The
-              sidebar, audio bar and tafsir are written inline here, so each is
-              passed as a function: a throw in its JSX then happens inside its
-              boundary, not in the reader's own render (see ErrorBoundary). */}
-          {showSidebar && (
-          <ErrorBoundary name="reader sidebar" onReset={reloadSidebar} fallback={({ reset }) => <RegionFallback className="w-full lg:w-72 shrink-0" onRetry={reset} />}>
-          {() => (
-          <aside className="reader-panel reader-panel--start w-full lg:w-72 shrink-0 bg-white dark:bg-gray-800 rounded-2xl lg:rounded-s-none border border-[#dce2f3] dark:border-gray-700 lg:border-s-0 p-4 flex flex-col gap-5 sacred-shadow lg:sticky lg:top-20 lg:self-start">
-
-            {/* Page navigation */}
-            <div className="flex flex-col gap-2">
-              {/* The heading row carries the search button. Its negative margin keeps
-                  the row exactly the label's height, so the sidebar (and, on a
-                  phone, the page stacked under it) doesn't move. */}
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[10px] font-bold uppercase tracking-widest text-[#707974] dark:text-gray-500">{t('library.pageLabel')}</span>
-                <Tooltip label={t('library.search.buttonHint')}>
-                  <button
-                    type="button"
-                    onClick={openSearch}
-                    data-testid="search-open"
-                    aria-keyshortcuts="/ Control+K"
-                    aria-haspopup="dialog"
-                    className="-my-1.5 h-7 inline-flex items-center gap-1.5 ps-2 pe-1.5 rounded-lg border border-[#dce2f3] dark:border-gray-600 text-xs font-semibold text-[#004f35] dark:text-emerald-400 hover:bg-[#f0f4ff] dark:hover:bg-gray-700 transition-colors"
-                  >
-                    <FiSearch className="w-3.5 h-3.5" aria-hidden="true" />
-                    {t('library.search.button')}
-                    <kbd className="search-kbd search-kbd--hint" aria-hidden="true">/</kbd>
-                  </button>
-                </Tooltip>
-              </div>
-              {/* dir=ltr pins the physical layout: the LEFT button always turns
-                  forward (next page) and the RIGHT goes back, in both UI
-                  languages — the mushaf is a right-to-left book, so forward is
-                  always leftward. */}
-              <div className="flex items-center gap-2" data-tour="lib-nav" dir="ltr">
-                <Tooltip label={t('library.nextPageKey')}>
-                  <button
-                    onClick={goNext}
-                    disabled={currentPage >= maxPage}
-                    aria-label={t('library.nextPage')}
-                    className="w-8 h-8 rounded-lg border border-[#dce2f3] dark:border-gray-600 flex items-center justify-center text-[#404944] dark:text-gray-300 hover:bg-[#f0f4ff] dark:hover:bg-gray-700 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
-                  >
-                    <FiChevronLeft className="w-4 h-4" />
-                  </button>
-                </Tooltip>
-                <span className="flex-1 text-center text-sm font-semibold text-[#1A1A1A] dark:text-gray-100">
-                  {fmtNum(currentPage)} / {fmtNum(604)}
-                </span>
-                <Tooltip label={t('library.prevPageKey')}>
-                  <button
-                    onClick={goPrev}
-                    disabled={currentPage <= 1}
-                    aria-label={t('library.prevPage')}
-                    className="w-8 h-8 rounded-lg border border-[#dce2f3] dark:border-gray-600 flex items-center justify-center text-[#404944] dark:text-gray-300 hover:bg-[#f0f4ff] dark:hover:bg-gray-700 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
-                  >
-                    <FiChevronRight className="w-4 h-4" />
-                  </button>
-                </Tooltip>
-              </div>
-              <input
-                type="number"
-                min="1"
-                max="604"
-                value={pageInput}
-                onChange={e => setPageInput(e.target.value)}
-                onKeyDown={handlePageInputKey}
-                onBlur={handlePageInputBlur}
-                className="w-full rounded-lg border border-[#dce2f3] dark:border-gray-600 bg-white dark:bg-gray-700 px-3 py-1.5 text-sm text-[#1A1A1A] dark:text-gray-100 focus:outline-none focus:border-[#004f35] dark:focus:border-emerald-500"
-                aria-label={t('library.gotoPagePlaceholder')}
-                placeholder={t('library.gotoPagePlaceholder')}
-              />
-
-              {/* The last few pages read, one tap each; "More" = the full list in
-                  the search box. Nothing at all while there is nothing recent. */}
-              <RecentPagesRow exclude={visiblePages} onPick={(entry) => goToPage(entry.page)} onMore={() => openSearch(true)} />
-
-              {/* Single / two-page spread toggle + focus toggle (large screens only). */}
-              <div className="hidden lg:flex items-center gap-1 rounded-lg border border-[#dce2f3] dark:border-gray-600 p-1">
-                <button
-                  onClick={() => setViewMode('single')}
-                  aria-pressed={view === 'single'}
-                  className={`flex-1 inline-flex items-center justify-center gap-1.5 text-xs font-semibold rounded-md px-2 py-1.5 transition-colors ${
-                    view === 'single' ? 'bg-[#004f35] text-white' : 'text-[#404944] dark:text-gray-300 hover:bg-[#f0f4ff] dark:hover:bg-gray-700'
-                  }`}
-                >
-                  <FiFile className="w-3.5 h-3.5" aria-hidden="true" /> {t('library.view.single')}
-                </button>
-                <button
-                  onClick={() => setViewMode('double')}
-                  aria-pressed={view === 'double'}
-                  className={`flex-1 inline-flex items-center justify-center gap-1.5 text-xs font-semibold rounded-md px-2 py-1.5 transition-colors ${
-                    view === 'double' ? 'bg-[#004f35] text-white' : 'text-[#404944] dark:text-gray-300 hover:bg-[#f0f4ff] dark:hover:bg-gray-700'
-                  }`}
-                >
-                  <FiColumns className="w-3.5 h-3.5" aria-hidden="true" /> {t('library.view.double')}
-                </button>
-              </div>
+          {/* One line above the page, while there is something to say about it: how to
+              uncover a page being tested, or, until the first tap, that a verse can
+              be tapped. */}
+          {cue && (
+            <div className="min-h-11 flex items-center justify-center text-center">
+              {cue === 'test' ? testBar() : <p className="text-caption text-ink-2">{t('hints.libraryVerseTap')}</p>}
             </div>
-
-            {/* Jump to Juz / Surah — side by side: two controls of the same kind,
-                and stacked they cost a lot of height for what they do. */}
-            {/* Each is a <label>, so its heading names the select for screen readers. */}
-            <div className="grid grid-cols-2 gap-2">
-              <label className="flex flex-col gap-2 min-w-0">
-                <span className="text-[10px] font-bold uppercase tracking-widest text-[#707974] dark:text-gray-500">{t('library.jumpToJuz')}</span>
-                <select
-                  value={currentJuz}
-                  onChange={e => goToPage(JUZ_START_PAGES[Number(e.target.value) - 1])}
-                  className={selectCls}
-                >
-                  {JUZ_START_PAGES.map((_, i) => (
-                    <option key={i + 1} value={i + 1}>{t('library.juzInfoLabel', { n: fmtNum(i + 1) })}</option>
-                  ))}
-                </select>
-              </label>
-              <label className="flex flex-col gap-2 min-w-0">
-                <span className="text-[10px] font-bold uppercase tracking-widest text-[#707974] dark:text-gray-500">{t('library.jumpToSurah')}</span>
-                <select
-                  value={sidebarSurah?.number ?? ''}
-                  onChange={e => {
-                    const s = SURAH_PAGES.find(x => x.number === Number(e.target.value));
-                    if (s) goToPage(s.start);
-                  }}
-                  className={selectCls}
-                >
-                  {SURAH_PAGES.map(s => (
-                    <option key={s.number} value={s.number}>
-                      {fmtNum(s.number)}. {isArabic ? s.arabic : s.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            </div>
-
-            {/* Signed out: ONE nudge in place of every account feature — the
-                memorized ticks, mark-verses, bookmarks, annotations and the hard
-                list are all hidden while there is no account to save them to.
-                Not shown to a reader whose session only could not be checked:
-                they ARE signed in, and the bar above the page says so. */}
-            {!signedIn && !authLoading && !sessionError && (
-              <div className="flex flex-col gap-2 rounded-xl border border-[#dce2f3] dark:border-gray-700 bg-[#f0f4ff] dark:bg-gray-700/40 px-3 py-3">
-                <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#003527] dark:text-gray-100">
-                  <FiBookmark className="w-3.5 h-3.5 shrink-0 text-[#004f35] dark:text-emerald-400" />
-                  {t('library.signedOut.title')}
-                </span>
-                <p className="text-xs leading-relaxed text-[#707974] dark:text-gray-400">{t('library.signedOut.body')}</p>
-                <div className="flex items-center gap-3">
-                  <Link
-                    to={loginPathFor(location)}
-                    className="text-xs font-semibold text-white bg-[#004f35] hover:bg-[#003527] rounded-lg px-3 py-1.5 transition-colors"
-                  >
-                    {t('library.signedOut.signIn')}
-                  </Link>
-                  <Link to="/register" className="text-xs font-semibold text-[#004f35] dark:text-emerald-400 hover:underline">
-                    {t('library.signedOut.register')}
-                  </Link>
-                </div>
-              </div>
-            )}
-
-            {signedIn && (
-            <>
-            {/* Bookmarks */}
-            <div className="flex flex-col gap-2">
-              <span className="text-[10px] font-bold uppercase tracking-widest text-[#707974] dark:text-gray-500">{t('library.bookmarks.title')}</span>
-              {/* Add a bookmark for the active page — always available: a page
-                  can hold several bookmarks as long as their names differ. The
-                  rows already on this page show a green pin. */}
-              <div className="flex items-center gap-2">
-                <input
-                  value={bookmarkLabel}
-                  onChange={e => setBookmarkLabel(e.target.value)}
-                  onKeyDown={e => { if (e.key === 'Enter') addBookmark(); }}
-                  maxLength={50}
-                  aria-label={t('library.bookmarks.labelPlaceholder')}
-                  placeholder={t('library.bookmarks.labelPlaceholder')}
-                  className="flex-1 min-w-0 rounded-lg border border-[#dce2f3] dark:border-gray-600 bg-white dark:bg-gray-700 px-3 py-1.5 text-sm text-[#1A1A1A] dark:text-gray-100 focus:outline-none focus:border-[#004f35] dark:focus:border-emerald-500"
-                />
-                <Tooltip label={t('library.bookmarks.add', { n: fmtNum(bookmarkTargetPage) })}>
-                  <button
-                    onClick={addBookmark}
-                    disabled={savingBookmark}
-                    aria-label={t('library.bookmarks.add', { n: fmtNum(bookmarkTargetPage) })}
-                    className="shrink-0 inline-flex items-center justify-center w-9 h-9 rounded-lg bg-[#004f35] text-white hover:bg-[#003527] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                  >
-                    <FiPlus className="w-4 h-4" />
-                  </button>
-                </Tooltip>
-              </div>
-              {bookmarksFailed && (
-                <ErrorNotice variant="inline" message={t('library.bookmarks.loadError')} onRetry={() => reloadBookmarks()} />
-              )}
-              {bookmarks.length === 0 ? (
-                !bookmarksFailed && <p className="text-xs text-[#9aa3a0] dark:text-gray-600">{t('library.bookmarks.empty')}</p>
-              ) : (
-                <ul className="flex flex-col gap-1 max-h-56 overflow-y-auto -mr-1 pr-1">
-                  {bookmarks.map(b => {
-                    const name = b.label || t('library.bookmarks.pageLabel', { n: fmtNum(b.pageNumber) });
-                    const onTarget = b.pageNumber === bookmarkTargetPage;
-                    const iconBtn = 'shrink-0 inline-flex items-center justify-center w-7 h-7 rounded-lg transition-colors';
-                    return (
-                    // Tapping the row jumps (as always); its three actions sit on
-                    // the same line as always-visible icons — rename, move here,
-                    // remove — so each is one tap and none is hover-only.
-                    <li
-                      key={b._id}
-                      ref={el => { if (el) bookmarkRowRefs.current.set(b._id, el); else bookmarkRowRefs.current.delete(b._id); }}
-                      className="flex items-center gap-0.5"
-                    >
-                      {renamingBookmarkId === b._id ? (
-                        <input
-                          autoFocus
-                          onFocus={e => e.target.select()}
-                          value={renameDraft}
-                          onChange={e => setRenameDraft(e.target.value)}
-                          onKeyDown={e => {
-                            if (e.key === 'Enter') { e.preventDefault(); finishRenameBookmark(b, true, { refocus: true }); }
-                            else if (e.key === 'Escape') { e.stopPropagation(); finishRenameBookmark(b, false, { refocus: true }); }
-                          }}
-                          onBlur={() => finishRenameBookmark(b, true)}
-                          maxLength={50}
-                          placeholder={t('library.bookmarks.pageLabel', { n: fmtNum(b.pageNumber) })}
-                          aria-label={t('library.bookmarks.renameLabel', { name })}
-                          className="flex-1 min-w-0 rounded-lg border border-[#004f35] dark:border-emerald-500 bg-white dark:bg-gray-700 px-2 py-1 text-xs text-[#1A1A1A] dark:text-gray-100 focus:outline-none"
-                        />
-                      ) : (
-                        <>
-                          <button
-                            onClick={() => goToPage(b.pageNumber)}
-                            className={`flex-1 min-w-0 inline-flex items-center gap-1.5 text-start text-xs rounded-lg px-2 py-1.5 hover:bg-[#f0f4ff] dark:hover:bg-gray-700 transition-colors ${
-                              onTarget ? 'text-[#003527] dark:text-emerald-300 font-semibold' : 'text-[#404944] dark:text-gray-300'
-                            }`}
-                          >
-                            <FiBookmark className="w-3.5 h-3.5 shrink-0 text-[#004f35] dark:text-emerald-400" />
-                            <span className="truncate">{name}</span>
-                            {b.label && <span className="shrink-0 text-[10px] text-[#9aa3a0] dark:text-gray-600">{fmtNum(b.pageNumber)}</span>}
-                          </button>
-                          <Tooltip label={t('library.bookmarks.rename')}>
-                            <button
-                              data-bm-action="rename"
-                              onClick={() => startRenameBookmark(b)}
-                              aria-label={t('library.bookmarks.renameFor', { name })}
-                              className={`${iconBtn} text-[#9aa3a0] dark:text-gray-500 hover:text-[#004f35] dark:hover:text-emerald-300 hover:bg-[#f0f4ff] dark:hover:bg-gray-700`}
-                            >
-                              <FiEdit2 className="w-3.5 h-3.5" />
-                            </button>
-                          </Tooltip>
-                          {/* Change the bookmark to the active page. Always shown;
-                              on the bookmark that already marks the active page
-                              it turns green as a "you are here" marker and does
-                              nothing (aria-disabled, still focusable so its
-                              tooltip reads by keyboard too). */}
-                          <Tooltip label={onTarget
-                            ? t('library.bookmarks.onThisPage')
-                            : t('library.bookmarks.moveTo', { n: fmtNum(bookmarkTargetPage) })}>
-                            <button
-                              data-bm-action="move"
-                              onClick={() => { if (!onTarget) requestMoveBookmark(b, bookmarkTargetPage); }}
-                              aria-disabled={onTarget || undefined}
-                              aria-label={onTarget
-                                ? t('library.bookmarks.onThisPageFor', { name })
-                                : t('library.bookmarks.moveFor', { name, n: fmtNum(bookmarkTargetPage) })}
-                              className={`${iconBtn} ${onTarget
-                                ? 'text-[#004f35] dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/30 cursor-default'
-                                : 'text-[#9aa3a0] dark:text-gray-500 hover:text-[#004f35] dark:hover:text-emerald-300 hover:bg-[#f0f4ff] dark:hover:bg-gray-700'}`}
-                            >
-                              <FiMapPin className="w-3.5 h-3.5" />
-                            </button>
-                          </Tooltip>
-                          <Tooltip label={t('library.bookmarks.remove')}>
-                            <button
-                              data-bm-action="remove"
-                              onClick={() => requestRemoveBookmark(b)}
-                              aria-label={t('library.bookmarks.removeFor', { name })}
-                              className={`${iconBtn} text-[#9aa3a0] dark:text-gray-500 hover:text-[#ba1a1a] dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20`}
-                            >
-                              <FiTrash2 className="w-3.5 h-3.5" />
-                            </button>
-                          </Tooltip>
-                        </>
-                      )}
-                    </li>
-                    );
-                  })}
-                </ul>
-              )}
-            </div>
-            </>
-            )}
-
-                        {/* Everything above is about GETTING somewhere in the mushaf;
-                everything below is about memorizing it. The rule is the only
-                thing separating them — headings would be noise in a column
-                this short. */}
-            <hr className="border-0 border-t border-[#dce2f3] dark:border-gray-700 -mx-4" />
-
-            {/* ── Session tools (the timer and the to-do list), one collapsible line ── */}
-            <ReaderTools
-              id="reader-tools"
-              open={toolsOpen}
-              onOpenChange={setToolsOpen}
-              activeId={toolsTab}
-              onActiveChange={setToolsTab}
-              tools={[{
-                id: 'timer',
-                label: t('timer.title'),
-                icon: LuHourglass,
-                summary: <TimerSummary />,
-                backgroundSummary: <TimerSummary onlyLive />,
-                content: <TimeTool layout="stack" showRecitationOption />,
-              }, {
-                id: 'todo',
-                label: t('todo.title'),
-                icon: LuListTodo,
-                summary: <TodoSummary />,
-                content: <TodoList />,
-              }]}
-            />
-
-            {/* ── Method checklist (ephemeral ticks), collapsed by default ── */}
-            <div className="flex flex-col gap-2">
-              <button
-                onClick={() => setMethodOpen(o => !o)}
-                aria-expanded={methodOpen}
-                className="flex items-center justify-between gap-2 text-[10px] font-bold uppercase tracking-widest text-[#707974] dark:text-gray-500 hover:text-[#404944] dark:hover:text-gray-300 transition-colors"
-              >
-                {t('library.method.title')}
-                <FiChevronDown aria-hidden="true" className={`w-3.5 h-3.5 transition-transform ${methodOpen ? 'rotate-180' : ''}`} />
-              </button>
-              {methodOpen && (
-                <>
-                  <ol className="flex flex-col gap-0.5">
-                    {stepList.map((step, i) => (
-                      <li key={i}>
-                        <button
-                          onClick={() => toggleStep(i)}
-                          className="w-full flex items-start gap-2 text-start py-0.5 group"
-                        >
-                          {checkedSteps.has(i)
-                            ? <FiCheckSquare className="w-4 h-4 mt-0.5 shrink-0 text-[#004f35] dark:text-emerald-400" />
-                            : <FiSquare className="w-4 h-4 mt-0.5 shrink-0 text-[#b0b6bd] dark:text-gray-500 group-hover:text-[#707974] dark:group-hover:text-gray-400 transition-colors" />}
-                          <span className={`text-xs leading-snug ${checkedSteps.has(i) ? 'line-through text-[#a0a6ab] dark:text-gray-600' : 'text-[#404944] dark:text-gray-300'}`}>
-                            {step.title}
-                          </span>
-                        </button>
-                      </li>
-                    ))}
-                  </ol>
-                  <button
-                    onClick={() => setHowToOpen(true)}
-                    className="inline-flex items-center gap-1.5 text-xs font-medium text-[#004f35] dark:text-emerald-400 hover:underline underline-offset-2 mt-0.5 w-max"
-                  >
-                    <FiHelpCircle className="w-3.5 h-3.5" /> {t('library.method.fullGuide')}
-                  </button>
-                </>
-              )}
-            </div>
-
-            {/* ── Self-test (active recall) — always available ── */}
-            <div className="flex flex-col gap-2.5 rounded-xl border border-[#dce2f3] dark:border-gray-700 p-3.5">
-              {/* Label + tappable explainer (the how-it-works text lives here). */}
-              <div className="flex items-center gap-1.5">
-                <span className="text-[10px] font-bold uppercase tracking-widest text-[#707974] dark:text-gray-500">
-                  {t('library.selfTest.label')}
-                </span>
-                {/* Hide-all also says how to use it while annotating — right-click
-                    — for anyone who can annotate, so it is found before it's needed. */}
-                <InfoHint
-                  text={selfTest === 'hide' && signedIn
-                    ? `${t('library.selfTest.hint.hide')} ${t('library.selfTest.hint.hideDrawing')}`
-                    : t(`library.selfTest.hint.${selfTest}`)}
-                  label={t('library.selfTest.label')}
-                  size="xs"
-                />
-              </div>
-              {/* Segmented control: pick a testing style (or turn it off). */}
-              <div
-                className="grid grid-cols-3 gap-1 rounded-lg border border-[#dce2f3] dark:border-gray-600 p-1"
-                role="group"
-                aria-label={t('library.selfTest.label')}
-                data-tour="lib-test"
-              >
-                {['off', 'hide', 'cover'].map((m) => (
-                  <button
-                    key={m}
-                    onClick={() => setSelfTestMode(m)}
-                    aria-pressed={selfTest === m}
-                    className={`inline-flex items-center justify-center gap-1 text-xs font-semibold rounded-md px-1.5 py-1.5 transition-colors ${
-                      selfTest === m
-                        ? 'bg-[#004f35] text-white'
-                        : 'text-[#404944] dark:text-gray-300 hover:bg-[#f0f4ff] dark:hover:bg-gray-700'
-                    }`}
-                  >
-                    {m === 'hide' && <FiEyeOff className="w-3.5 h-3.5" />}
-                    {m === 'cover' && <FiEye className="w-3.5 h-3.5" />}
-                    {t(`library.selfTest.mode.${m}`)}
-                  </button>
-                ))}
-              </div>
-              {selfTest === 'hide' && (
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={revealAllVisible}
-                    className="flex-1 text-xs font-medium rounded-lg border border-[#dce2f3] dark:border-gray-600 px-2 py-1.5 text-[#404944] dark:text-gray-300 hover:bg-[#f0f4ff] dark:hover:bg-gray-700 transition-colors"
-                  >
-                    {t('library.selfTest.revealAll')}
-                  </button>
-                  <button
-                    onClick={hideAllVerses}
-                    className="flex-1 text-xs font-medium rounded-lg border border-[#dce2f3] dark:border-gray-600 px-2 py-1.5 text-[#404944] dark:text-gray-300 hover:bg-[#f0f4ff] dark:hover:bg-gray-700 transition-colors"
-                  >
-                    {t('library.selfTest.hideAll')}
-                  </button>
-                </div>
-              )}
-            </div>
-
-            {signedIn && (
-            <>
-            {/* Mark verses — sub-page memorization by verse range */}
-            <div className="flex flex-col gap-2">
-              <span className="text-[10px] font-bold uppercase tracking-widest text-[#707974] dark:text-gray-500">{t('library.markVerses.title')}</span>
-              {markVersesMode ? (
-                <div className="flex flex-col gap-2 text-xs bg-[#f0f4ff] dark:bg-gray-700/40 border border-[#dce2f3] dark:border-gray-600 rounded-lg px-3 py-2">
-                  <p className="text-[#404944] dark:text-gray-300 font-medium">
-                    {markingVerses
-                      ? t('common.loading')
-                      : markRangeStart
-                        ? t('library.markVerses.tapLast')
-                        : t('library.markVerses.tapFirst')}
-                  </p>
-                  <button
-                    onClick={cancelMarkVerses}
-                    disabled={markingVerses}
-                    className="self-start text-[#707974] dark:text-gray-400 hover:text-[#ba1a1a] dark:hover:text-red-400 font-medium disabled:opacity-50"
-                  >
-                    {t('common.cancel')}
-                  </button>
-                </div>
-              ) : (
-                <Tooltip label={t('library.markVerses.hint')}>
-                  <button
-                    onClick={startMarkVerses}
-                    className="inline-flex items-center gap-1.5 self-start text-xs font-medium text-[#004f35] dark:text-emerald-400 hover:underline underline-offset-2"
-                  >
-                    <FiPlus className="w-3.5 h-3.5" /> {t('library.markVerses.start')}
-                  </button>
-                </Tooltip>
-              )}
-            </div>
-            </>
-            )}
-
-                        {signedIn && (
-            <>
-            {/* Annotations navigator — prev/next annotated page + the full list */}
-            <div className="flex flex-col gap-2">
-              <button
-                onClick={() => setAnnoNavOpen((o) => !o)}
-                className="flex items-center justify-between gap-2 text-start"
-                aria-expanded={annoNavOpen}
-              >
-                <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-[#707974] dark:text-gray-500">
-                  <FiEdit3 className="w-3 h-3 text-[#004f35] dark:text-emerald-400" />
-                  {t('library.annotations.navTitle')}
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  {annotatedPages.length > 0 && (
-                    <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-[#e6f0ea] dark:bg-emerald-900/40 text-[#004f35] dark:text-emerald-300 text-[10px] font-bold">
-                      {fmtNum(annotatedPages.length)}
-                    </span>
-                  )}
-                  <FiChevronDown className={`w-4 h-4 text-[#707974] dark:text-gray-500 transition-transform ${annoNavOpen ? 'rotate-180' : ''}`} />
-                </span>
-              </button>
-
-              {/* Prev / next annotated page (wraps at the ends) */}
-              <div className="flex items-center gap-1.5">
-                <button
-                  onClick={() => gotoAdjacentAnnotated(-1)}
-                  disabled={annotatedPages.length === 0}
-                  className="flex-1 inline-flex items-center justify-center gap-1 text-xs font-medium rounded-lg border border-[#dce2f3] dark:border-gray-600 px-2 py-1.5 text-[#404944] dark:text-gray-300 hover:bg-[#f0f4ff] dark:hover:bg-gray-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-                >
-                  <FiChevronRight className="w-4 h-4 rtl:rotate-180" /> {t('library.annotations.prevAnnotated')}
-                </button>
-                <button
-                  onClick={() => gotoAdjacentAnnotated(1)}
-                  disabled={annotatedPages.length === 0}
-                  className="flex-1 inline-flex items-center justify-center gap-1 text-xs font-medium rounded-lg border border-[#dce2f3] dark:border-gray-600 px-2 py-1.5 text-[#404944] dark:text-gray-300 hover:bg-[#f0f4ff] dark:hover:bg-gray-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-                >
-                  {t('library.annotations.nextAnnotated')} <FiChevronLeft className="w-4 h-4 rtl:rotate-180" />
-                </button>
-              </div>
-
-              {summaryFailed && (
-                <ErrorNotice variant="inline" message={t('library.annotations.navLoadError')} onRetry={loadSummary} />
-              )}
-              {annoNavOpen && (
-                annotatedPages.length === 0 ? (
-                  !summaryFailed && <p className="text-xs text-[#9aa3a0] dark:text-gray-600">{t('library.annotations.navEmpty')}</p>
-                ) : (
-                  <ul className="flex flex-col gap-1 max-h-64 overflow-y-auto -mr-1 pr-1">
-                    {annoSummary.map((s) => (
-                      <li key={s.pageNumber}>
-                        <button
-                          onClick={() => jumpToAnnotatedPage(s.pageNumber)}
-                          className={`w-full text-start rounded-lg px-2 py-1.5 hover:bg-[#f0f4ff] dark:hover:bg-gray-700 transition-colors ${
-                            s.pageNumber === bookmarkTargetPage ? 'bg-[#f0f4ff] dark:bg-gray-700/60' : ''
-                          }`}
-                        >
-                          <span className="flex items-center justify-between gap-2">
-                            <span className="text-xs font-semibold text-[#003527] dark:text-emerald-300">
-                              {t('library.pageInfoLabel', { n: fmtNum(s.pageNumber) })}
-                            </span>
-                            <span className="inline-flex items-center gap-2 text-[10px] text-[#707974] dark:text-gray-400">
-                              {s.counts.highlight > 0 && <span className="inline-flex items-center gap-0.5"><FiDroplet className="w-3 h-3 text-amber-500" />{fmtNum(s.counts.highlight)}</span>}
-                              {s.counts.note > 0 && <span className="inline-flex items-center gap-0.5"><FiMessageSquare className="w-3 h-3 text-blue-500" />{fmtNum(s.counts.note)}</span>}
-                              {s.counts.hard > 0 && <span className="inline-flex items-center gap-0.5"><FiFlag className="w-3 h-3 text-red-500" />{fmtNum(s.counts.hard)}</span>}
-                              {s.counts.text > 0 && <span className="inline-flex items-center gap-0.5"><FiType className="w-3 h-3 text-violet-500 dark:text-violet-400" />{fmtNum(s.counts.text)}</span>}
-                              {s.counts.drawing > 0 && <FiPenTool className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />}
-                            </span>
-                          </span>
-                          {s.noteExcerpt && (
-                            <span className="block truncate text-[11px] text-[#707974] dark:text-gray-500 mt-0.5" dir="auto">“{s.noteExcerpt}”</span>
-                          )}
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                )
-              )}
-            </div>
-            </>
-            )}
-
-                        {signedIn && (
-            <>
-            {/* Hard verses & pages — the user's "hard" list with jump links */}
-            <div className="flex flex-col gap-2">
-              <button
-                onClick={() => setHardOpen((o) => !o)}
-                className="flex items-center justify-between gap-2 text-start"
-                aria-expanded={hardOpen}
-              >
-                <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-[#707974] dark:text-gray-500">
-                  <FiFlag className="w-3 h-3 text-red-500 dark:text-red-400" />
-                  {t('library.annotations.hardTitle')}
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  {hardList.length > 0 && (
-                    <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-300 text-[10px] font-bold">
-                      {fmtNum(hardList.length)}
-                    </span>
-                  )}
-                  <FiChevronDown className={`w-4 h-4 text-[#707974] dark:text-gray-500 transition-transform ${hardOpen ? 'rotate-180' : ''}`} />
-                </span>
-              </button>
-              {hardFailed && (
-                <ErrorNotice variant="inline" message={t('library.annotations.hardLoadError')} onRetry={loadHardList} />
-              )}
-              {hardOpen && (
-                hardList.length === 0 ? (
-                  !hardFailed && <p className="text-xs text-[#9aa3a0] dark:text-gray-600">{t('library.annotations.hardEmpty')}</p>
-                ) : (
-                  <ul className="flex flex-col gap-1 max-h-56 overflow-y-auto -mr-1 pr-1">
-                    {hardList.map((h) => (
-                      <li key={h._id} className="flex items-center gap-1">
-                        <button
-                          onClick={() => goToPage(h.pageNumber)}
-                          className={`flex-1 min-w-0 inline-flex items-center gap-1.5 text-start text-xs rounded-lg px-2 py-1.5 hover:bg-[#f0f4ff] dark:hover:bg-gray-700 transition-colors ${
-                            h.pageNumber === bookmarkTargetPage ? 'text-[#003527] dark:text-emerald-300 font-semibold' : 'text-[#404944] dark:text-gray-300'
-                          }`}
-                        >
-                          <FiFlag className="w-3 h-3 shrink-0 text-red-500 dark:text-red-400" />
-                          <span className="truncate">{hardItemLabel(h)}</span>
-                          <FiCornerUpRight className="w-3 h-3 shrink-0 ms-auto text-[#9aa3a0] dark:text-gray-600 rtl:rotate-180" />
-                        </button>
-                        <Tooltip label={t('library.annotations.removeHard')}>
-                          <button
-                            onClick={() => removeHardItem(h)}
-                            aria-label={t('library.annotations.removeHard')}
-                            className="shrink-0 inline-flex items-center justify-center w-7 h-7 rounded-lg text-[#9aa3a0] dark:text-gray-500 hover:text-[#ba1a1a] dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
-                          >
-                            <FiTrash2 className="w-3.5 h-3.5" />
-                          </button>
-                        </Tooltip>
-                      </li>
-                    ))}
-                  </ul>
-                )
-              )}
-            </div>
-            </>
-            )}
-
-                        {signedIn && (
-            <>
-            {/* Stats */}
-            {progressLoad === 'error' ? (
-              <div role="alert" className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-red-700 dark:text-red-400">
-                <FiAlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span>{t('library.memorizedLoadFailed')}</span>
-                <button
-                  type="button"
-                  onClick={loadProgress}
-                  className="font-semibold underline underline-offset-2 hover:text-red-800 dark:hover:text-red-300"
-                >
-                  {t('common.retry')}
-                </button>
-              </div>
-            ) : (
-              <div className="text-sm text-[#707974] dark:text-gray-500">
-                {progressLoad === 'ready'
-                  ? t('library.pagesMemorizedStat', { n: fmtNum(memorizedCount), total: fmtNum(604) })
-                  : t('library.memorizedLoading')}
-              </div>
-            )}
-            </>
-            )}
-
-                      </aside>
-          )}
-          </ErrorBoundary>
           )}
 
-          {/* ── Mushaf column ─────────────────────────────── */}
-          {/* w-full so that when the layout stacks (below lg) the column fills the
-              row — `items-start` otherwise shrinks it to content width and pins it
-              to the start edge, leaving the page card off-centre on narrow screens.
-
-              The PANELS are full-bleed to the window edges, but the column between
-              them still needs a measure: `main` lost its cap so the panels could
-              reach the edges, which left this column free to stretch across an
-              ultrawide monitor. 1620px is the widest spread (1560) plus this
-              column's own `sm:px-6` gutters, so the cap bounds the column without
-              ever squeezing the mushaf. */}
-          <div className="flex-1 w-full max-w-[1620px] mx-auto flex flex-col gap-4 min-w-0 px-4 sm:px-6">
-
-            {/* Discoverability cue — the self-test hint stays while testing; the
-                plain "tap a verse" cue retires once the reader has selected one. */}
-            {(concealMode || !seenVerseTap) && (
-              <p data-tour="lib-verse" className="w-full max-w-[650px] mx-auto -mb-1 flex items-center justify-center gap-1.5 text-center text-xs text-[#707974] dark:text-gray-500">
-                <FiInfo className="w-3.5 h-3.5 shrink-0 text-[#004f35] dark:text-emerald-400" />
-                {selfTestWhileDrawing
-                  ? t('library.selfTest.hint.hideDrawing')
-                  : concealMode ? t(`library.selfTest.hint.${concealMode}`) : t('hints.libraryVerseTap')}
-              </p>
-            )}
-
-            {/* The scroller spans the column and carries the size cap; at the
-                default fit it is not a scroll box at all. Zoomed, it becomes the
-                window the enlarged page is panned inside (see useMushafZoom). */}
-            <div
-              ref={scrollerRef}
-              className={`mushaf-scroller w-full ${twoPage ? 'mushaf-spread-cap' : 'mushaf-page-cap'}`}
-            >
+          {/* The scroller spans the column and carries the size cap; at the
+              default fit it is not a scroll box at all. Zoomed, it becomes the
+              window the enlarged page is panned inside (see useMushafZoom). */}
+          <div
+            ref={scrollerRef}
+            className={`mushaf-scroller w-full ${twoPage ? 'mushaf-spread-cap' : 'mushaf-page-cap'}`}
+          >
             {/* Mushaf page(s) — the relative wrapper hosts the floating edge
                 arrows (they fade in on hover of this viewport) and the swipe
                 target. In single view it hugs the card; in the spread it spans
@@ -5592,17 +4933,9 @@ export default function Library() {
                 </>
               )}
               {pageError ? (
-                <div className="w-full rounded-2xl border-2 border-amber-200/70 dark:border-amber-900/40 bg-[#fdf8ec] dark:bg-[#1f1b14] shadow-xl">
-                  <div className="h-64 flex flex-col items-center justify-center gap-3 text-center px-6">
-                    <FiAlertCircle className="w-10 h-10 text-[#707974] dark:text-gray-500" />
-                    <p className="text-sm font-medium text-[#404944] dark:text-gray-400">{t('library.loadError')}</p>
-                    <button
-                      onClick={() => setReloadKey(k => k + 1)}
-                      className="text-sm font-semibold text-white bg-[#004f35] hover:bg-[#003527] px-4 py-2 rounded-lg transition-colors"
-                    >
-                      {t('common.retry')}
-                    </button>
-                  </div>
+                <div role="alert" className="mushaf-card min-h-[50vh] rounded-xl sm:rounded-2xl ring-1 ring-review-line bg-paper px-6 flex flex-col items-center justify-center gap-4 text-center">
+                  <p className="max-w-[32ch] text-ui text-ink">{t('library.loadError')}</p>
+                  <Button icon={FiRefreshCw} onClick={() => setReloadKey(k => k + 1)}>{t('common.retry')}</Button>
                 </div>
               ) : pagesData.length === 0 ? (
                 // First load only — on later turns we keep the current content
@@ -5626,855 +4959,183 @@ export default function Library() {
                 </div>
               )}
             </div>
-            </div>
-
-            {/* ── Page scrubber — fast navigation without typing, tight
-                against the page card(s) so it's visible without scrolling ── */}
-            <div className="w-full max-w-[650px] mx-auto -mt-2">
-              <PageScrubber
-                currentPage={currentPage}
-                onNavigate={goToPage}
-                onScrubbingChange={(on) => (on ? holdPrefetch() : resumePrefetch())}
-                fmtNum={fmtNum}
-              />
-            </div>
-
-            {/* Page info bar */}
-            <p className="text-sm text-[#707974] dark:text-gray-500 text-center">
-              {t('library.pageInfoLabel', { n: fmtNum(currentPage) })}
-              {currentSurahName && <> · {t('library.surahLabel')} {currentSurahName}</>}
-              {' '}· {t('library.juzInfoLabel', { n: fmtNum(currentJuz) })}
-            </p>
-
-            {/* Verse action popover — placed near the selection (fixed), draggable
-                via the grip. It can be folded down to a pill (the chevron / Escape)
-                without losing the selection — the verse stays highlighted and the
-                tafsir panel keeps following it; the bottom audio bar is always
-                there, so nothing is lost by folding this away. */}
-            {((selectedVerse && !popoverHidden) || spanPopoverShown) && (
-              <div
-                ref={popoverRef}
-                role="group"
-                aria-labelledby="verse-actions-ref"
-                style={popoverDragStyle}
-                className="fixed left-0 top-0 z-40 bg-white dark:bg-gray-800 rounded-3xl border border-[#dce2f3] dark:border-gray-600 shadow-lg ps-1.5 pe-4 py-2 flex flex-wrap items-center justify-center gap-2 select-none max-w-[calc(100vw-1.5rem)]"
-              >
-                <Tooltip label={t('tooltips.dragHandle')} suppressed={handleDragging}>
-                  <span
-                    {...popoverDragHandlers}
-                    onPointerDown={(e) => { setHandleDragging(true); popoverDragHandlers.onPointerDown(e); }}
-                    aria-label={t('tooltips.dragHandle')}
-                    // A pointer-only nicety (the actions already place
-                    // themselves); not a control a screen reader can use.
-                    aria-hidden="true"
-                    className="flex items-center justify-center w-6 h-8 rounded-full text-[#b0b6bd] dark:text-gray-500 hover:text-[#707974] dark:hover:text-gray-300 cursor-grab active:cursor-grabbing touch-none"
-                  >
-                    <FiMove className="w-3.5 h-3.5" />
-                  </span>
-                </Tooltip>
-                {/* What the actions act on: one verse, or the whole span — named
-                    and counted, so a span can't be mistaken for its first verse. */}
-                <span id="verse-actions-ref" data-testid="popover-verse-ref" className="text-xs font-semibold text-[#003527] dark:text-gray-200 whitespace-nowrap">
-                  {selectedVerse
-                    ? verseRef(selectedVerse)
-                    : t('library.span.label', { range: spanRangeLabel, verses: spanVersesLabel(rangeSelection.endOrd - rangeSelection.startOrd + 1) })}
-                </span>
-                {/* Transport (play/pause + prev/next) + Tafsir — the popover is the
-                    sole controller while it's open (the bottom bar is hidden). A
-                    span has no prev/next: stepping is a single verse's move. */}
-                {selectedVerse ? (
-                <div className="flex items-center gap-1.5" data-tour="verse-actions">
-                  <Tooltip label={t('tooltips.prevVerse')}>
-                    <button
-                      onClick={() => stepSelection(-1)}
-                      disabled={selectedOrd === 1}
-                      aria-label={t('tooltips.prevVerse')}
-                      className="w-8 h-8 rounded-full border border-[#dce2f3] dark:border-gray-600 text-[#404944] dark:text-gray-300 flex items-center justify-center hover:bg-[#f0f4ff] dark:hover:bg-gray-700 disabled:opacity-30 transition-colors"
-                    >
-                      <FiSkipBack className="w-3.5 h-3.5 rtl:rotate-180" />
-                    </button>
-                  </Tooltip>
-                  {(() => {
-                    const isThisPlaying = selectedOrd != null && selectedOrd === playingOrd && isPlaying;
-                    return (
-                      <Tooltip label={isThisPlaying ? t('tooltips.pause') : t('tooltips.playFromHere')}>
-                        <button
-                          onClick={() => toggleVerseAudio(selectedOrd)}
-                          className="w-8 h-8 rounded-full bg-[#004f35] text-white flex items-center justify-center hover:bg-[#003527] transition-colors"
-                        >
-                          {isThisPlaying
-                            ? <FiPause className="w-3.5 h-3.5" />
-                            : <FiPlay className="w-3.5 h-3.5 ms-0.5 rtl:rotate-180" />}
-                        </button>
-                      </Tooltip>
-                    );
-                  })()}
-                  <Tooltip label={t('tooltips.nextVerse')}>
-                    <button
-                      onClick={() => stepSelection(1)}
-                      disabled={selectedOrd === TOTAL_AYAHS}
-                      aria-label={t('tooltips.nextVerse')}
-                      className="w-8 h-8 rounded-full border border-[#dce2f3] dark:border-gray-600 text-[#404944] dark:text-gray-300 flex items-center justify-center hover:bg-[#f0f4ff] dark:hover:bg-gray-700 disabled:opacity-30 transition-colors"
-                    >
-                      <FiSkipForward className="w-3.5 h-3.5 rtl:rotate-180" />
-                    </button>
-                  </Tooltip>
-                  <Tooltip label={t('tooltips.verseTafsir')}>
-                    <button
-                      onClick={() => openTafsir(selectedVerse.verseKey)}
-                      className="w-8 h-8 rounded-full border border-[#dce2f3] dark:border-gray-600 text-[#004f35] dark:text-emerald-400 flex items-center justify-center hover:bg-emerald-50 dark:hover:bg-emerald-900/20 transition-colors"
-                    >
-                      <FiBookOpen className="w-3.5 h-3.5" />
-                    </button>
-                  </Tooltip>
-                </div>
-                ) : (
-                <div className="flex items-center gap-1.5">
-                  <Tooltip label={spanIsPlaying ? t('tooltips.pause') : t('library.span.play')}>
-                    <button
-                      onClick={toggleSpanAudio}
-                      className="w-8 h-8 rounded-full bg-[#004f35] text-white flex items-center justify-center hover:bg-[#003527] transition-colors"
-                    >
-                      {spanIsPlaying
-                        ? <FiPause className="w-3.5 h-3.5" />
-                        : <FiPlay className="w-3.5 h-3.5 ms-0.5 rtl:rotate-180" />}
-                    </button>
-                  </Tooltip>
-                  <Tooltip label={t('library.span.tafsir')}>
-                    <button
-                      onClick={openSpanTafsir}
-                      className="w-8 h-8 rounded-full border border-[#dce2f3] dark:border-gray-600 text-[#004f35] dark:text-emerald-400 flex items-center justify-center hover:bg-emerald-50 dark:hover:bg-emerald-900/20 transition-colors"
-                    >
-                      <FiBookOpen className="w-3.5 h-3.5" />
-                    </button>
-                  </Tooltip>
-                </div>
-                )}
-                {/* Annotation actions — highlight swatches, note, mark hard. Kept
-                    off while the "mark verses" picking mode owns taps (it clears
-                    the selection anyway, so this is a double guard). */}
-                {signedIn && !markVersesMode && selectedVerse && (
-                  <div className="flex items-center gap-1.5" data-tour="verse-annotate">
-                    <span className="w-px h-6 bg-[#dce2f3] dark:bg-gray-600" aria-hidden="true" />
-                    {ANNOTATION_COLORS.map(({ key, cls, labelKey }) => {
-                      const active = selectedHighlightColor === key;
-                      return (
-                        <Tooltip key={key} label={t(labelKey)}>
-                          <button
-                            onClick={() => setVerseHighlight(selectedVerse.page, selectedVerse.verseKey, key)}
-                            disabled={savingAnnotation || !selectedAnnoKnown}
-                            aria-label={t(labelKey)}
-                            aria-pressed={active}
-                            className={`w-6 h-6 rounded-full transition-transform disabled:opacity-50 ${cls} ${
-                              active
-                                ? 'ring-2 ring-offset-1 ring-[#004f35] dark:ring-emerald-400 dark:ring-offset-gray-800 scale-110'
-                                : 'ring-1 ring-black/10 dark:ring-white/25 hover:scale-110'
-                            }`}
-                          />
-                        </Tooltip>
-                      );
-                    })}
-                    <Tooltip label={selectedHasNote ? t('library.annotations.editNote') : t('library.annotations.addNote')}>
-                      <button
-                        onClick={() => openNote(selectedVerse.page, selectedVerse.verseKey)}
-                        disabled={!selectedAnnoKnown}
-                        aria-label={selectedHasNote ? t('library.annotations.editNote') : t('library.annotations.addNote')}
-                        className={`w-8 h-8 rounded-full border flex items-center justify-center transition-colors disabled:opacity-50 ${
-                          selectedHasNote
-                            ? 'bg-blue-50 dark:bg-blue-900/30 border-blue-300 dark:border-blue-700 text-blue-600 dark:text-blue-300'
-                            : 'border-[#dce2f3] dark:border-gray-600 text-[#404944] dark:text-gray-300 hover:bg-[#f0f4ff] dark:hover:bg-gray-700'
-                        }`}
-                      >
-                        <FiMessageSquare className="w-3.5 h-3.5" />
-                      </button>
-                    </Tooltip>
-                    <Tooltip label={selectedIsHard ? t('library.annotations.unmarkHard') : t('library.annotations.markHard')}>
-                      <button
-                        onClick={() => toggleHard(selectedVerse.page, selectedVerse.verseKey)}
-                        disabled={savingAnnotation || !selectedAnnoKnown}
-                        aria-label={selectedIsHard ? t('library.annotations.unmarkHard') : t('library.annotations.markHard')}
-                        aria-pressed={selectedIsHard}
-                        className={`w-8 h-8 rounded-full border flex items-center justify-center transition-colors disabled:opacity-50 ${
-                          selectedIsHard
-                            ? 'bg-red-50 dark:bg-red-900/30 border-red-300 dark:border-red-700 text-red-600 dark:text-red-400'
-                            : 'border-[#dce2f3] dark:border-gray-600 text-[#404944] dark:text-gray-300 hover:bg-red-50 dark:hover:bg-red-900/20'
-                        }`}
-                      >
-                        <FiFlag className={`w-3.5 h-3.5 ${selectedIsHard ? 'fill-current' : ''}`} />
-                      </button>
-                    </Tooltip>
-                  </div>
-                )}
-                {/* The same actions for a whole span. Each swatch shows whether its
-                    colour covers ALL the span (pressed), SOME of it (a dashed ring
-                    — mixed) or none; pressing it sets all, or clears all when all
-                    already have it. A note anchors to one verse, so it is offered
-                    but explains itself instead of acting. */}
-                {signedIn && !markVersesMode && !selectedVerse && (
-                  <div className="flex items-center gap-1.5" data-tour="verse-annotate">
-                    <span className="w-px h-6 bg-[#dce2f3] dark:bg-gray-600" aria-hidden="true" />
-                    {ANNOTATION_COLORS.map(({ key, cls, labelKey }) => {
-                      const cover = spanState?.color[key] ?? 'none';
-                      const label = cover === 'some' ? t('library.span.partly', { label: t(labelKey) }) : t(labelKey);
-                      return (
-                        <Tooltip key={key} label={label}>
-                          <button
-                            onClick={() => setSpanHighlight(key)}
-                            disabled={savingAnnotation || !spanState}
-                            aria-label={label}
-                            aria-pressed={cover === 'all' ? true : cover === 'some' ? 'mixed' : false}
-                            data-cover={cover}
-                            className={`w-6 h-6 rounded-full transition-transform disabled:opacity-50 ${cls} ${
-                              cover === 'all'
-                                ? 'ring-2 ring-offset-1 ring-[#004f35] dark:ring-emerald-400 dark:ring-offset-gray-800 scale-110'
-                                : cover === 'some'
-                                  ? 'outline-2 outline-dashed outline-offset-2 outline-[#004f35] dark:outline-emerald-400 hover:scale-110'
-                                  : 'ring-1 ring-black/10 dark:ring-white/25 hover:scale-110'
-                            }`}
-                          />
-                        </Tooltip>
-                      );
-                    })}
-                    {spanFailed && (
-                      <Tooltip label={t('library.span.loadError')}>
-                        <button
-                          type="button"
-                          onClick={loadSpanAnns}
-                          aria-label={t('library.span.loadError')}
-                          className="w-8 h-8 rounded-full border border-red-300 dark:border-red-700 text-red-600 dark:text-red-400 flex items-center justify-center hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
-                        >
-                          <FiRefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
-                        </button>
-                      </Tooltip>
-                    )}
-                    {spanState?.highlighted > 0 && (
-                      <Tooltip label={t('library.span.removeHighlight')}>
-                        <button
-                          onClick={() => setSpanHighlight(null)}
-                          disabled={savingAnnotation}
-                          aria-label={t('library.span.removeHighlight')}
-                          className="w-8 h-8 rounded-full border border-[#dce2f3] dark:border-gray-600 text-[#404944] dark:text-gray-300 flex items-center justify-center hover:bg-[#f0f4ff] dark:hover:bg-gray-700 disabled:opacity-50 transition-colors"
-                        >
-                          <FiSlash className="w-3.5 h-3.5" />
-                        </button>
-                      </Tooltip>
-                    )}
-                    {/* aria-disabled, not disabled: a disabled button gets no hover,
-                        and the tooltip is the whole point here. */}
-                    <Tooltip label={t('library.span.noteDisabled')}>
-                      <button
-                        type="button"
-                        aria-disabled="true"
-                        aria-label={t('library.span.noteDisabled')}
-                        onClick={(e) => e.preventDefault()}
-                        className="w-8 h-8 rounded-full border border-[#dce2f3] dark:border-gray-600 text-[#404944] dark:text-gray-300 flex items-center justify-center opacity-40 cursor-not-allowed"
-                      >
-                        <FiMessageSquare className="w-3.5 h-3.5" />
-                      </button>
-                    </Tooltip>
-                    {(() => {
-                      const cover = spanState?.hard ?? 'none';
-                      const label = cover === 'all' ? t('library.span.unmarkHard') : t('library.span.markHard');
-                      return (
-                        <Tooltip label={label}>
-                          <button
-                            onClick={toggleSpanHard}
-                            disabled={savingAnnotation || !spanState}
-                            aria-label={label}
-                            aria-pressed={cover === 'all' ? true : cover === 'some' ? 'mixed' : false}
-                            data-cover={cover}
-                            className={`w-8 h-8 rounded-full border flex items-center justify-center transition-colors disabled:opacity-50 ${
-                              cover === 'all'
-                                ? 'bg-red-50 dark:bg-red-900/30 border-red-300 dark:border-red-700 text-red-600 dark:text-red-400'
-                                : cover === 'some'
-                                  ? 'border-dashed border-red-400 dark:border-red-500 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20'
-                                  : 'border-[#dce2f3] dark:border-gray-600 text-[#404944] dark:text-gray-300 hover:bg-red-50 dark:hover:bg-red-900/20'
-                            }`}
-                          >
-                            <FiFlag className={`w-3.5 h-3.5 ${cover === 'all' ? 'fill-current' : ''}`} />
-                          </button>
-                        </Tooltip>
-                      );
-                    })()}
-                  </div>
-                )}
-                {/* Put the actions away but KEEP the selection — distinct from the
-                    X beside it, which drops the selection altogether. The verse (or
-                    span) stays highlighted and the tafsir panel keeps following it;
-                    a hint above the mushaf says how to bring these back. */}
-                <Tooltip label={t('tooltips.collapseVerseActions')}>
-                  <button
-                    onClick={() => (selectedVerse
-                      ? setPopoverHidden(true)
-                      : setRangeSelection(({ startOrd, endOrd }) => ({ startOrd, endOrd })))}
-                    aria-label={t('tooltips.collapseVerseActions')}
-                    className="w-8 h-8 rounded-full text-[#707974] dark:text-gray-400 flex items-center justify-center hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
-                  >
-                    <FiEyeOff className="w-3.5 h-3.5" />
-                  </button>
-                </Tooltip>
-                <Tooltip label={t('tooltips.close')}>
-                  <button
-                    onClick={() => (selectedVerse ? setSelectedVerseKey(null) : setRangeSelection(null))}
-                    className="w-8 h-8 rounded-full text-[#707974] dark:text-gray-400 flex items-center justify-center hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
-                  >
-                    <FiX className="w-4 h-4" />
-                  </button>
-                </Tooltip>
-              </div>
-            )}
-
-            {/* ── Sticky audio bar — stays visible with the popover (reciter, speed, repeat live here) ──
-                Its boundary leaves the <audio> pair below alone: they hold the
-                playback, and the bar's Retry redraws the controls around it. */}
-            <ErrorBoundary name="audio player" fallback={({ reset }) => <RegionFallback className="sticky bottom-3 z-20 w-full max-w-[720px] mx-auto" onRetry={reset} />}>
-            {() => (
-            <div ref={audioBarRef} data-tour="lib-audio" data-keeps-selection className="sticky bottom-3 z-20 w-full max-w-[720px] mx-auto bg-white/95 dark:bg-gray-800/95 backdrop-blur rounded-2xl border border-[#dce2f3] dark:border-gray-700 shadow-lg px-4 py-3 flex flex-wrap items-center gap-3">
-              <div className="flex items-center gap-1.5">
-                <Tooltip label={t('tooltips.prevVerse')}>
-                  <button
-                    onClick={() => stepVerse(-1)}
-                    disabled={pageLoading || pageError || verses.length === 0 || playingOrd === 1}
-                    className="w-9 h-9 rounded-full border border-[#dce2f3] dark:border-gray-600 text-[#404944] dark:text-gray-300 flex items-center justify-center hover:bg-[#f0f4ff] dark:hover:bg-gray-700 disabled:opacity-30 transition-colors"
-                  >
-                    <FiSkipBack className="w-4 h-4 rtl:rotate-180" />
-                  </button>
-                </Tooltip>
-                <Tooltip label={isPlaying ? t('tooltips.pause') : t('tooltips.play')}>
-                  <button
-                    onClick={togglePlayPause}
-                    disabled={pageLoading || pageError || verses.length === 0}
-                    className="w-11 h-11 rounded-full bg-[#004f35] text-white flex items-center justify-center hover:bg-[#003527] disabled:opacity-40 transition-colors shrink-0"
-                  >
-                    {audioBuffering && isPlaying ? (
-                      <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                    ) : isPlaying ? (
-                      <FiPause className="w-5 h-5" />
-                    ) : (
-                      <FiPlay className="w-5 h-5 ms-0.5 rtl:rotate-180 rtl:me-0.5 rtl:ms-0" />
-                    )}
-                  </button>
-                </Tooltip>
-                <Tooltip label={t('tooltips.nextVerse')}>
-                  <button
-                    onClick={() => stepVerse(1)}
-                    disabled={pageLoading || pageError || verses.length === 0 || playingOrd === TOTAL_AYAHS}
-                    className="w-9 h-9 rounded-full border border-[#dce2f3] dark:border-gray-600 text-[#404944] dark:text-gray-300 flex items-center justify-center hover:bg-[#f0f4ff] dark:hover:bg-gray-700 disabled:opacity-30 transition-colors"
-                  >
-                    <FiSkipForward className="w-4 h-4 rtl:rotate-180" />
-                  </button>
-                </Tooltip>
-              </div>
-
-              <div className="flex-1 min-w-25 sm:min-w-30">
-                <p className="text-xs font-semibold text-[#003527] dark:text-gray-200 flex items-center gap-1.5">
-                  <FiHeadphones className="w-3.5 h-3.5 text-[#004f35] dark:text-emerald-400 shrink-0" />
-                  {audioError
-                    ? (
-                      // Retry starts the verse again with a fresh retry budget
-                      // (resumeActive), the same as pressing play — said out loud
-                      // here so the error is not a dead end (M-14).
-                      <span className="text-[#ba1a1a] dark:text-red-400">
-                        {t('library.audioError')}
-                        <button
-                          type="button"
-                          onClick={resumeActive}
-                          className="ms-1.5 inline-flex items-center gap-1 font-semibold underline underline-offset-2 hover:text-[#93000a] dark:hover:text-red-300"
-                        >
-                          <FiRefreshCw className="w-3 h-3" aria-hidden="true" />
-                          {t('common.retry')}
-                        </button>
-                      </span>
-                    )
-                    : playingOrd == null
-                      ? t('library.listen')
-                      : playingIndex >= 0
-                        ? t('library.verseOf', { current: fmtNum(playingIndex + 1), total: fmtNum(verses.length) })
-                        : ordLabel(playingOrd)}
-                </p>
-                {rangeProgress && (
-                  <p data-testid="repeat-progress" className="mt-0.5 ps-5 text-[11px] text-[#707974] dark:text-gray-400">
-                    {rangeProgress}
-                  </p>
-                )}
-              </div>
-
-              {/* Page zoom. Not an audio control — it lives in this bar because the
-                  bar is always on screen and never over the text (see the
-                  component). Last in the bar from sm up. On a phone the bar wraps
-                  and only its first row has room, and the chat launcher sits over
-                  that row's END — so there it leads the bar instead. */}
-              <MushafZoomControl zoom={zoom} fmtNum={fmtNum} className="order-first sm:order-last" />
-
-              {/* Playback speed */}
-              <Tooltip label={t('library.audio.speed')}>
-                <select
-                  value={playbackRate}
-                  onChange={e => setPlaybackRate(parseFloat(e.target.value))}
-                  aria-label={t('library.audio.speed')}
-                  className="rounded-lg border border-[#dce2f3] dark:border-gray-600 bg-white dark:bg-gray-700 px-2 py-1.5 text-xs text-[#1A1A1A] dark:text-gray-100 focus:outline-none focus:border-[#004f35] dark:focus:border-emerald-500"
-                >
-                  {SPEEDS.map(s => (
-                    <option key={s} value={s}>{fmtNum(s)}×</option>
-                  ))}
-                </select>
-              </Tooltip>
-
-              {/* Pause between verses: the reciter's own, or trimmed short */}
-              <Tooltip label={t('library.audio.versePause')}>
-                <select
-                  value={versePause}
-                  onChange={e => setVersePause(e.target.value === 'tight' ? 'tight' : 'natural')}
-                  aria-label={t('library.audio.versePause')}
-                  data-testid="verse-pause"
-                  className="rounded-lg border border-[#dce2f3] dark:border-gray-600 bg-white dark:bg-gray-700 px-2 py-1.5 text-xs text-[#1A1A1A] dark:text-gray-100 focus:outline-none focus:border-[#004f35] dark:focus:border-emerald-500"
-                >
-                  <option value="natural">{t('library.audio.versePauseNatural')}</option>
-                  <option value="tight">{t('library.audio.versePauseTight')}</option>
-                </select>
-              </Tooltip>
-
-              {/* Repeat for memorization (verse ×N / range loop) */}
-              {/* Escape folds the panel from anywhere inside it and puts focus
-                  back on its button, without running the reader's own Escape
-                  ladder too (M-12). */}
-              <div
-                className="relative"
-                ref={repeatMenuRef}
-                onKeyDown={(e) => {
-                  if (e.key !== 'Escape' || !repeatOpen) return;
-                  e.preventDefault();
-                  e.stopPropagation();
-                  setRepeatOpen(false);
-                  repeatMenuRef.current?.querySelector('button')?.focus();
-                }}
-              >
-                <Tooltip label={t('library.audio.repeat')}>
-                  <button
-                    type="button"
-                    onClick={() => setRepeatOpen(o => !o)}
-                    aria-label={t('library.audio.repeat')}
-                    aria-pressed={repeatMode !== 'off'}
-                    aria-expanded={repeatOpen}
-                    aria-controls={repeatOpen ? 'repeat-panel' : undefined}
-                    className={`relative w-9 h-9 rounded-full border flex items-center justify-center transition-colors ${
-                      repeatMode !== 'off'
-                        ? 'bg-[#004f35] text-white border-[#004f35]'
-                        : 'border-[#dce2f3] dark:border-gray-600 text-[#404944] dark:text-gray-300 hover:bg-[#f0f4ff] dark:hover:bg-gray-700'
-                    }`}
-                  >
-                    <FiRepeat className="w-4 h-4" />
-                  </button>
-                </Tooltip>
-                {repeatOpen && (
-                  <div id="repeat-panel" className={`absolute bottom-full mb-2 end-0 z-40 ${repeatMode === 'range' ? 'w-80' : 'w-64'} bg-white dark:bg-gray-800 rounded-xl border border-[#dce2f3] dark:border-gray-600 shadow-xl p-3 flex flex-col gap-3`} dir={isArabic ? 'rtl' : 'ltr'}>
-                    <div className="grid grid-cols-3 gap-1 rounded-lg bg-[#f0f4ff] dark:bg-gray-700/50 p-0.5">
-                      {[['off', t('library.audio.repeatOff')], ['verse', t('library.audio.repeatVerse')], ['range', t('library.audio.repeatRange')]].map(([m, label]) => (
-                        <button
-                          key={m}
-                          type="button"
-                          onClick={() => {
-                            setRepeatMode(m);
-                            // The span repeat is aimed at IS the selection while
-                            // Range is on; leaving Range drops it.
-                            setRangeSelection(m === 'range' ? { startOrd: rangeStartOrd, endOrd: rangeEndOrd } : null);
-                          }}
-                          aria-pressed={repeatMode === m}
-                          className={`text-xs font-semibold rounded-md px-1.5 py-1.5 transition-colors ${
-                            repeatMode === m ? 'bg-white dark:bg-gray-800 text-[#003527] dark:text-emerald-400 shadow-sm' : 'text-[#707974] dark:text-gray-400'
-                          }`}
-                        >
-                          {label}
-                        </button>
-                      ))}
-                    </div>
-
-                    {repeatMode === 'verse' && (
-                      <RepeatCountRow
-                        label={t('library.audio.repeatEachVerse')}
-                        counts={REP_COUNTS}
-                        value={verseRepeat}
-                        onChange={setVerseRepeat}
-                        fmtNum={fmtNum}
-                        testId="repeat-verse-count"
-                      />
-                    )}
-
-                    {repeatMode === 'range' && (
-                      <div className="flex flex-col gap-2">
-                        {/* The range is addressed globally: any verse of the Quran can be
-                            picked, and playback turns the pages to follow it. */}
-                        <VerseRangePicker
-                          label={t('library.audio.rangeFrom')}
-                          surahName={`${t('library.audio.rangeFrom')} — ${t('library.surahLabel')}`}
-                          ayahName={`${t('library.audio.rangeFrom')} — ${t('library.verseLabel', { n: '' }).trim()}`}
-                          ord={rangeStartOrd}
-                          onChange={(ord) => setRange(ord, Math.max(ord, rangeEndOrd))}
-                          surahLabelFor={surahLabelFor}
-                          fmtNum={fmtNum}
-                          selectCls={selectCls}
-                        />
-                        <VerseRangePicker
-                          label={t('library.audio.rangeTo')}
-                          surahName={`${t('library.audio.rangeTo')} — ${t('library.surahLabel')}`}
-                          ayahName={`${t('library.audio.rangeTo')} — ${t('library.verseLabel', { n: '' }).trim()}`}
-                          ord={rangeEndOrd}
-                          onChange={(ord) => setRange(Math.min(ord, rangeStartOrd), ord)}
-                          surahLabelFor={surahLabelFor}
-                          fmtNum={fmtNum}
-                          selectCls={selectCls}
-                        />
-                        {/* Says out loud how far the range reaches — a range that
-                            spans pages is the whole point, so show the page span. */}
-                        <p className="text-[11px] text-[#707974] dark:text-gray-400">
-                          {t(
-                            pageOfOrd(rangeStartOrd) === pageOfOrd(rangeEndOrd)
-                              ? 'library.audio.rangeSpanOnePage'
-                              : 'library.audio.rangeSpan',
-                            {
-                              verses: t('library.span.verses', {
-                                count: rangeEndOrd - rangeStartOrd + 1,
-                                n: fmtNum(rangeEndOrd - rangeStartOrd + 1),
-                              }),
-                              from: fmtNum(pageOfOrd(rangeStartOrd)),
-                              to: fmtNum(pageOfOrd(rangeEndOrd)),
-                            }
-                          )}
-                        </p>
-                        {/* The two counts, listed in the order they apply: the
-                            inner one drills each verse, the outer one runs the
-                            whole passage again. */}
-                        <RepeatCountRow
-                          label={t('library.audio.repeatEachVerse')}
-                          counts={RANGE_VERSE_COUNTS}
-                          value={rangeVerseRepeat}
-                          onChange={setRangeVerseRepeat}
-                          fmtNum={fmtNum}
-                          testId="repeat-range-verse-count"
-                        />
-                        <RepeatCountRow
-                          label={t('library.audio.repeatWholeRange')}
-                          counts={REP_COUNTS}
-                          value={rangeRepeat}
-                          onChange={setRangeRepeat}
-                          fmtNum={fmtNum}
-                          testId="repeat-range-count"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => { setRepeatOpen(false); setRangePasses(0); setRepeatsDone(0); playOrd(rangeStartOrd); }}
-                          className="text-xs font-semibold text-white bg-[#004f35] hover:bg-[#003527] rounded-lg py-1.5 transition-colors"
-                        >
-                          {t('library.audio.playRange')}
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                )}
-              </div>
-
-              <ReciterPicker value={reciter} onChange={setReciter} isArabic={isArabic} />
-            </div>
-            )}
-            </ErrorBoundary>
-
-            {/* The ping-pong pair: one plays while the other preloads the next verse.
-                The playback-state handlers — spinner, error line, auto-advance —
-                still listen to the ACTIVE element only, so a buffering preload never
-                touches what the reader sees. Readiness and failure are recorded for
-                BOTH: a prefetch that 502s has to be seen and retried, and a buffer
-                may only be swapped into once it has said it can play. */}
-            {[audioARef, audioBRef].map((ref, i) => (
-              <audio
-                key={i}
-                ref={ref}
-                preload="auto"
-                onEnded={handleEnded}
-                onPause={handleAudioPause}
-                onWaiting={(e) => { if (e.currentTarget === activeEl()) setAudioBuffering(true); }}
-                onPlaying={(e) => { if (e.currentTarget === activeEl()) { lastProgressRef.current = performance.now(); setAudioBuffering(false); setAudioError(false); } }}
-                onTimeUpdate={(e) => { if (e.currentTarget === activeEl()) lastProgressRef.current = performance.now(); }}
-                onLoadedData={(e) => markBufReady(e.currentTarget)}
-                onCanPlay={(e) => markBufReady(e.currentTarget)}
-                onCanPlayThrough={(e) => markBufReady(e.currentTarget)}
-                onError={handleAudioError}
-              />
-            ))}
           </div>
 
-          {/* ── Tafsir panel ───────────────────────
-              Below lg it is exactly what it was: a bottom sheet with a backdrop
-              on phones, an overlaying side panel on tablets. From lg it becomes
-              a COLUMN OF THE ROW instead of a `fixed` overlay, so the reader
-              column shrinks and the page — uniformly scaled inside its fixed
-              576×852 frame — simply renders smaller rather than being covered.
-              The sidebar hides itself to pay for that room (see showSidebar). */}
-          {tafsirOpen && (
-            <ErrorBoundary name="tafsir panel" fallback={({ reset }) => (
-              <div className="fixed bottom-24 inset-x-4 z-50 md:inset-x-auto md:end-6 md:w-96">
-                <RegionFallback className="shadow-lg" onRetry={reset} onDismiss={() => setTafsirOpen(false)} />
-              </div>
-            )}>
-              <TafsirPanel
-                verse={tafsirVerse}
-                panelVerseKey={panelVerseKey}
-                edition={tafsirEdition}
-                onEditionChange={setTafsirEdition}
-                dialog={tafsirDialog}
-                onClose={() => setTafsirOpen(false)}
-                isWide={isWide}
-                width={tafsirWidth}
-                onWidthCommit={commitTafsirWidth}
-                onWidthPreview={previewTafsirWidth}
-                stepOrd={panelStepOrd}
-                onStep={stepSelection}
-                playingOrd={playingOrd}
-                isPlaying={isPlaying}
-                onToggleVerseAudio={toggleVerseAudio}
-                verseRef={verseRef}
-                fmtNum={fmtNum}
-                isArabic={isArabic}
-                selectClassName={selectCls}
-              />
-            </ErrorBoundary>
+          {/* The reader's bar. Its boundary leaves the <audio> pair below alone: they
+              hold the playback, and its Retry redraws the controls around it. */}
+          {isWide && (
+            <div className="sticky bottom-3 z-20 mt-auto pt-3">
+              <ErrorBoundary name="audio player" fallback={barFailed}>{wideBar}</ErrorBoundary>
+            </div>
           )}
 
+          {/* The ping-pong pair: one plays while the other preloads the next verse.
+              The playback-state handlers — spinner, error line, auto-advance —
+              still listen to the ACTIVE element only, so a buffering preload never
+              touches what the reader sees. Readiness and failure are recorded for
+              BOTH: a prefetch that 502s has to be seen and retried, and a buffer
+              may only be swapped into once it has said it can play. */}
+          {[audioARef, audioBRef].map((ref, i) => (
+            <audio
+              key={i}
+              ref={ref}
+              preload="auto"
+              onEnded={handleEnded}
+              onPause={handleAudioPause}
+              onWaiting={(e) => { if (e.currentTarget === activeEl()) setAudioBuffering(true); }}
+              onPlaying={(e) => { if (e.currentTarget === activeEl()) { lastProgressRef.current = performance.now(); setAudioBuffering(false); setAudioError(false); } }}
+              onTimeUpdate={(e) => { if (e.currentTarget === activeEl()) lastProgressRef.current = performance.now(); }}
+              onLoadedData={(e) => markBufReady(e.currentTarget)}
+              onCanPlay={(e) => markBufReady(e.currentTarget)}
+              onCanPlayThrough={(e) => markBufReady(e.currentTarget)}
+              onError={handleAudioError}
+            />
+          ))}
         </div>
+
+        {/* ── Tafsir panel ───────────────────────
+            Below lg it is exactly what it was: a bottom sheet with a backdrop
+            on phones, an overlaying side panel on tablets. From lg it becomes
+            a COLUMN OF THE ROW instead of a `fixed` overlay, so the reader
+            column shrinks and the page — uniformly scaled inside its fixed
+            576×852 frame — simply renders smaller rather than being covered.
+            The sidebar hides itself to pay for that room (see showSidebar). */}
+        {tafsirOpen && (
+          <ErrorBoundary name="tafsir panel" fallback={({ reset }) => (
+            <div className="fixed bottom-24 inset-x-4 z-50 md:inset-x-auto md:end-6 md:w-96">
+              <RegionFallback className="shadow-lg" onRetry={reset} onDismiss={() => setTafsirOpen(false)} />
+            </div>
+          )}>
+            <TafsirPanel
+              verse={tafsirVerse}
+              panelVerseKey={panelVerseKey}
+              edition={tafsirEdition}
+              onEditionChange={setTafsirEdition}
+              dialog={tafsirDialog}
+              onClose={() => setTafsirOpen(false)}
+              isWide={isWide}
+              width={tafsirWidth}
+              onWidthCommit={commitTafsirWidth}
+              stepOrd={panelStepOrd}
+              onStep={stepSelection}
+              playingOrd={playingOrd}
+              isPlaying={isPlaying}
+              onToggleVerseAudio={toggleVerseAudio}
+              verseRef={verseRef}
+              fmtNum={fmtNum}
+              isArabic={isArabic}
+            />
+          </ErrorBoundary>
+        )}
+
+        {!isWide && <ErrorBoundary name="audio player" fallback={barFailed}>{compactBar}</ErrorBoundary>}
+
+        {/* Beside the pointer after a right-click (or Enter on the verse), on a
+            computer. The bar has the same actions the rest of the time. */}
+        {popoverUp && verseActions('popover', { style: { transform: `translate(${popoverPos.x}px, ${popoverPos.y}px)` }, ref: attachPopover })}
+
+        {/* The drawing tools hang under the page's pencil on a computer (on a phone they
+            are the bottom bar). Folding them does NOT stop drawing: the page keeps
+            taking strokes, and the pencil brings them back. */}
+        {drawMenuUp && (
+          <div
+            ref={drawMenuRef}
+            data-testid="draw-menu"
+            data-keeps-selection
+            style={{ top: drawMenuPos.top, left: drawMenuPos.left }}
+            className="fixed z-40 bg-surface rounded-2xl border border-line shadow-float p-2 flex flex-col gap-1.5 select-none"
+            onPointerDown={(e) => e.stopPropagation()}
+            onClick={(e) => e.stopPropagation()}
+          >
+            {drawTools}
+          </div>
+        )}
       </main>
 
-      {/* ── Note editor: same bottom-sheet (mobile) / side-panel (desktop) shell as tafsir ── */}
+      {/* Below lg: the panel, as sheets. */}
+      <Modal open={!isWide && sheet === 'goto'} onClose={closeSheet} title={t('library.search.goTo')}>
+        <div className="space-y-6">{goTo}{signInNudge}{bookmarkList}</div>
+      </Modal>
+      <Modal open={!isWide && sheet === 'audio'} onClose={closeSheet} title={t('library.audio.settings')}>
+        {audioSettings}
+      </Modal>
+      <Modal open={!isWide && sheet === 'tools'} onClose={closeSheet} title={t('library.tools.title')}>
+        <div className="space-y-5">
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-ui font-medium text-ink">{t('library.zoom.group')}</p>
+            <MushafZoomControl inline zoom={zoom} fmtNum={fmtNum} />
+          </div>
+          {signedIn && (
+            <>
+              <Switch label={t('library.annotations.showAll')} checked={annoVisible} onChange={setAnnoVisible} />
+              <Button variant="secondary" icon={FiEdit2} className="w-full" onClick={() => { closeSheet(); enterDraw(bookmarkTargetPage); }}>{t('library.draw.enter')}</Button>
+            </>
+          )}
+          {practice}
+          {marks}
+        </div>
+      </Modal>
+
+      {/* The note editor: a sheet on a phone, a panel at the window's edge otherwise,
+          like the tafsir's. */}
       {notePanel && (
         <>
+          <div data-dialog-keep className="md:hidden fixed inset-0 bg-black/50 z-50" onClick={closeNote} />
           <div
-            data-dialog-keep
-            className="md:hidden fixed inset-0 bg-black/40 backdrop-blur-sm z-40"
-            onClick={closeNote}
-          />
-          <div {...noteDialog.dialogProps} className="fixed z-50 bg-white dark:bg-gray-800 shadow-2xl border-[#dce2f3] dark:border-gray-700 flex flex-col
-                          bottom-0 inset-x-0 max-h-[78vh] rounded-t-3xl border-t
-                          md:bottom-0 md:top-0 md:inset-x-auto md:end-0 md:h-full md:max-h-full md:w-[420px] md:rounded-none md:border-s md:border-t-0">
-            <div className="px-5 py-4 border-b border-[#dce2f3] dark:border-gray-700 flex items-center justify-between gap-3">
-              <div className="flex items-center gap-1.5 min-w-0">
-                <FiMessageSquare className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" aria-hidden="true" />
-                <h2 id={noteDialog.titleId} className="text-sm font-bold text-[#003527] dark:text-gray-100 truncate">
-                  {notePanel.id ? t('library.annotations.editNote') : t('library.annotations.addNote')}
+            {...noteDialog.dialogProps}
+            data-keeps-selection
+            className="fixed z-50 bg-surface shadow-float flex flex-col
+ inset-x-0 bottom-0 max-h-[78dvh] rounded-t-3xl
+ md:inset-x-auto md:inset-y-0 md:end-0 md:w-[400px] md:max-h-none md:rounded-none md:border-s md:border-line"
+          >
+            <div className="flex items-start justify-between gap-2 ps-5 pe-3 pt-3 pb-2">
+              <div className="min-w-0 pt-1">
+                <h2 id={noteDialog.titleId} className="text-lg font-semibold text-ink">
+                  {t(notePanel.id ? 'library.annotations.editNote' : 'library.annotations.addNote')}
                 </h2>
+                <p className="text-sm text-muted">{ordLabel(ordOfKey(notePanel.verseKey))}</p>
               </div>
-              <Tooltip label={t('tooltips.close')}>
-                <button
-                  onClick={closeNote}
-                  aria-label={t('tooltips.close')}
-                  className="w-8 h-8 rounded-lg text-[#707974] dark:text-gray-400 flex items-center justify-center hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
-                >
-                  <FiX className="w-4 h-4" />
-                </button>
-              </Tooltip>
+              <IconButton icon={FiX} label={t('tooltips.close')} tooltip={null} onClick={closeNote} />
             </div>
-
-            <div className="flex-1 overflow-y-auto p-5 flex flex-col gap-4">
-              {(() => {
-                const [s, a] = notePanel.verseKey.split(':').map(Number);
-                return (
-                  <p className="text-xs font-semibold text-[#404944] dark:text-gray-300">
-                    {surahLabelFor(s)} · {t('library.verseLabel', { n: fmtNum(a) })}
-                  </p>
-                );
-              })()}
-              <div className="flex flex-col gap-1.5">
-                <textarea
-                  ref={noteTextareaRef}
-                  data-autofocus
-                  aria-label={t('library.annotations.noteLabel')}
-                  value={noteDraft}
-                  onChange={(e) => setNoteDraft(e.target.value)}
-                  maxLength={2000}
-                  rows={8}
-                  dir="auto"
-                  placeholder={t('library.annotations.notePlaceholder')}
-                  className="w-full rounded-xl border border-[#dce2f3] dark:border-gray-600 bg-white dark:bg-gray-700 px-3 py-2.5 text-sm text-[#1A1A1A] dark:text-gray-100 focus:outline-none focus:border-[#004f35] dark:focus:border-emerald-500 resize-none"
-                />
-                {/* Always in the DOM, so the hint is announced when it appears. */}
-                <p role="status" className="text-xs font-medium text-amber-800 dark:text-amber-300">
-                  {noteHint && noteDirty ? t('library.annotations.unsavedHint') : ''}
-                </p>
-              </div>
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[10px] text-[#9aa3a0] dark:text-gray-600">{fmtNum(noteDraft.length)} / {fmtNum(2000)}</span>
-                <div className="flex items-center gap-2">
-                  {notePanel.id && (
-                    <button
-                      onClick={deleteNote}
-                      disabled={savingNote}
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#ba1a1a] dark:text-red-400 border border-red-200 dark:border-red-900/50 px-3 py-2 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20 disabled:opacity-50 transition-colors"
-                    >
-                      <FiTrash2 className="w-3.5 h-3.5" /> {t('library.annotations.delete')}
-                    </button>
-                  )}
-                  <button
-                    onClick={saveNote}
-                    disabled={savingNote}
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-white bg-[#004f35] hover:bg-[#003527] px-4 py-2 rounded-lg disabled:opacity-50 transition-colors"
-                  >
-                    {t('library.annotations.save')}
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </>
-      )}
-
-      {/* Read a free-form text note (its icon was tapped outside draw mode). The
-          text never renders on the page itself — only here, read-only. */}
-      {readTextNote && (
-        <>
-          <div
-            data-dialog-keep
-            className="fixed inset-0 bg-black/40 backdrop-blur-sm z-40"
-            onClick={() => setReadTextNote(null)}
-          />
-          <div {...textNoteDialog.dialogProps} className="fixed z-50 bg-white dark:bg-gray-800 shadow-2xl border-[#dce2f3] dark:border-gray-700 flex flex-col
-                          bottom-0 inset-x-0 max-h-[78vh] rounded-t-3xl border-t
-                          md:bottom-auto md:top-1/2 md:-translate-y-1/2 md:inset-x-auto md:start-1/2 md:-translate-x-1/2 md:w-[420px] md:max-h-[70vh] md:rounded-2xl md:border">
-            <div className="px-5 py-4 border-b border-[#dce2f3] dark:border-gray-700 flex items-center justify-between gap-3">
-              <div className="flex items-center gap-1.5 min-w-0">
-                <FiMessageSquare className={`w-4 h-4 shrink-0 mushaf-text-note--${readTextNote.color}`} aria-hidden="true" />
-                <h2 id={textNoteDialog.titleId} className="text-sm font-bold text-[#003527] dark:text-gray-100 truncate">
-                  {t('library.draw.noteTitle')}
-                </h2>
-              </div>
-              <Tooltip label={t('tooltips.close')}>
-                <button
-                  onClick={() => setReadTextNote(null)}
-                  aria-label={t('tooltips.close')}
-                  className="w-8 h-8 rounded-lg text-[#707974] dark:text-gray-400 flex items-center justify-center hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
-                >
-                  <FiX className="w-4 h-4" />
-                </button>
-              </Tooltip>
-            </div>
-            <div className="flex-1 overflow-y-auto p-5">
-              <p dir="auto" className="text-sm leading-relaxed text-[#1A1A1A] dark:text-gray-100 whitespace-pre-wrap break-words">
-                {readTextNote.text}
+            <div className="overflow-y-auto px-5 pt-2 pb-[calc(1.25rem+env(safe-area-inset-bottom))]">
+              <textarea
+                ref={noteTextareaRef}
+                data-autofocus
+                aria-label={t('library.annotations.noteLabel')}
+                value={noteDraft}
+                onChange={(e) => setNoteDraft(e.target.value)}
+                maxLength={NOTE_MAX}
+                rows={7}
+                dir="auto"
+                placeholder={t('library.annotations.notePlaceholder')}
+                className={`${inputCls} h-auto! py-3 leading-relaxed resize-none`}
+              />
+              {/* Always in the DOM, so the hint is announced when it appears. */}
+              <p role="status" className="min-h-5 mt-1 text-caption text-review-ink">
+                {noteHint && noteDirty ? t('library.annotations.unsavedHint') : ''}
               </p>
+              <div className="mt-2 flex items-center gap-2">
+                {/* Only once the end is in sight. */}
+                <span className="grow text-caption text-muted tabular-nums">
+                  {noteDraft.length > NOTE_MAX * 0.9 ? `${fmtNum(noteDraft.length)} / ${fmtNum(NOTE_MAX)}` : ''}
+                </span>
+                {notePanel.id && <Button variant="dangerOutline" onClick={deleteNote} disabled={savingNote}>{t('library.annotations.delete')}</Button>}
+                <Button onClick={saveNote} disabled={savingNote}>{t('library.annotations.save')}</Button>
+              </div>
             </div>
           </div>
         </>
       )}
 
-      {/* Draw toolbar — a dropdown anchored under the active page's pencil button.
-          Collapsing it does NOT stop annotating: the collapsed chip keeps saying
-          which tool is live, the page keeps taking strokes, and the pencil (or a
-          click on the chip) brings the toolbar back. */}
-      {drawPage != null && drawMenuOpen && (
-        <div
-          ref={drawMenuRef}
-          data-testid="draw-menu"
-          data-keeps-selection
-          style={{ top: drawMenuPos.top, left: drawMenuPos.left }}
-          className="fixed z-40 bg-white dark:bg-gray-800 rounded-2xl border border-[#dce2f3] dark:border-gray-600 shadow-xl p-2 flex flex-col gap-1.5 select-none"
-          onPointerDown={(e) => e.stopPropagation()}
-          onClick={(e) => e.stopPropagation()}
-        >
-          {/* Tools row — each tooltip names both keys that pick it, the number is
-              badged on the button, and pressing or clicking the tool that is
-              already active stops annotating. The number stays a Western digit in
-              Arabic too (deliberately not fmtNum): it labels a KEYCAP, like the
-              Latin letter beside it, and Western digits are printed on the number
-              row of every Arabic keyboard — Arabic-Indic ones only on some.
-              The tools themselves sit left to right, 1 2 3 4, in BOTH languages
-              (dir="ltr" on their group only): they mirror the keyboard's number
-              row, which runs left to right on every layout. The tooltips are
-              portalled, so their Arabic text keeps the page's RTL. */}
-          <div className="flex items-center gap-1">
-            <div dir="ltr" className="flex items-center gap-1">
-              {DRAW_TOOLS.map((tl) => {
-                const ToolIcon = tl.icon;
-                const isActive = drawTool === tl.k;
-                const label = t('library.draw.toolKeys', { tool: t(tl.labelKey), num: tl.num, key: tl.key.toUpperCase() });
-                return (
-                  <Tooltip key={tl.k} label={isActive ? `${label} — ${t('library.draw.hideTools')}` : label}>
-                    <button
-                      type="button"
-                      onClick={() => selectTool(tl.k)}
-                      aria-label={label}
-                      aria-keyshortcuts={`${tl.num} ${tl.key.toUpperCase()}`}
-                      aria-pressed={isActive}
-                      className={`relative w-9 h-9 rounded-xl flex items-center justify-center transition-colors ${
-                        isActive ? 'bg-[#004f35] text-white' : 'text-[#404944] dark:text-gray-300 hover:bg-[#f0f4ff] dark:hover:bg-gray-700'
-                      }`}
-                    >
-                      <ToolIcon className="w-4 h-4" />
-                      <span
-                        aria-hidden="true"
-                        data-testid="draw-tool-num"
-                        className={`absolute bottom-0.5 end-1 text-[9px] font-semibold leading-none tabular-nums ${
-                          isActive ? 'text-white/80' : 'text-[#707974] dark:text-gray-400'
-                        }`}
-                      >
-                        {tl.num}
-                      </span>
-                    </button>
-                  </Tooltip>
-                );
-              })}
-            </div>
-            <InfoHint text={t('hints.drawTools')} label={t('library.draw.enter')} />
-          </div>
-          {/* Colours row (hidden for the eraser) */}
-          {drawTool !== 'eraser' && (
-            <div className="flex items-center gap-2 px-1 py-0.5">
-              {DRAW_COLORS.map(({ key, cls, labelKey }) => (
-                <Tooltip key={key} label={drawColor === key ? `${t(labelKey)} — ${t('library.draw.hideTools')}` : t(labelKey)}>
-                  <button
-                    type="button"
-                    onClick={() => selectColor(key)}
-                    aria-label={t(labelKey)}
-                    aria-pressed={drawColor === key}
-                    className={`w-6 h-6 rounded-full transition-transform ${cls} ${
-                      drawColor === key
-                        ? 'ring-2 ring-offset-1 ring-[#004f35] dark:ring-emerald-400 dark:ring-offset-gray-800 scale-110'
-                        : 'ring-1 ring-black/10 dark:ring-white/25 hover:scale-110'
-                    }`}
-                  />
-                </Tooltip>
-              ))}
-            </div>
-          )}
-          {/* Actions row */}
-          <div className="flex items-center gap-1 border-t border-[#dce2f3] dark:border-gray-700 pt-1.5">
-            <Tooltip label={t('library.draw.undo')}>
-              <button type="button" onClick={() => runHistory('undo')} disabled={historyRef.current.undo.length === 0} aria-label={t('library.draw.undo')}
-                className="w-9 h-9 rounded-xl flex items-center justify-center text-[#404944] dark:text-gray-300 hover:bg-[#f0f4ff] dark:hover:bg-gray-700 disabled:opacity-40 transition-colors">
-                <FiRotateCcw className="w-4 h-4" />
-              </button>
-            </Tooltip>
-            <Tooltip label={t('library.draw.redo')}>
-              <button type="button" onClick={() => runHistory('redo')} disabled={historyRef.current.redo.length === 0} aria-label={t('library.draw.redo')}
-                className="w-9 h-9 rounded-xl flex items-center justify-center text-[#404944] dark:text-gray-300 hover:bg-[#f0f4ff] dark:hover:bg-gray-700 disabled:opacity-40 transition-colors">
-                <FiRotateCw className="w-4 h-4" />
-              </button>
-            </Tooltip>
-            <Tooltip label={t('library.draw.clear')}>
-              <button type="button" onClick={() => setClearConfirm(true)} disabled={(drawStrokesByPage[targetDrawPage()] ?? []).length === 0} aria-label={t('library.draw.clear')}
-                className="w-9 h-9 rounded-xl flex items-center justify-center text-[#ba1a1a] dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 disabled:opacity-40 transition-colors">
-                <FiTrash2 className="w-4 h-4" />
-              </button>
-            </Tooltip>
-            <span className="flex-1" />
-            <Tooltip label={t('library.draw.done')}>
-              <button type="button" onClick={exitDraw} aria-label={t('library.draw.done')}
-                className="h-9 px-3 rounded-xl flex items-center justify-center gap-1.5 bg-[#004f35] text-white hover:bg-[#003527] transition-colors text-xs font-semibold">
-                <FiCheck className="w-4 h-4" /> {t('library.draw.done')}
-              </button>
-            </Tooltip>
-          </div>
-        </div>
-      )}
+      {/* A free-form text note, read (its icon was tapped outside drawing). Its text
+          never shows on the page itself, only here. */}
+      <Modal open={readTextNote != null} onClose={() => setReadTextNote(null)} title={t('library.draw.noteTitle')}>
+        <p dir="auto" className="text-ui leading-relaxed text-ink whitespace-pre-wrap break-words">{readTextNote?.text}</p>
+      </Modal>
 
       {/* Confirm changing a bookmark's page (a replace when an unnamed one would
           land on another unnamed one), or removing a bookmark */}
-      <ConfirmModal {...bookmarkConfirmProps} />
+      <ConfirmModal {...bm.confirmProps} />
 
       {/* Confirm before wiping a page's ink */}
       <ConfirmModal
@@ -6536,8 +5197,6 @@ export default function Library() {
         </Suspense>
         </ErrorBoundary>
       )}
-
-      <Footer />
     </div>
   );
 }

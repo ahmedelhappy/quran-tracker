@@ -246,7 +246,7 @@ export const TAFSIR_EDITIONS = [
   { id: 'baghawi',   source: 'ayah', slug: 'ar-tafsir-al-baghawi',      nameAr: 'تفسير البغوي',      nameEn: 'Tafsir Al-Baghawi' },
   { id: 'qurtubi',   source: 'ayah', slug: 'ar-tafseer-al-qurtubi',     nameAr: 'تفسير القرطبي',     nameEn: 'Tafsir Al-Qurtubi' },
   { id: 'tabari',    source: 'ayah', slug: 'ar-tafsir-al-tabari',       nameAr: 'تفسير الطبري',      nameEn: 'Tafsir At-Tabari' },
-  { id: 'irab',      source: 'ayah', slug: 'al-i-rab-al-muyassar',      nameAr: 'الإعراب الميسّر',   nameEn: "I'rab (grammar) — Al-Muyassar", kind: 'irab' },
+  { id: 'irab',      source: 'ayah', slug: 'al-i-rab-al-muyassar',      nameAr: 'الإعراب الميسّر',   nameEn: 'Al-I‘rab Al-Muyassar (grammar)', kind: 'irab' },
 ];
 
 // Every fetch below is bounded (fetchJSON's deadline) and caches only a result it

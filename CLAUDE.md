@@ -146,12 +146,20 @@ After login, if `user.onboardingComplete === false`, the app redirects to `/onbo
 
 **Shared pieces worth knowing**: `utils/safeStorage.js` (every localStorage key goes through its registry), `hooks/useDialog.js` (focus, trap, Escape, inert background for every modal and sheet), `utils/shortcutKeys.js` (shortcut matching by `e.code` or `e.key`, and the switch that turns single-key shortcuts off), `hooks/usePageTitle.js` + `client/siteMeta.js` (titles and share cards), self-hosted UI fonts (`src/fonts.css`), recharts loaded only with the charts, security headers and a report-only CSP in `client/vercel.json` (its `connect-src`/`media-src` name the API and the Quran and audio hosts — update it when either changes).
 
+**How the interface is built** (the reasons are in `docs/UI_UX_AUDIT_2026-12.md`):
+- **Colours are names** in `src/index.css` (`text-ink`, `bg-surface`, `border-line`, `brand`, `review`, `danger`…), measured for contrast in both themes. No raw palette classes, no `dark:` twins for a colour. Text sizes are rem: `text-ui` 15 px, `text-caption` 13 px, and Tailwind's own; nothing under 12 px.
+- **Shared parts** in `components/ui/` (`PageShell`, `Card`, `Button`, `IconButton`, `Segmented`, `Modal`, `Field`, `Disclosure`, `ChoiceList`, `NumberInput`…): use one before writing another. One primary button per card or bar. Every control is at least 24 px, 44 px under a finger (`pointer-coarse:`).
+- **Plan questions** (`components/plan/`) are the same parts in Onboarding and Settings. Each Settings tab is a file in `components/settings/`, each Progress card one in `components/progress/`.
+- **The reader** (`components/reader/`): the page gets the window; one bar at the bottom shows one set of controls at a time (recitation, a selected verse, drawing, a self-test); the tools are a side panel from `lg` up and two sheets ("Go to", "Tools") below it. `Library.jsx` owns the state and passes it to both.
+- **Navigation** (`components/NewPage.jsx`): a new path starts at the top with focus on its heading, Back returns to the same place (`hooks/useKeptState.js` for how the page was being looked at).
+- **Words**: short and plain, one name for one thing in both languages (verse, not ayah; rest day; public name; Undo), no em dashes, hints behind the small "i" rather than on the page.
+
 **Pages**:
-- `Dashboard.jsx` — daily new memorization + review tasks, streak, week plan, timer and to-do
-- `Progress.jsx` — 30-Juz map, per-page grid, Surah breakdown, charts and milestone badges
-- `Library.jsx` — the 604-page mushaf reader: per-ayah audio (many reciters, repeat), tafsir (`components/TafsirPanel.jsx`), bookmarks (`hooks/useBookmarks.js`), highlights/notes/hard flags/free ink, verse search, a guided memorize mode with self-tests
+- `Dashboard.jsx` — today's new pages and reviews first; beside them progress, the timer and the to-do; "This week"
+- `Progress.jsx` — pages memorized and the projected finish, the map (Juz, surah or page), new pages day by day, badges
+- `Library.jsx` — the 604-page mushaf reader: per-verse audio (many reciters, repeat), tafsir (`components/TafsirPanel.jsx`), bookmarks (`hooks/useBookmarks.js`), highlights/notes/hard flags/free ink, verse search, self-tests
 - `Onboarding.jsx` — choose what is memorized (`components/MemorizedUnitPicker.jsx`, shared with the Settings progress editor) and the plan
-- `Settings.jsx` — profile, plan (goal, review intensity, rest days), memorized progress, password, community, shortcuts
+- `Settings.jsx` — three tabs: Plan (`?tab=memorization`), Profile (`?tab=profile`), Preferences (`?tab=appearance`)
 - `Leaderboard.jsx`, `About.jsx`, `Landing.jsx`, `Login.jsx`, `Register.jsx`, `ForgotPassword.jsx`, `ResetPassword.jsx`
 
 ## Key API Endpoints

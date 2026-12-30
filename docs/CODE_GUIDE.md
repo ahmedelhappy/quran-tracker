@@ -550,12 +550,15 @@ Two small wrappers enforce the onboarding flow: `DashboardWrapper` sends users t
 users to `/dashboard`. A `useEffect` also sets `document.dir` to `rtl` when the language is
 Arabic — that's what makes the whole UI mirror for Arabic.
 
-`ScrollToTop`, rendered once inside the router, scrolls the window back to the top whenever
-the **path** changes. A single-page app doesn't do that on its own: the browser only resets
-scroll on a real page load, so without it `/progress` scrolled halfway down would open
-`/dashboard` halfway down too. It deliberately watches `pathname` and not the query string —
-the Library turns pages by changing `?page=`, and jumping to the top on every turn would
-fight the reader.
+[`NewPage`](../client/src/components/NewPage.jsx), rendered once inside the router, does what
+a browser does on a real page load and a single-page app has to do for itself: a new
+**path** starts at the top, focus goes to the new page's heading (the link that was pressed
+is gone, and a screen reader would otherwise be left at the top of the document without a
+word), and Back returns to where the page was left, once it is long enough again. It
+deliberately watches `pathname` and not the query string — the Library turns pages by
+changing `?page=`, and jumping to the top on every turn would fight the reader. How a page
+was being looked at (a list unfolded, a tab) survives Back too, through
+[`useKeptState`](../client/src/hooks/useKeptState.js): `useState` kept per history entry.
 
 ### Auth state — [../client/src/context/AuthContext.jsx](../client/src/context/AuthContext.jsx)
 
@@ -595,50 +598,42 @@ This is the canonical "fetch then render" pattern:
    setJuzData(juzRes.data.data);
    ```
    `Promise.all` means both load together rather than one-after-the-other (faster — relevant
-   to the < 3s performance requirement). While `loading` is true the page shows skeleton
-   placeholders (the `Sk` component); on failure it reports the error (`reportLoadFailure`)
+   to the < 3s performance requirement). While `loading` is true the page shows skeletons in
+   the shape of what is coming; on failure it reports the error (`reportLoadFailure`)
    and shows an error with Retry in place of the tasks. After a successful load it sends the
    streak check-in (`POST /api/progress/checkin`, §4).
 
-2. **Render from state.** The returned `data` drives everything: the stats "bento" cards
-   (streak chip, **current-Juz ring**, memorized-pages stat), and the **Today / This Week**
-   tabs. New pages and review pages render as `TaskCard`s; recent-review pages get a "recent"
-   badge.
+2. **Render from state.** The returned `data` drives everything. The plan comes first: a
+   card with "3 of 21 done" and a bar, then the new pages and the reviews, one
+   [`TaskRow`](../client/src/components/dashboard/TaskRow.jsx) each. What is not today's
+   work sits beside it (under it on a phone): progress, the session timer and the to-do,
+   the last two folding cards that open the way they were left on this device.
 
-3. **Acting on a task — optimistic UI.** When the user taps "mark complete":
+3. **Acting on a task — optimistic UI.** When the user presses the round check of a row:
    ```js
    await progressAPI.markComplete({ pageNumber, type });
    setCompletedKeys(prev => new Set(prev).add(`${type}-${pageNumber}`));
    ```
    Instead of re-fetching the whole list, the page records the completed key locally and the
-   card immediately flips to a "Done" state with an **Undo** option (which calls the
-   `/uncomplete` endpoint). This keeps the UI feeling instant. `markingKeys` disables a
-   button mid-request so a double-tap can't double-submit.
+   row's check fills in; pressing it again undoes it (the `/uncomplete` endpoint). This keeps
+   the UI feeling instant. `markingKeys` disables a row mid-request so a double-tap can't
+   double-submit. "Mark all" sends the reviews four at a time and answers with one toast,
+   whose Undo takes all of them back.
 
 Every page follows this rhythm: call a function from
 [../client/src/services/api.js](../client/src/services/api.js), store the JSON in state,
 render from state, and mutate through small POST/PUT calls.
 
-**Two stat-card details worth knowing, since they changed from a simpler first version:**
+**Two things on it worth knowing:**
 
-- **Current-Juz ring**, not a 30-Juz fraction. `Dashboard.jsx` finds the first incomplete
-  Juz from `juzData` (`juzData.find(j => !j.isComplete)`) and shows *that* Juz's own
-  completion ring + number, with a tooltip naming it (`dashboard.currentJuzTooltip`). When
-  all 30 are done it shows `30 / 30`. This reads more usefully day-to-day than a single
-  blended "X% of the Quran" ring, which told the user little about *what to work on next*.
-- **Memorized-pages stat** (`stats.totalMemorized / 604`) is labeled plainly as "Memorized
-  pages" rather than an ambiguous "Pages to Hifz" — a small wording fix after user-testing
-  found the original label was read as a countdown rather than a running total.
+- **One Juz, not a blended percentage.** The progress card shows the pages memorized out of
+  604 and the Juz nearest to being finished ("Juz 6 is 93% done"). That says what to work on
+  next, which "21% of the Quran" does not.
+- **Two short groups of reviews.** "Recently memorized" and "From your earlier pages" are the
+  server's recent and cycle buckets (§4) under a small heading each, instead of a "Recent"
+  badge on every row. Past the first few the list folds behind "Show all 19 pages".
 
-**The review column is a single unified list.** Recent-review and cycle-review pages are
-merged into one `allReviewPages` array (recent pages tagged `isRecent: true`) and rendered
-as one scrollable list with a small "Recent" badge distinguishing the two — there is no
-separate recent/cycle split in the UI, even though the server still computes them as two
-buckets (§4). This was a deliberate simplification: two visually separate review sections
-asked new users to understand the recent/cycle distinction before they'd done a single
-review.
-
-**The dashboard also drives the first-run tour and the memorize-method modal** — covered in
+**The dashboard also drives the first-run tour** — covered in
 [§7](#7-onboarding--in-app-guidance) rather than here, since the same pattern (driver.js +
 a localStorage flag) is shared with the Library page.
 
@@ -648,8 +643,8 @@ a localStorage flag) is shared with the Library page.
 
 There is exactly **one reading mode** — an earlier version had a separate "memorize mode"
 toggled by `?mode=memorize`, but the self-test and method checklist it gated are useful on
-every visit, not just a dedicated session, so they were merged into the normal reader's
-sidebar. If you land on an old bookmarked `?mode=memorize` link, it still works: nothing in
+every visit, not just a dedicated session, so they were merged into the normal reader. If
+you land on an old bookmarked `?mode=memorize` link, it still works: nothing in
 the code reads that param anymore, and `goToPage` rebuilds the URL's `page` param from
 scratch on the very next navigation, so the stale `mode` value quietly disappears.
 
@@ -695,14 +690,32 @@ delayed 150ms so a quick one never flashes. Both caches are bounded: 40 shaped p
 decoded and 12 registered faces, the farthest from the reader evicted first.
 
 [../client/src/pages/Library.jsx](../client/src/pages/Library.jsx) is the mushaf reader
-(§9 covers where the Arabic text comes from). Its sidebar is a single flat sequence, in
-on-screen order: page navigation, self-test, the method checklist, jump to Juz, jump to
-Surah, bookmarks, then the pages-memorized stat. Nothing in it is conditional on a mode.
+(§9 covers where the Arabic text comes from).
+
+### The layout: the page, and one bar
+
+The page is what the reader came for, so it gets the window and everything else waits:
+
+- **One bar at the bottom** ([reader/ReaderBar.jsx](../client/src/components/reader/ReaderBar.jsx)),
+  and only one set of controls in it at a time. `Library` decides which: a selected verse's
+  actions ([VerseActions.jsx](../client/src/components/reader/VerseActions.jsx)), the drawing
+  tools ([DrawTools.jsx](../client/src/components/reader/DrawTools.jsx)), the self-test's or
+  the mark-verses hint, or else the recitation.
+- **From `lg` up** (`isWide`), a side panel stands beside the page (`S` hides it): the way
+  around and the bookmarks, test yourself and the memorization steps, the timer and the
+  to-do, notes and highlights. The tafsir docks on the other side.
+- **Below that** the same parts come up as sheets: the bar's page button opens "Go to", its
+  last button "Tools". A line under the page's frame carries what belongs to that page
+  ([PageFurniture.jsx](../client/src/components/reader/PageFurniture.jsx)): memorized, the
+  page number, hard.
+
+The parts take their data and callbacks from `Library`, which still owns the state; that is
+why the panel and the sheets can show the same component without the two drifting apart.
 
 ### The self-test (active recall)
 
-A three-way segmented control sets `selfTest` to `'off' | 'hide' | 'cover'`, always visible
-in the sidebar (`data-tour="lib-test"`) — `'hide'` blurs everything and reveals a verse only
+A three-way segmented control ("Test yourself", in the panel or the Tools sheet) sets
+`selfTest` to `'off' | 'hide' | 'cover'` — `'hide'` blurs everything and reveals a verse only
 when tapped; `'cover'` keeps the text visible but blurs a small window under the
 cursor/finger as you hover, so you can drill a page without ever fully hiding it. The active
 style derives the page's conceal behaviour:
@@ -716,7 +729,7 @@ number. Tapping a verse (`revealVerse`) advances the watermark to the verse's la
 tapping an already-revealed verse a second time (`hideVerse`) winds the watermark back to
 just before it, hiding it and everything after. Dragging across words in `'cover'` mode
 calls `revealThrough` continuously, advancing the watermark to the furthest word the
-peek-window has touched — so releasing mid-drag never re-hides what was just shown. "Reveal
+peek-window has touched — so releasing mid-drag never re-hides what was just shown. "Show
 all" / "Hide all" (`revealAllVisible` / `hideAllVerses`) push every visible page's watermark
 to its last word or reset it to `-1` in one step. Concealed words are **blurred, not
 hidden** — the line shape stays visible as a positional memory cue, which is closer to how a
@@ -727,29 +740,32 @@ cognitive-science complement to the spaced-repetition scheduling in §4.
 
 ### The method checklist
 
-Collapsed by default (`methodOpen` starts `false`), this is a collapsible list of the same 7
-memorization steps used in `HowToMemorizeModal` (§7), reused here as
-`t('howTo.steps', { returnObjects: true })` so the two surfaces never drift out of sync.
-Checking a step (`toggleStep`) just toggles an index into a local `checkedSteps` `Set` — it
-is **ephemeral, not persisted**: there's no server field for "did the user follow step 3." It
-exists purely to give the user something to tick off page by page, not as data the app
-tracks or scores. A "full guide" link reopens `HowToMemorizeModal` for the complete text.
+Folded by default, this is a list of the same 7 memorization steps used in
+`HowToMemorizeModal` (§7), reused here as `t('howTo.steps', { returnObjects: true })` so the
+two surfaces never drift out of sync. Checking a step (`toggleStep`) just toggles an index
+into a local `checkedSteps` `Set` — it is **ephemeral, not persisted**: there's no server
+field for "did the user follow step 3." It exists purely to give the user something to tick
+off page by page, not as data the app tracks or scores. A "full guide" link reopens
+`HowToMemorizeModal` for the complete text.
 
 ### Marking a page memorized
 
-The **only** memorized indicator is a small tick button in each page card's footer
-(`data-tour="lib-mark"`) — there's no separate badge or banner elsewhere on the page. It
+The **only** memorized indicator is the button under each page (`data-tour="lib-mark"`),
+which says its state in words: "Mark memorized", "Memorized", or "60% memorized" — there's
+no separate badge or banner elsewhere on the page. On a partly memorized page it completes
+the page; it used to count that press as taking the page out, and the progress was lost. It
 calls `markPageMemorized`/`unmarkPageMemorized`, which optimistically flip a local
 `memorizedPages` Set, then call `progressAPI.markComplete` (adding) or
 `progressAPI.changeMemorized({ remove: [page] })` (removing just that page —
 `PATCH /api/progress/memorized`; it used to send the whole local set as a replace, which
-deleted any page this tab didn't know about), rolling back on failure. The ticks stay
-disabled until the reader's progress has loaded. In two-page view each half of the
-spread has its own tick, so either page can be marked independently.
+deleted any page this tab didn't know about), rolling back on failure. Both answer with a
+toast, and taking a page out has Undo in it. The buttons stay disabled until the reader's
+progress has loaded. In two-page view each half of the spread has its own, so either page
+can be marked independently.
 
 ### Two-page view and navigation
 
-(Focus mode is gone — removed on purpose; the sidebar has its own show/hide toggle and the
+(Focus mode is gone — removed on purpose; the panel has its own show/hide button and the
 `S` key.) **View** (`single`/`double`, persisted to `localStorage['mushafView']`) switches to a two-page spread on wide screens
 (`twoPage = view === 'double' && isWide`), snapping to an odd anchor page so the spread
 always pairs correctly. Every page-change path funnels through one function, `goToPage`,
@@ -760,12 +776,13 @@ floating edge-arrows (`mushaf-edge-zone--next`/`--prev`), touch swipe
 (`onTouchStart`/`onTouchEnd`), jump-to-Juz/Surah, bookmarks, and the page scrubber below.
 
 The **page scrubber** ([PageScrubber.jsx](../client/src/components/PageScrubber.jsx)) is a
-full-width `<input type="range">` above the audio bar for jumping around without typing. The
+`<input type="range">` under the page number (in the panel, or in "Go to") for jumping around
+without typing. The
 mushaf is a right-to-left book regardless of UI language, so the track always reads page 1 at
 the right end and 604 at the left; rather than fight the browser's own RTL mirroring of a
 range input's native sides, the component pins `dir="ltr"` on the input and inverts the
 *value* mapping instead (`page = 605 - sliderValue`), so the visual orientation is identical
-in both UI languages. Small ticks mark the 30 Juz start pages. Dragging only updates a local
+in both UI languages. A small tick marks every fifth Juz. Dragging only updates a local
 preview and a floating bubble (page number + Juz, Arabic-Indic digits in AR) — the mushaf
 itself doesn't navigate, and so doesn't reload, until release (`onPointerUp`/
 `onPointerCancel`), at which point `goToPage` is called once, which already handles the
@@ -775,7 +792,7 @@ two-page snap.
 
 By default the page **fits the window** (a settled decision). Zoom is the opt-in
 escape from that: Ctrl+wheel or a trackpad pinch *with the pointer over the page*,
-or the magnifier in the audio bar (the only way on touch screens). The same gesture
+or the magnifier in the bottom bar (on a phone, "Page zoom" in Tools). The same gesture
 anywhere else is left to the browser, and Ctrl +/−/0 are never touched.
 
 The interesting part is **how** it scales. The page's size comes from a CSS cap
@@ -803,7 +820,7 @@ self-test, verse selection, drag-select ranges, repeat and zoom are all client-s
 public-API features, so they work for anyone. Everything else — the memorized tick, the
 page's hard flag, the pencil and the annotations eye, mark-verses, bookmarks, the
 annotation navigator, the hard list — is hidden behind `signedIn`, replaced by a single
-"Sign in to track your progress" nudge.
+"Log in to track your progress" card.
 
 Hiding the controls is only half of it: the loaders (`refreshMemorizedPages`,
 `loadAnnotationsForPages`, `loadHardList`, `loadSummary`) return early without an
@@ -820,8 +837,9 @@ in [hooks/useBookmarks.js](../client/src/hooks/useBookmarks.js): the list and it
 reply that isn't a list counts as a failed load, with Retry; an entry that can't be drawn is
 left out and reported), add with an optional label, rename inline, move to the page being
 read (with a confirm, or a replace when an unnamed bookmark lands on another), remove (with
-a confirm) — each optimistic, rolled back on failure, with Restore in the toast. The Library
-only renders the sidebar list and passes in the page an add or a move acts on.
+a confirm) — each optimistic, rolled back on failure, with Undo in the toast. The list
+([reader/Bookmarks.jsx](../client/src/components/reader/Bookmarks.jsx)) shows only names and
+pages until "Edit" is pressed.
 
 ### Tafsir panel
 
@@ -837,12 +855,11 @@ the saved width ([tafsirWidth.js](../client/src/components/tafsirWidth.js)).
 
 The Library is one large component, so it matters what re-renders it. Pointer moves and
 scrolls must not: the hover tint lives in `MushafPage` and only changes state when the
-verse under the pointer does; a range drag sets the band only when one of its ends moves;
-dragged elements (`hooks/useDraggable.js`) are moved by a direct style write and committed
-to state on release; a tafsir resize re-renders only the panel; the draw menu listens to
-scrolls only while it's open; and the toast context's value never changes. Measured on the
-built app at 4× CPU throttling, a 60-move range drag went from 63 Library renders to 11, a
-popover drag from 66 to 7, a tafsir resize from 67 to 5.
+verse under the pointer does; a range drag sets the band only when one of its ends moves; a
+tafsir resize re-renders only the panel; the draw menu listens to scrolls only while it's
+open; and the toast context's value never changes. Measured on the built app at 4× CPU
+throttling, a 60-move range drag went from 63 Library renders to 11, a tafsir resize from 67
+to 5.
 
 ---
 
@@ -851,8 +868,8 @@ popover drag from 66 to 7, a tafsir resize from 67 to 5.
 New users don't read documentation — they need *contextual* nudges at the moment a feature
 becomes relevant. This app layers three guidance mechanisms on top of the existing pages
 rather than a separate "tutorial mode": guided **tours** (driver.js), an instructional
-**modal** (the 7-step method), and lightweight **tooltips/hints**. All three are gated so
-they show *once*.
+**modal** (the 7-step method), and lightweight **tooltips/hints**. Only the tours start by
+themselves, once each; the rest waits to be asked for.
 
 ### The tours — driver.js
 
@@ -861,28 +878,23 @@ cut-out "spotlight" around one DOM element at a time, plus a popover with title/
 and Next/Back/Close buttons — i.e. it does the overlay math, scroll-into-view, Esc-to-close,
 and click-outside-to-skip for you, so the app only supplies *which elements* and *what text*.
 
-Two tour builders, both following the same shape:
+The setup both tours share is in [tour.js](../client/src/components/tour.js) (`startTour`):
+the overlay's colour per theme, keeping the target in the middle of the window, the names a
+screen reader needs ([tourAria.js](../client/src/components/tourAria.js)), and focus on Next
+so Enter walks on. The two files beside it only hold the steps, four short ones each:
 
-- [dashboardTour.js](../client/src/components/dashboardTour.js) — `startDashboardTour({ t, onDone })`
-  walks 5 dashboard regions (new-memorization column, listen button, review column, streak
-  chip, settings link), each targeted by a stable `data-tour="…"` attribute, e.g.
-  `[data-tour="new-mem"]` in [Dashboard.jsx](../client/src/pages/Dashboard.jsx). Steps
-  whose target isn't currently in the DOM (the new-memorization column doesn't exist for a
-  Hafiz; the Settings link is desktop-only) are filtered out *before* the tour starts, so it
-  never spotlights an empty space.
-- [libraryTour.js](../client/src/components/libraryTour.js) — two entry points for the
-  Library page: `startLibraryTour` (first visit to the reader, 5 steps covering navigation,
-  self-test, listening, tapping a verse, and the per-page mark tick — there's no separate
-  mode to tour anymore) and `startVerseActionsCoachmark` (a single one-time highlight on the
-  verse popover's Play/Tafsir buttons — `showButtons: ['next', 'close']`, no Back, since it's
-  a hint, not a walkthrough). Steps additionally check the target is *laid out*
-  (`el.getClientRects().length > 0`), so a control hidden at the current viewport width
-  (e.g. a mobile-collapsed control) is skipped too.
+- [dashboardTour.js](../client/src/components/dashboardTour.js) — `startDashboardTour({ t, onDone })`:
+  today's new pages, the reviews, the streak, and where the plan is changed.
+- [libraryTour.js](../client/src/components/libraryTour.js) — `startLibraryTour({ t, compact, onDone })`:
+  finding a page, what a verse can do, marking the page, and the recitation bar (or, on a
+  phone, `compact`, the Tools button).
 
-Both builders read the current theme (`document.documentElement.classList.contains('dark')`)
-to pick a more opaque overlay in dark mode, and apply a shared `.qt-tour` CSS class
-(in [index.css](../client/src/index.css)) so the popover matches the app's emerald palette
-and mirrors correctly under `dir="rtl"`.
+Each step names its target with a stable `data-tour="…"` attribute, e.g.
+`[data-tour="new-mem"]` in [Dashboard.jsx](../client/src/pages/Dashboard.jsx). A step whose
+target isn't there or isn't *laid out* (`el.getClientRects().length > 0`) is left out before
+the tour starts, so it never spotlights an empty space: a Hafiz has no new pages, a phone
+has no side panel. The `.qt-tour` rules in [index.css](../client/src/index.css) dress the
+popover like the app and mirror it under `dir="rtl"`.
 
 ### The gating: each tour fires once, ever
 
@@ -891,36 +903,30 @@ Every tour is gated by its own `localStorage` flag, checked before launching and
 
 | Flag | Set when | Triggers |
 |---|---|---|
-| `seenDashboardTour` | dashboard tour finishes/closes | first dashboard visit, or `?tour=1` to force it |
-| `seenMemorizeGuide` | the How-To modal auto-opens once | chained right after the dashboard tour (or immediately if there's nothing to spotlight) |
-| `seenLibraryTour` | library reader tour finishes | first visit to `/library` |
-| `seenVerseActionsHint` | the coachmark is shown/dismissed | first time the verse popover appears, only if no tour is currently running |
+| `seenDashboardTour` | the dashboard tour is finished or closed | the first dashboard visit, or `?tour=1` (Settings → Preferences) |
+| `seenLibraryTour` | the reader's tour is finished or closed | the first visit to `/library`, or `?tour=1` |
+| `seenVerseTapCue` | the "tap a verse" line above the page has gone | until a verse has been tapped once |
 
-In [Dashboard.jsx](../client/src/pages/Dashboard.jsx) (the tour effect), this chaining is explicit: the
-dashboard tour's `onDone` calls `showGuideOnce()`, which only opens
-`HowToMemorizeModal` if `seenMemorizeGuide` isn't set yet — so a brand-new user sees the tour,
-then (once) the how-to guide, in sequence, while a returning user sees neither. A
-`tourTimeoutRef` delays the check by 350ms so the tour doesn't fight the dashboard's own
-data-loading skeleton state. A ref-guarded effect destroys an in-flight tour only on real
-unmount (navigating away), not on every re-render.
+The tour waits 350 ms after the plan has loaded, so it doesn't fight the skeletons. A
+ref-guarded effect destroys an in-flight tour only on real unmount (navigating away), not on
+every re-render.
 
 ### `HowToMemorizeModal` — the 7-step method
 
-[HowToMemorizeModal.jsx](../client/src/components/HowToMemorizeModal.jsx) is a portal-rendered
-modal (`createPortal(..., document.body)`) teaching a recommended 7-step method for
-memorizing one page (read the steps from `t('howTo.steps')` so they stay bilingual). It's
-reused in three places: the one-time auto-open after the dashboard tour, an opt-in "Full
-guide" link from the Library's method checklist (§6), and presumably a help trigger
-elsewhere on Settings — one component, three entry points, so the method text only has to be
-written once.
+[HowToMemorizeModal.jsx](../client/src/components/HowToMemorizeModal.jsx) teaches a
+recommended 7-step method for memorizing one page (the steps come from `t('howTo.steps')`, so
+they stay bilingual). It never opens by itself: "Full guide" in the reader's memorization
+steps (§6), the button in Settings → Preferences and "How to memorize" above the dashboard's
+plan all open this one component, so the method text is written once.
 
 ### Tooltip & InfoHint — the lightweight layer
 
 Two small always-available components round out the guidance, used throughout (not gated by
 localStorage — they're on-demand, not one-time):
-- [Tooltip.jsx](../client/src/components/Tooltip.jsx) — wraps an icon-only button and always
-  applies an `aria-label`, so icon buttons (listen, undo, mark-all) are both visually
-  labeled on hover *and* properly named for screen readers.
+- [Tooltip.jsx](../client/src/components/Tooltip.jsx) — names an icon-only button on hover
+  and on keyboard focus. The button carries the same words as its `aria-label`, so the bubble
+  itself is hidden from screen readers. It waits 400 ms, stays while the pointer is on it,
+  and Escape puts it away (WCAG 1.4.13).
 - [InfoHint.jsx](../client/src/components/InfoHint.jsx) — a small "ⓘ" that reveals a
   short explanation of a domain term (e.g. what "Juz" or "streak" means) inline, for users
   who don't recognize the vocabulary yet.
@@ -929,52 +935,42 @@ localStorage — they're on-demand, not one-time):
 
 ## 8. The Progress and Settings pages
 
-### Progress: compact vs. detailed map
+### Progress: one map, three views
 
-[Progress.jsx](../client/src/pages/Progress.jsx) shows the 30-Juz "Memorization Map" in two
-densities, toggled by a single boolean:
-```js
-const [showDetailedMap, setShowDetailedMap] = useState(false);
-```
-**Compact** (the default) is a dense `grid-cols-5 sm:grid-cols-10` of small numbered tiles —
-one per Juz, colored by completion, with a `title` tooltip giving the exact count/percentage.
-**Detailed** expands to a `grid-cols-1 sm:grid-cols-2 xl:grid-cols-3` of larger cards, each
-showing the Juz's full "count/total · pct%" inline and (per a later fix) fitting each Juz's
-page range on one line instead of wrapping. Defaulting to compact was a deliberate
-declutter: the detailed view repeats information already visible elsewhere (Juz number,
-page count) at a cost in vertical space that most users don't need on every visit.
+[Progress.jsx](../client/src/pages/Progress.jsx) loads the data and lays out four cards from
+[components/progress/](../client/src/components/progress/): `Summary`, `ProgressMap`,
+`Activity` and `Badges`. The map shows what is memorized by **Juz**, **surah** or **page**
+(a `Segmented` control), always in the same three looks: memorized, partly, not yet. The view
+is kept in the history entry (`useKeptState`), so Back from a page opened out of the map
+returns to the same place in it.
 
-### The GitHub-style contribution graph
+Shares are counted in **verses**, not in pages touched: a surah's first and last pages
+usually hold a neighbour's verses too, and "every page touched" called a surah finished when
+only its neighbour's half of the page was memorized.
 
-`buildContributionWeeks(createdAt, byDate, fullHistory)` turns the `memorizedByDate` map
-(returned by `GET /api/progress/all`, §4) into the week-column / weekday-row grid GitHub
-made familiar:
-```js
-function buildContributionWeeks(createdAt, byDate = {}, fullHistory = false) {
-  // builds Sunday-aligned week columns of {date, count, level} cells, in UTC,
-  // either ~26 weeks back or all the way to account creation (fullHistory)
-}
-```
-By default it shows roughly the last 26 weeks; a "View full history" toggle
-(`showFullHistory`, gated behind `canViewFullHistory` — only offered once the account is
-actually older than that 26-week window, since showing the toggle to a brand-new account
-would reveal an empty button) extends the start date back to `user.createdAt`. All date math
-is done in UTC (`toUTCMidnight`, `toISODate`) so the grid's day keys line up exactly with the
-server's `YYYY-MM-DD` date strings from §4 — the same UTC discipline as the backend.
+### New pages, day by day
 
-### The "Edit my pages" button
+[Activity.jsx](../client/src/components/progress/Activity.jsx) turns the `memorizedByDate`
+map (returned by `GET /api/progress/all`, §4) into a calendar of week columns, or, on
+request, into a line of the running total (recharts, fetched only then). The date maths is in
+[utils/activity.js](../client/src/utils/activity.js), all in UTC, so the squares' day keys
+line up exactly with the server's `YYYY-MM-DD` strings from §4. A phone shows 17 weeks and a
+computer 34, with arrows to go back. The squares are one image with a sentence for a name;
+the day under the pointer (or the finger) is written out below it.
 
-A single CTA at the bottom of the Memorization Map (`FiEdit2` icon) routes to
-`/settings?tab=memorization&edit=1`, landing the user directly on Settings' memorized-pages
-editor instead of making them hunt for it — Progress is read-mostly (it visualizes state),
-so editing intentionally lives one click away on Settings rather than being duplicated here.
+### The "Edit" button
+
+"Edit" on the map routes to `/settings?tab=memorization&edit=1`, landing the user directly on
+Settings' memorized-pages editor instead of making them hunt for it — Progress is read-mostly
+(it visualizes state), so editing intentionally lives one click away on Settings rather than
+being duplicated here.
 
 That editor and Onboarding's "what have you memorized?" step are the same component,
 [MemorizedUnitPicker.jsx](../client/src/components/MemorizedUnitPicker.jsx): five tabs (Juz,
 Hizb, ¼ Hizb, Surah, page Range) over one selection held as **verse ranges**, because a
 Surah or Hizb boundary falls mid-page and rounding to pages spilled a selection into its
 neighbour. The editor variant adds what only editing needs — units a change would remove in
-red, each unit's percentage, a confirm before deleting a range row, Restore — and saves only
+red, each unit's percentage, a confirm before deleting a range row, Undo — and saves only
 the **difference** from what it loaded (`PATCH /api/progress/memorized` for whole pages,
 `PUT /api/progress/units` for the mid-page remainders), so a page marked elsewhere since the
 editor opened is never deleted. Onboarding sends everything in one all-or-nothing
@@ -982,35 +978,33 @@ editor opened is never deleted. Onboarding sends everything in one all-or-nothin
 cannot undo a half-applied request it answers `ONBOARDING_PARTIAL`, and a deleted account
 gets 401.
 
-### Settings: a simplified review-intensity selector
+### Settings: three tabs, one Save
 
-The review-settings group in [Settings.jsx](../client/src/pages/Settings.jsx) presents four
-equal-weight cards in one row — `light` / `standard` / `strong` (the same three
-`reviewIntensity` presets `computeDailyReviewTarget` understands, §4) plus a fourth
-**"Fixed number"** card:
-```js
-const [reviewMode, setReviewMode] = useState(
-  (user?.recentReviewCount != null || user?.cycleReviewCount != null) ? 'fixed' : 'intensity'
-);
-```
-Picking a preset card sends `reviewIntensity` and clears both override fields
-(`recentReviewCount: null, cycleReviewCount: null`) so the server formula takes over again;
-picking "Fixed number" instead sends explicit `cycleReviewCount` (and, in Advanced,
-`recentReviewCount`) so the user pins an exact daily review count. Each preset card also
-shows a live estimate (`estimateReviewPages`) of how many pages that intensity would assign
-*today*, computed from the user's current memorized total — turning an abstract setting into
-a concrete number before they commit to it.
+[Settings.jsx](../client/src/pages/Settings.jsx) is the frame: three tabs (Plan, Profile,
+Preferences), kept in the address (`?tab=`), and the progress the plan needs. Each tab is a
+file in [components/settings/](../client/src/components/settings/).
 
-### The Advanced section
+The plan's controls live in [components/plan/](../client/src/components/plan/) because
+Onboarding asks the same questions with the same parts: `PagesPerDay`, `PracticeDays`,
+`StartFrom`, `ReviewPace`. `PlanSettings` holds them all in one `plan` object read off the
+account (`planOf`) and compares it with the saved one (`samePlan`). While they differ,
+[SaveBar](../client/src/components/settings/SaveBar.jsx) shows "You have unsaved changes"
+with Discard and Save: one save for the page instead of a button per card.
 
-Three settings that most users never need to touch are tucked behind a collapsed
-`showAdvanced` toggle rather than shown by default: **pause new memorization** (review-only
-mode), the **recent-review count** override (only relevant in Fixed-number mode), and the
-**review-cycle start point** (`cycleReviewStartPage` — lets a user pick where in the mushaf
-the cycle-review rotation should resume from, e.g. after a long break). Burying these behind
-one disclosure toggle keeps the main Settings screen approachable for a first-time user while
-still giving power users full control — the same "advanced options collapsed by default"
-pattern as the compact/detailed map toggle above.
+`ReviewPace` offers `light` / `standard` / `strong` (the three `reviewIntensity` presets
+`computeDailyReviewTarget` understands, §4, shown as Relaxed, Balanced and Serious) plus a
+**fixed number** of pages a day. Each says how many pages it means for this account
+(`estimateReviewPages`), so the choice is made on a number and not on an adjective. A preset
+is sent as `reviewIntensity` with `cycleReviewCount: null`, so the server's formula takes
+over again; a fixed number is sent as `cycleReviewCount`.
+
+### More options
+
+Three settings that most users never need are folded under "More options": **Review only**
+(pauses new pages; a switch, so it applies at once and is not part of the Save bar), how many
+of the **newest pages** come back every day (`recentReviewCount`), and where the **review
+cycle starts** (`cycleReviewStartPage`). While new pages are paused the folded row says
+"Review only": that one changes the whole plan, so it may not be out of sight.
 
 ---
 
@@ -1379,9 +1373,8 @@ true, and each is a pattern worth knowing:
   next click or key press anywhere re-unlocks it. It's a separate audio path from
   the recitation's `<audio>` elements, so it never interrupts them.
 
-The sidebar row ([components/ReaderTools.jsx](../client/src/components/ReaderTools.jsx))
-takes a *list* of tools, so a second tool becomes a tab in the same row rather than
-another row in the sidebar.
+Both places show the same component, [TimeTool.jsx](../client/src/components/TimeTool.jsx),
+inside a folding section whose closed row still shows the running time.
 
 ## Verse search — a local index that lands on exact glyphs
 
@@ -1416,7 +1409,7 @@ every occurrence with a bar of ‹ 3 / 47 › and Done. Four decisions are worth
 ## Recent pages — what counts as "read"
 
 The search box, with nothing typed, lists the pages the reader recently read ("Page 291 ·
-Al-Isra · 2 hours ago"), and the sidebar shows the last few as chips under the pager.
+Al-Isra · 2 hours ago"), and the panel shows the last few as chips under the pager.
 The hard part is not the list but deciding what goes in it:
 
 - **Time on the page, not visits.** [hooks/useRecentPageTracker.js](../client/src/hooks/useRecentPageTracker.js)

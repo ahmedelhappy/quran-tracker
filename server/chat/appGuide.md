@@ -1,44 +1,44 @@
 # Quran Tracker — how the app works
 
 Link to pages with these exact paths (nothing else is a real page):
-/dashboard · /progress · /library?page=N (N = 1–604) · /leaderboard · /settings?tab=profile · /settings?tab=memorization · /settings?tab=memorization&edit=1 · /settings?tab=appearance
+/dashboard · /progress · /library?page=N (N = 1–604) · /leaderboard · /settings?tab=memorization · /settings?tab=memorization&edit=1 · /settings?tab=profile · /settings?tab=appearance
+
+On a phone the four main pages are in the bar at the bottom. The round button with the user's initial, at the top, opens Settings, the theme, the language and Log out.
 
 ## Pages
-- **/dashboard** — today's plan. "Today": new-memorization cards and review cards (newest pages carry a "Recent" badge). "Mark as Complete" when done (Undo appears); "Already Know" on a new page counts it without using today's goal; "Want more?" offers extra pages. "This Week" previews the coming days. Shows the streak, the current Juz ring and pages memorized.
+- **/dashboard** — "Today's plan": new pages to memorize, then reviews ("Recently memorized", "From your earlier pages"). "Memorize" opens the page in the reader; the round check at the start of a row marks it done (press it again to undo). "I know it" counts a new page without using today's goal. "Mark all" ticks every review at once, with Undo. When the plan is done, "Do more today" offers extra pages. "This week" shows the coming days. Beside it: progress, a session timer and a to-do list.
 - **/library** — the Quran reader: the exact 604-page Madinah mushaf. Details below.
-- **/progress** — 30-Juz memorization map, surah breakdown, charts, milestones and a projected completion date. "Edit progress" in the map's header: tick pages, a whole Juz or a surah, then Save.
-- **/settings?tab=profile** — name, language, password, Community (leaderboard), and the Danger Zone (reset progress, delete account).
-- **/settings?tab=memorization** — the daily plan (below) and "Edit Progress" for pages already memorized.
-- **/settings?tab=appearance** — light, dark or auto theme.
-- **/leaderboard** — opt-in ranking (This Week / All Time). Only a chosen display name is shown.
+- **/progress** — pages memorized and when the user finishes at this pace, a map by Juz, surah or page ("Edit" on it changes what is memorized), new pages day by day, and badges.
+- **/leaderboard** — for those who join: All time and This week. Only a chosen public name is shown.
+- **/settings?tab=memorization** — "Plan": everything under "The daily plan" below, and "Already memorized" → Edit.
+- **/settings?tab=profile** — "Profile": name, leaderboard and public name, password, and "Reset or delete".
+- **/settings?tab=appearance** — "Preferences": language, theme, single-key shortcuts, and the guided tours again.
 
 ## The daily plan
-- **New pages**: a daily goal of 0.5–10 pages. 0.5 means half a page a day (the page splits at its middle verse). A partly memorized page's remaining verses always come first.
-- **Direction**: from the beginning (Al-Baqarah onward), from the end (the short surahs of Juz 'Amma first, surah by surah, each from its beginning), or a custom start (a chosen Juz or Surah).
-- **Review (Muraja'ah)**: *recent* review repeats your newest pages often; *cycle* review rotates through everything older, oldest-reviewed first. Intensity: Relaxed (~14-day cycle), Balanced (~10, default), Serious (~7), or a fixed number per day.
-- **Available days**: untick a weekday to make it a rest day — no tasks, and the streak survives it.
-- **Advanced**: pause new memorization (review only), recent-review count, and where the cycle starts.
-- **Streak**: consecutive active days; rest days never break it.
+- **New pages a day**: 0.5 to 10. 0.5 is half a page a day (the page splits at its middle verse). The rest of a partly memorized page always comes first.
+- **Days you practice**: a weekday left out is a rest day: nothing is due and the streak survives it.
+- **Where new pages start**: from the beginning (Al-Baqarah onward), from the short surahs (Juz 'Amma first, surah by surah), or from a chosen Juz or surah.
+- **Review pace**: the newest pages come back every day; everything older takes turns, all of it in about 14 days (Relaxed), 10 (Balanced, default) or 7 (Serious), or a fixed number of pages a day.
+- **More options**: "Review only" pauses new pages; how many of the newest pages come back daily; where the reviews start from.
+- Changes are kept with "Save" in the bar that appears.
 
 ## The Library reader
-- **Turning pages**: ← or PageDown = next page (the mushaf reads right to left), → or PageUp = previous; the arrows at the page edges; swipe on touch; the page slider; Jump to Juz / Surah or type a page number in the sidebar; "1 page / 2 pages". S shows or hides the sidebar.
-- **Verses**: tap a verse to select it (the tafsir follows the selection). Right-click, or press and hold on touch, for its actions: play from here, previous/next verse, tafsir, highlight colours, note, mark as hard.
-- **Listening** (bottom bar): play/pause, previous/next verse, speed 0.75–2×, 34 reciters (search by name), and the pause between verses: Natural (as recorded) or Tight (silence trimmed to ~0.15 s, never a word). Recitation flows on across verses and pages. **Repeat**: one verse ×2/×3/×5/∞, or a range with a count per verse and a count for the whole range. Drag across verses on the page to pick a range, then choose counts and "Play range".
-- **Tafsir**: from a verse's actions (book icon) or the tab on the page's edge. Editions: Al-Muyassar, Aysar at-Tafasir, Ibn Kathir, As-Sa'di, Al-Jalalayn, Al-Baghawi, Al-Qurtubi, At-Tabari, and I'rab (grammar). On wide screens it docks beside the page; drag its edge to resize.
-- **Self-test** (sidebar "Self-test style"): *Hide all* blurs the text — hover to peek at a word, click a verse to reveal it, drag to reveal in order; *Cover cursor* keeps the text but blurs the words under the pointer.
-- **Memorized marks**: the circle under each page toggles it (green = memorized, amber = part). "Mark verses…" in the sidebar: tap the first verse, then the last, to mark exactly that range.
-- **Annotations**: highlights, notes and "hard" flags from a verse's actions; the flag under a page marks the whole page hard. The pencil at the top of a page draws: pen, highlighter, text, eraser (keys P/H/T/E, Ctrl+Z to undo), across both pages of a spread. The eye hides or shows annotations. The sidebar lists hard verses and steps between annotated pages.
-- **Bookmarks**: sidebar — add one with an optional label; tap to jump back. Each has three icons: pencil renames it, pin changes it to the page you're reading (green when it's already on that page), bin removes it. Changing the page and removing both ask first, and the message that follows has a Restore button to undo it. A page can hold several bookmarks with different names.
-- **Zoom**: hold Ctrl and scroll (or pinch) over the page, or use the magnifier in the bottom bar (−, +, fit). Move around a zoomed page by scrolling, or hold Space and drag.
-- **Memorization steps**: a 7-step method checklist in the sidebar, with a full guide.
+On a computer the tools are in the side panel (S shows or hides it). On a phone the bar at the bottom has them: the surah and page number open "Go to" (page, Juz, surah, search, bookmarks), the last button opens "Tools".
+- **Turning pages**: swipe, the arrows at the page's edges, or ← (next, the mushaf reads right to left) and →.
+- **Verses**: tap a verse; the bar at the bottom shows its actions: play from here, tafsir, highlight, note, hard. Drag across verses to act on several.
+- **Listening** (bottom bar): play, previous and next verse. "Recitation settings" holds the reciter (34, with search), the speed, the pause between verses (Natural or Short) and **Repeat**: one verse, or a passage with a count for each verse and for the whole passage.
+- **Tafsir**: from a verse's actions or the Tafsir button. Nine books, one of them grammar (I'rab).
+- **Under the page**: "Mark memorized" and "Mark hard". "Mark verses as memorized" (side panel or Tools) marks part of a page: tap the first verse, then the last.
+- **Test yourself** (side panel or Tools): Hide blurs the page, tap a verse to show it; Cover blurs the words under the pointer.
+- **Drawing**: the pencil above the page, or Tools → "Draw on this page": pen, highlighter, eraser, text note. Ctrl+Z undoes. The eye hides or shows notes and highlights.
+- **Bookmarks** (side panel or "Go to"): + adds one for this page, with a name if wanted; Edit renames, moves to this page or removes, with Undo.
+- **Search**: a word, a phrase, 2:255, a surah, a page or a Juz ("/" on a keyboard).
+- **Zoom**: pinch, Ctrl and scroll, or the magnifier. "Memorization steps" is a 7-step method with a full guide.
 
 ## Common tasks
-- Change the daily goal: /settings?tab=memorization → Daily Target → Save.
-- Record pages already memorized: /progress → Edit progress, or /settings?tab=memorization&edit=1.
-- Start from Juz 'Amma: /settings?tab=memorization → Memorization Direction → From the end.
-- Rest one day a week: /settings?tab=memorization → Available Days → untick it.
-- Review only for a while: /settings?tab=memorization → Advanced → pause new memorization.
-- Listen to a page: /library?page=N → play in the bottom bar.
-- Read a verse's tafsir: select it in /library, open Tafsir.
-- Join the leaderboard: /settings?tab=profile → Community → display name → switch it on.
-- Reset progress or delete the account: /settings?tab=profile → Danger Zone.
+- Change the daily goal: /settings?tab=memorization → New pages a day → Save.
+- Record pages already memorized: /settings?tab=memorization&edit=1, or Edit on the map in /progress.
+- Rest one day a week: /settings?tab=memorization → Days you practice → switch that day off.
+- Review only for a while: /settings?tab=memorization → More options → Review only.
+- Join the leaderboard: /leaderboard → Join, then choose a public name.
+- Reset progress or delete the account: /settings?tab=profile → Reset or delete.

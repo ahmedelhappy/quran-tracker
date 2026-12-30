@@ -3,6 +3,7 @@ import { ordOf, ordOfKey, keyOfOrd, verseOfOrd, pageOfOrd, ayahCount, clampOrd, 
 import {
   rubOrdRange, hizbOrdRange, unitOrdRange, pageOrdRange, mergeOrdRanges, coverageOf,
   toVerseKeyRanges, subtractOrdRanges, fullyCoveredPages, splitCoverageForSave, coverageFromProgress, pressedOf,
+  shareOf, pagesCovered,
 } from './unitRanges';
 
 describe('verseIndex — one number per verse', () => {
@@ -130,5 +131,17 @@ describe("pressedOf — a tile's state for assistive tech (M-12)", () => {
     expect(pressedOf(coverageOf(mergeOrdRanges([juz30]), juz30))).toBe(true);
     expect(pressedOf(coverageOf(mergeOrdRanges([pageOrdRange(582)]), juz30))).toBe('mixed');
     expect(pressedOf(coverageOf([], juz30))).toBe(false);
+  });
+});
+
+describe('pagesCovered — the count the server gives', () => {
+  it('counts a part page for its share of verses', () => {
+    expect(pagesCovered([])).toBe(0);
+    expect(pagesCovered([{ from: 1, to: TOTAL_AYAHS }])).toBe(604);
+    const page = pageOrdRange(50);
+    const half = { from: page.from, to: page.from + Math.floor((page.to - page.from + 1) / 2) - 1 };
+    expect(shareOf([half], page)).toBeCloseTo(0.5, 0);
+    expect(pagesCovered(mergeOrdRanges([pageOrdRange(49), half]))).toBeGreaterThan(1);
+    expect(pagesCovered(mergeOrdRanges([pageOrdRange(49), half]))).toBeLessThan(2);
   });
 });

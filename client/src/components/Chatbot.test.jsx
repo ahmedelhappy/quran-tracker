@@ -7,10 +7,21 @@ const sendMessage = vi.fn();
 vi.mock('../services/api', () => ({ chatAPI: { sendMessage: (...args) => sendMessage(...args) } }));
 
 const { default: Chatbot } = await import('./Chatbot');
+const { AssistantProvider } = await import('../context/AssistantContext');
+const { useAssistant } = await import('../hooks/useAssistant');
+
+// Stands in for the header, where the assistant's button is (Navbar).
+const HeaderButton = () => {
+  const { open, setOpen, buttonRef } = useAssistant();
+  return <button ref={buttonRef} onClick={() => setOpen(!open)}>open the assistant</button>;
+};
+const renderAssistant = () => render(
+  <MemoryRouter><AssistantProvider><HeaderButton /><Chatbot /></AssistantProvider></MemoryRouter>
+);
 
 const openAndAsk = () => {
-  render(<MemoryRouter><Chatbot /></MemoryRouter>);
-  fireEvent.click(screen.getByRole('button', { name: 'chatbot.toggleLabel' }));
+  renderAssistant();
+  fireEvent.click(screen.getByRole('button', { name: 'open the assistant' }));
   fireEvent.change(screen.getByPlaceholderText('chatbot.placeholder'), { target: { value: 'What should I do today?' } });
   fireEvent.click(screen.getByRole('button', { name: 'chatbot.send' }));
 };
@@ -55,17 +66,17 @@ describe('Chatbot keyboard and screen reader (M-12)', () => {
     Element.prototype.scrollIntoView = () => {};
   });
 
-  it('opens as a named dialog with focus in the message box, and Escape hands focus back to the launcher', () => {
-    render(<MemoryRouter><Chatbot /></MemoryRouter>);
-    const launcher = screen.getByRole('button', { name: 'chatbot.toggleLabel' });
-    launcher.focus();
-    fireEvent.click(launcher);
+  it('opens as a named dialog with focus in the message box, and Escape hands focus back to its button', () => {
+    renderAssistant();
+    const button = screen.getByRole('button', { name: 'open the assistant' });
+    button.focus();
+    fireEvent.click(button);
     expect(screen.getByRole('dialog', { name: 'chatbot.title' })).toBeTruthy();
     const box = screen.getByRole('textbox', { name: 'chatbot.placeholder' });
     expect(document.activeElement).toBe(box);
     fireEvent.keyDown(box, { key: 'Escape' });
     expect(screen.queryByRole('dialog')).toBeNull();
-    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'chatbot.toggleLabel' }));
+    expect(document.activeElement).toBe(button);
   });
 
   it('replies land in a live log, and the box keeps focus while one is on its way', async () => {

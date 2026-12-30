@@ -4,8 +4,11 @@ import { render, screen, cleanup, fireEvent } from '@testing-library/react';
 import MemorizedUnitPicker from './MemorizedUnitPicker';
 import { coverageFromProgress, hizbOrdRange, coverageOf } from '../utils/unitRanges';
 
-// Translation keys stand in for the text, so the test needs no locale files.
-vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key) => key, i18n: { language: 'en' } }) }));
+// Translation keys stand in for the text, so the test needs no locale files. The
+// share on a tile is a number in a sentence, so that one is written out.
+vi.mock('react-i18next', () => ({
+  useTranslation: () => ({ t: (key, v) => (key === 'common.percent' ? `${v.n}%` : key), i18n: { language: 'en' } }),
+}));
 vi.mock('./Tooltip', () => ({ default: ({ children }) => children }));
 vi.mock('./InfoHint', () => ({ default: () => null }));
 
@@ -24,7 +27,7 @@ describe('MemorizedUnitPicker (M-20)', () => {
   afterEach(cleanup);
 
   it('toggling a Juz keeps the part of a Hizb that falls mid-page', () => {
-    render(<Harness variant="onboarding" />);
+    render(<Harness />);
     tab('onboarding.byHizb');
     fireEvent.click(tile(2));
     expect(tile(2).getAttribute('aria-pressed')).toBe('true');
@@ -39,13 +42,13 @@ describe('MemorizedUnitPicker (M-20)', () => {
   });
 
   it('editing a range row keeps the sub-page selection too', () => {
-    render(<Harness variant="onboarding" />);
+    render(<Harness />);
     tab('onboarding.byHizb');
     fireEvent.click(tile(2));
     tab('onboarding.byRange');
     // The first row holds Hizb 2's whole pages; a second row adds Juz 30.
     fireEvent.click(screen.getByText('onboarding.addRange'));
-    const [, , start, end] = screen.getAllByRole('spinbutton');
+    const [, , start, end] = screen.getAllByRole('textbox');
     fireEvent.change(start, { target: { value: '582' } });
     fireEvent.change(end, { target: { value: '604' } });
     expect(coverageOf(seen.coverage, hizbOrdRange(2))).toBe('full');
@@ -54,12 +57,12 @@ describe('MemorizedUnitPicker (M-20)', () => {
 
   it('reports when its range rows become invalid and valid again', () => {
     const onRangeErrorsChange = vi.fn();
-    render(<Harness variant="onboarding" onRangeErrorsChange={onRangeErrorsChange} />);
+    render(<Harness onRangeErrorsChange={onRangeErrorsChange} />);
     tab('onboarding.byRange');
-    const [start] = screen.getAllByRole('spinbutton');
+    const [start] = screen.getAllByRole('textbox');
     fireEvent.change(start, { target: { value: '700' } });
     expect(onRangeErrorsChange).toHaveBeenLastCalledWith(true);
-    expect(document.getElementById('onboarding-range-error-0')).not.toBeNull();
+    expect(document.getElementById('page-range-error-0')).not.toBeNull();
     fireEvent.change(start, { target: { value: '7' } });
     expect(onRangeErrorsChange).toHaveBeenLastCalledWith(false);
   });
@@ -67,32 +70,42 @@ describe('MemorizedUnitPicker (M-20)', () => {
   it('the editor marks what a change removes and shows each unit\'s share', () => {
     const pages = Array.from({ length: 21 }, (_, i) => i + 1);
     const original = { pages: new Set(pages), coverage: coverageFromProgress(pages, []) };
-    render(<Harness variant="editor" initial={original.coverage} original={original} />);
+    render(<Harness initial={original.coverage} original={original} />);
+    // All or nothing needs no figure: the colour and the pressed state say it.
     expect(tile(1).getAttribute('aria-pressed')).toBe('true');
-    expect(tile(1).textContent).toBe('1100%');
+    expect(tile(1).textContent).toBe('1');
+    expect(tile(1).getAttribute('aria-label')).toBe('common.juzN');
     fireEvent.click(tile(1));
     expect(tile(1).getAttribute('aria-pressed')).toBe('false');
-    expect(tile(1).textContent).toBe('10%');
-    expect(tile(1).className).toContain('bg-red-50');
-    // The editor's tiles are read by their text (number and share), not a label.
-    expect(tile(1).hasAttribute('aria-label')).toBe(false);
+    expect(tile(1).textContent).toBe('1');
+    expect(tile(1).className).toContain('bg-danger-soft');
+    // Red alone would not say it: the name does too.
+    expect(tile(1).getAttribute('aria-label')).toBe('onboarding.tileRemoved');
   });
 
-  it('the editor asks before deleting a range row', () => {
+  it('a partly memorized unit shows its share in the editor, and says it', () => {
+    const pages = [1, 2, 3];
+    const original = { pages: new Set(pages), coverage: coverageFromProgress(pages, []) };
+    render(<Harness initial={original.coverage} original={original} />);
+    expect(tile(1).getAttribute('aria-pressed')).toBe('mixed');
+    expect(tile(1).textContent).toBe('1 14%'); // 3 of its 21 pages
+    expect(tile(1).getAttribute('aria-label')).toBe('onboarding.tilePartial');
+  });
+
+  // Nothing is stored until Save, and Undo brings it back: no question asked.
+  it('the editor takes a range row out at once', () => {
     const pages = [1, 2, 3, 10];
     const original = { pages: new Set(pages), coverage: coverageFromProgress(pages, []) };
-    render(<Harness variant="editor" initial={original.coverage} original={original} />);
+    render(<Harness initial={original.coverage} original={original} />);
     tab('onboarding.byRange');
-    expect(screen.getAllByRole('spinbutton').map((el) => el.value)).toEqual(['1', '3', '10', '10']);
-    fireEvent.click(screen.getAllByRole('spinbutton')[0].parentElement.querySelector('button'));
-    expect(screen.getByText('settings.rangeDeleteConfirm')).toBeTruthy();
-    fireEvent.click(screen.getByText('settings.rangeDeleteConfirmBtn'));
-    expect(screen.getAllByRole('spinbutton').map((el) => el.value)).toEqual(['10', '10']);
+    expect(screen.getAllByRole('textbox').map((el) => el.value)).toEqual(['1', '3', '10', '10']);
+    fireEvent.click(screen.getAllByRole('textbox')[0].parentElement.querySelector('button'));
+    expect(screen.getAllByRole('textbox').map((el) => el.value)).toEqual(['10', '10']);
     expect(coverageOf(seen.coverage, { from: 1, to: 1 })).toBe('none');
   });
 
   it('a sweep across Juz tiles selects every tile it crosses, not just the last', () => {
-    render(<Harness variant="onboarding" />);
+    render(<Harness />);
     // jsdom has no layout: the pointer's x names the tile under it.
     const original = document.elementFromPoint;
     document.elementFromPoint = (x) => tile(Math.round(x / 10));
@@ -108,25 +121,25 @@ describe('MemorizedUnitPicker (M-20)', () => {
 
   it('removing one of two overlapping rows clears the other\'s error', () => {
     const onRangeErrorsChange = vi.fn();
-    render(<Harness variant="onboarding" onRangeErrorsChange={onRangeErrorsChange} />);
+    render(<Harness onRangeErrorsChange={onRangeErrorsChange} />);
     tab('onboarding.byRange');
     fireEvent.click(screen.getByText('onboarding.addRange'));
-    const [s1, e1, s2, e2] = screen.getAllByRole('spinbutton');
+    const [s1, e1, s2, e2] = screen.getAllByRole('textbox');
     fireEvent.change(s1, { target: { value: '1' } });
     fireEvent.change(e1, { target: { value: '10' } });
     fireEvent.change(s2, { target: { value: '5' } });
     fireEvent.change(e2, { target: { value: '20' } });
     expect(onRangeErrorsChange).toHaveBeenLastCalledWith(true);
-    fireEvent.click(screen.getAllByRole('spinbutton')[2].closest('.flex').querySelector('button'));
+    fireEvent.click(screen.getAllByRole('textbox')[2].closest('.flex').querySelector('button'));
     expect(onRangeErrorsChange).toHaveBeenLastCalledWith(false);
-    expect(document.getElementById('onboarding-range-error-0')).toBeNull();
+    expect(document.getElementById('page-range-error-0')).toBeNull();
   });
 
   it('says its rows have no errors once it is gone, so no parent stays blocked', () => {
     const onRangeErrorsChange = vi.fn();
-    const { unmount } = render(<Harness variant="onboarding" onRangeErrorsChange={onRangeErrorsChange} />);
+    const { unmount } = render(<Harness onRangeErrorsChange={onRangeErrorsChange} />);
     tab('onboarding.byRange');
-    fireEvent.change(screen.getAllByRole('spinbutton')[0], { target: { value: '700' } });
+    fireEvent.change(screen.getAllByRole('textbox')[0], { target: { value: '700' } });
     expect(onRangeErrorsChange).toHaveBeenLastCalledWith(true);
     unmount();
     expect(onRangeErrorsChange).toHaveBeenLastCalledWith(false);

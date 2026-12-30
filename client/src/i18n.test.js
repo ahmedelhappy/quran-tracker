@@ -111,3 +111,16 @@ describe('switchLanguage', () => {
     stop();
   });
 });
+
+describe('numbers inside a sentence', () => {
+  it('are written in the digits of its language; text put in is left alone', async () => {
+    await switchLanguage('en');
+    expect(i18n.t('library.pageInfoLabel', { n: 50 })).toBe('Page 50');
+    await switchLanguage('ar');
+    expect(i18n.t('library.pageInfoLabel', { n: 50 })).toBe('صفحة ٥٠');
+    expect(i18n.t('library.pageInfoLabel', { n: 7.5 })).toBe('صفحة ٧٫٥');
+    // A bookmark named by its owner.
+    expect(i18n.t('library.bookmarks.renameFor', { name: 'Day 2' })).toContain('Day 2');
+    await switchLanguage('en');
+  });
+});

@@ -1,4 +1,4 @@
-import { BrowserRouter as Router, Routes, Route, Navigate, useSearchParams, useLocation } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, useSearchParams } from 'react-router-dom';
 import { useEffect, useState, lazy, Suspense, Fragment } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AuthProvider } from './context/AuthContext';
@@ -8,6 +8,8 @@ import { useToast } from './hooks/useToast';
 import { onLanguageUnavailable } from './i18n';
 import { ThemeProvider } from './context/ThemeContext';
 import { TimerProvider } from './context/TimerContext';
+import { AssistantProvider } from './context/AssistantContext';
+import { useAssistant } from './hooks/useAssistant';
 import ProtectedRoute from './components/ProtectedRoute';
 import SessionUnavailable, { SessionNotice } from './components/SessionUnavailable';
 import { safeReturnTo } from './utils/returnTo';
@@ -16,6 +18,8 @@ import ErrorBoundary from './components/ErrorBoundary';
 import { RegionFallback } from './components/ErrorNotice';
 import { usePageTitle } from './hooks/usePageTitle';
 import SkipLink from './components/SkipLink';
+import NewPage from './components/NewPage';
+import PageLoader from './components/ui/PageLoader';
 
 // Pages are lazy-loaded so each route ships its own chunk — this keeps heavy,
 // route-specific dependencies (Recharts on /progress, driver.js tours on
@@ -33,14 +37,6 @@ const Library = lazy(() => import('./pages/Library'));
 const Leaderboard = lazy(() => import('./pages/Leaderboard'));
 const About = lazy(() => import('./pages/About'));
 
-// Full-screen spinner, reused as the Suspense fallback while a route chunk loads
-// and while auth state is resolving.
-const PageLoader = () => (
-  <div className="min-h-screen bg-[#FAF9F6] dark:bg-gray-900 flex items-center justify-center">
-    <div className="w-10 h-10 border-4 border-[#1B4332] dark:border-emerald-500 border-t-transparent rounded-full animate-spin" />
-  </div>
-);
-
 // Redirect to /onboarding if onboarding not complete
 const DashboardWrapper = () => {
   const { user } = useAuth();
@@ -55,17 +51,18 @@ const OnboardingWrapper = () => {
   return <Onboarding />;
 };
 
-// The assistant floats over every page, so a crash in it must stay in it (M-14):
-// its boundary puts a small notice with Retry where the launcher was, and the
-// page underneath carries on. (Without it, one bad reply took the whole app down
-// to the crash screen.)
+// The assistant opens over whichever page is showing, so a crash in it must stay
+// in it (M-14): its boundary puts a small notice with Retry where the panel was,
+// and the page underneath carries on. (Without it, one bad reply took the whole
+// app down to the crash screen.)
 const PersistentChatbot = () => {
   const { user } = useAuth();
+  const { setOpen } = useAssistant();
   if (!user || !user.onboardingComplete) return null;
   return (
     <ErrorBoundary name="chat assistant" fallback={({ reset }) => (
-      <div className="fixed bottom-24 end-6 z-50 w-72 max-w-[calc(100vw-3rem)]">
-        <RegionFallback className="shadow-lg" onRetry={reset} />
+      <div className="fixed top-[4.5rem] end-4 z-[60] w-80 max-w-[calc(100vw-2rem)]">
+        <RegionFallback className="shadow-float" onRetry={reset} onDismiss={() => { setOpen(false); reset(); }} />
       </div>
     )}>
       <Chatbot />
@@ -73,19 +70,9 @@ const PersistentChatbot = () => {
   );
 };
 
-// A new page starts at its top. Only a change of PAGE counts: the reader moves
-// around the Library with ?page=…, and yanking that back to the top on every turn
-// would fight them. Instant, because this is a new page appearing, not a journey
-// across the current one — and a smooth ride would be one more thing to wait for.
 // The tab title of whichever route is showing, in the reader's language (L-09).
 const PageTitle = () => {
   usePageTitle();
-  return null;
-};
-
-const ScrollToTop = () => {
-  const { pathname } = useLocation();
-  useEffect(() => { window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); }, [pathname]);
   return null;
 };
 
@@ -106,7 +93,7 @@ const LanguageLoadNotice = () => {
       const language = i18n.t(`common.languageNames.${lng}`, { defaultValue: lng === 'ar' ? 'Arabic' : 'English' });
       showToast(i18n.t('common.languageUnavailable', {
         language,
-        defaultValue: "Couldn't load {{language}}. Check your connection and try again.",
+        defaultValue: "Couldn’t load {{language}}. Check your connection and try again.",
       }), 'error');
     });
   }, [i18n, showToast]);
@@ -168,9 +155,10 @@ function App() {
       <TimerProvider>
         <Router>
           <SkipLink />
-          <ScrollToTop />
+          <NewPage />
           <PageTitle />
           <AccountScope>
+          <AssistantProvider>
           <Suspense fallback={<PageLoader />}>
             <Routes>
               {/* Public routes */}
@@ -200,6 +188,7 @@ function App() {
             </Routes>
           </Suspense>
           <PersistentChatbot />
+          </AssistantProvider>
           </AccountScope>
         </Router>
       </TimerProvider>

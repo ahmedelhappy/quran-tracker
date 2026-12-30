@@ -18,9 +18,9 @@ const panel = (props) => (
   <TafsirPanel
     verse={verse} panelVerseKey="3:2" edition="saadi" onEditionChange={() => {}}
     dialog={{ dialogProps: {}, titleId: 't' }} onClose={() => {}} isWide width={400}
-    onWidthCommit={() => {}} onWidthPreview={() => {}} stepOrd={295} onStep={() => {}}
+    onWidthCommit={() => {}} stepOrd={295} onStep={() => {}}
     playingOrd={null} isPlaying={false} onToggleVerseAudio={() => {}}
-    verseRef={() => 'ref'} fmtNum={String} isArabic={false} selectClassName=""
+    verseRef={() => 'ref'} fmtNum={String} isArabic={false}
     {...props}
   />
 );
@@ -33,15 +33,13 @@ describe('TafsirPanel (M-10, M-20)', () => {
     await waitFor(() => expect(screen.getByTestId('tafsir-text').querySelectorAll('p')).toHaveLength(3));
   });
 
-  it('a resize previews while dragging and commits once, on release', () => {
-    const onWidthPreview = vi.fn();
+  it('a resize shows while dragging and commits once, on release', () => {
     const onWidthCommit = vi.fn();
-    render(panel({ onWidthPreview, onWidthCommit }));
+    render(panel({ onWidthCommit }));
     const handle = screen.getByTestId('tafsir-resize');
     fireEvent.pointerDown(handle, { button: 0, clientX: 1000 });
     fireEvent.pointerMove(window, { clientX: 960 });
     fireEvent.pointerMove(window, { clientX: 940 });
-    expect(onWidthPreview).toHaveBeenLastCalledWith(460);
     expect(handle.getAttribute('aria-valuenow')).toBe('460');
     expect(onWidthCommit).not.toHaveBeenCalled();
     fireEvent.pointerUp(window, { clientX: 940 });
@@ -50,16 +48,13 @@ describe('TafsirPanel (M-10, M-20)', () => {
   });
 
   it('a resize ends with the panel: nothing is written after it closes', () => {
-    const onWidthPreview = vi.fn();
     const onWidthCommit = vi.fn();
-    const { unmount } = render(panel({ onWidthPreview, onWidthCommit }));
+    const { unmount } = render(panel({ onWidthCommit }));
     fireEvent.pointerDown(screen.getByTestId('tafsir-resize'), { button: 0, clientX: 1000 });
     fireEvent.pointerMove(window, { clientX: 980 });
-    const previews = onWidthPreview.mock.calls.length;
     unmount();
     fireEvent.pointerMove(window, { clientX: 900 });
     fireEvent.pointerUp(window, { clientX: 900 });
-    expect(onWidthPreview).toHaveBeenCalledTimes(previews);
     expect(onWidthCommit).not.toHaveBeenCalled();
   });
 

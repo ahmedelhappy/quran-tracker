@@ -2,37 +2,32 @@ import { useState, useEffect } from 'react';
 import { ThemeContext } from '../hooks/useTheme';
 import { storage } from '../utils/safeStorage';
 
+const SYSTEM_DARK = '(prefers-color-scheme: dark)';
+// The phone's browser bar takes the colour of the app's own header (--color-surface).
+const BAR_COLOR = { light: '#ffffff', dark: '#19211d' };
+
+const paint = (dark) => {
+  document.documentElement.classList.toggle('dark', dark);
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? BAR_COLOR.dark : BAR_COLOR.light);
+};
+
+// 'light', 'dark' or 'auto' (the device's own setting). Until someone chooses, it
+// is 'auto'. public/theme.js applies the same rule before the first paint.
 export function ThemeProvider({ children }) {
-  const [theme, setThemeState] = useState(() => storage.get('theme') || 'light');
+  const [theme, setThemeState] = useState(() => storage.get('theme') || 'auto');
 
   useEffect(() => {
-    const root = document.documentElement;
-
-    if (theme === 'dark') {
-      root.classList.add('dark');
-      return;
-    }
-
-    if (theme === 'light') {
-      root.classList.remove('dark');
-      return;
-    }
-
-    // auto — follow system preference
-    const mq = window.matchMedia('(prefers-color-scheme: dark)');
-    const apply = (dark) => {
-      if (dark) root.classList.add('dark');
-      else root.classList.remove('dark');
-    };
-    apply(mq.matches);
-    const listener = (e) => apply(e.matches);
-    mq.addEventListener('change', listener);
-    return () => mq.removeEventListener('change', listener);
+    if (theme !== 'auto') { paint(theme === 'dark'); return undefined; }
+    const mq = window.matchMedia?.(SYSTEM_DARK);
+    paint(!!mq?.matches);
+    const onChange = (e) => paint(e.matches);
+    mq?.addEventListener?.('change', onChange);
+    return () => mq?.removeEventListener?.('change', onChange);
   }, [theme]);
 
-  const setTheme = (t) => {
-    setThemeState(t);
-    storage.set('theme', t);
+  const setTheme = (next) => {
+    setThemeState(next);
+    storage.set('theme', next);
   };
 
   return (

@@ -10,20 +10,20 @@ test('a forgotten password is reset from the emailed link, and only the new one 
   const oldSession = { Authorization: `Bearer ${account.token}` }
 
   await page.goto('/login')
-  await page.getByLabel('Email Address').fill(account.email)
+  await page.getByLabel('Email').fill(account.email)
   await page.getByRole('link', { name: 'Forgot password?' }).click()
   await expect(page).toHaveURL(/\/forgot-password$/)
   // What was typed on the sign-in form came along.
-  await expect(page.getByLabel('Email Address')).toHaveValue(account.email)
+  await expect(page.getByLabel('Email')).toHaveValue(account.email)
   await page.getByRole('button', { name: 'Send reset link' }).click()
   const confirmation = page.getByRole('main').getByRole('status')
-  await expect(confirmation).toHaveText(`${account.email}If an account exists for this address, we've sent it a link to reset the password. The link works once, for 30 minutes. If nothing arrives in a few minutes, check your spam folder.`)
+  await expect(confirmation).toHaveText(`${account.email}If an account exists for this address, a link is on its way. It works once, for 30 minutes. Check your spam folder if it doesn’t arrive.`)
   const known = await confirmation.textContent()
 
   // An address with no account gets the very same answer.
   await page.getByRole('button', { name: 'Use a different email' }).click()
   const stranger = `nobody-${Date.now()}@example.com`
-  await page.getByLabel('Email Address').fill(stranger)
+  await page.getByLabel('Email').fill(stranger)
   await page.getByRole('button', { name: 'Send reset link' }).click()
   await expect(confirmation).toHaveText(known.replace(account.email, stranger))
 
@@ -51,7 +51,7 @@ test('a forgotten password is reset from the emailed link, and only the new one 
   await page.getByLabel('Confirm Password').fill(newPassword)
   await page.getByRole('button', { name: 'Set new password' }).click()
   await expect(page).toHaveURL(/\/login$/)
-  await expect(page.getByText('Your password has been reset. Sign in with your new password.')).toBeVisible()
+  await expect(page.getByText('Password changed. Log in with the new one.')).toBeVisible()
 
   // Every session from before the reset has ended.
   // (Polled: the request context has sat idle through the UI steps, and the
@@ -59,10 +59,10 @@ test('a forgotten password is reset from the emailed link, and only the new one 
   await expect.poll(() => request.get(`${API}/auth/me`, { headers: oldSession }).then((r) => r.status(), () => null)).toBe(401)
 
   // The old password no longer opens the account…
-  await page.getByLabel('Email Address').fill(account.email)
+  await page.getByLabel('Email').fill(account.email)
   await page.getByLabel('Password', { exact: true }).fill(account.password)
   await page.getByRole('button', { name: 'Log In' }).click()
-  await expect(page.locator('#login-error')).toHaveText('Invalid email or password')
+  await expect(page.locator('#login-error')).toHaveText('Wrong email or password.')
   // …the new one does.
   await page.getByLabel('Password', { exact: true }).fill(newPassword)
   await page.getByRole('button', { name: 'Log In' }).click()
@@ -76,6 +76,6 @@ test('a forgotten password is reset from the emailed link, and only the new one 
   await page.getByLabel('New Password').fill('third-password-1')
   await page.getByLabel('Confirm Password').fill('third-password-1')
   await page.getByRole('button', { name: 'Set new password' }).click()
-  await expect(page.getByRole('heading', { name: "This link can't be used" })).toBeVisible()
+  await expect(page.getByRole('heading', { name: "This link can’t be used" })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Ask for a new link' })).toHaveAttribute('href', '/forgot-password')
 })

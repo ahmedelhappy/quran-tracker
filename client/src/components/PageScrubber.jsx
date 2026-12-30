@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { JUZ_RANGES } from '../data/juzRanges';
+import { joinParts } from '../utils/formatNumber';
 
 const TOTAL_PAGES = 604;
 const clampPage = (n) => Math.max(1, Math.min(TOTAL_PAGES, Math.round(n) || 1));
@@ -26,8 +27,11 @@ const pctForPage = (page) => ((TOTAL_PAGES - page) / (TOTAL_PAGES - 1)) * 100;
 // snaps a two-page spread onto its odd anchor page. `onScrubbingChange(true|false)`
 // brackets the drag, so the reader can hold its neighbour prefetch until the
 // destination is known.
-export default function PageScrubber({ currentPage, onNavigate, onScrubbingChange, fmtNum }) {
-  const { t } = useTranslation();
+// A step from the keyboard (or a screen reader's adjust gesture) goes to `onNudge`
+// when it is given: a sheet that closes once the thumb is let go must not close on
+// the first arrow key.
+export default function PageScrubber({ currentPage, onNavigate, onNudge = onNavigate, onScrubbingChange, fmtNum }) {
+  const { t, i18n } = useTranslation();
   // Non-null only while a pointer drag is in progress; its value is the page
   // the thumb is currently over. Deriving the preview from this (rather than
   // mirroring `currentPage` into state via an effect) means there's nothing to
@@ -39,11 +43,12 @@ export default function PageScrubber({ currentPage, onNavigate, onScrubbingChang
   const previewPage = scrubbing ? dragPage : currentPage;
 
   const previewJuz = JUZ_RANGES.reduce((juz, { juz: n, start }) => (start <= previewPage ? n : juz), 1);
+  const previewLabel = joinParts([fmtNum(previewPage), t('library.juzInfoLabel', { n: fmtNum(previewJuz) })], i18n.language === 'ar');
 
   const handleChange = (e) => {
     const page = pageForSliderValue(Number(e.target.value));
     if (scrubbing) setDragPage(page);
-    else onNavigate(page); // keyboard nudge or a plain click: commit immediately
+    else onNudge(page); // a keyboard step commits at once
   };
   const startScrub = () => {
     setDragPage(currentPage);
@@ -60,11 +65,12 @@ export default function PageScrubber({ currentPage, onNavigate, onScrubbingChang
     <div className="page-scrubber">
       {scrubbing && (
         <div className="page-scrubber-bubble" style={{ left: `${pctForPage(previewPage)}%` }}>
-          {fmtNum(previewPage)} · {t('library.juzInfoLabel', { n: fmtNum(previewJuz) })}
+          {previewLabel}
         </div>
       )}
       <div className="page-scrubber-track">
-        {JUZ_RANGES.map(({ juz, start }) => (
+        {/* Every fifth Juz: enough to aim by, without turning the line into a ruler. */}
+        {JUZ_RANGES.filter(({ juz }) => juz % 5 === 1 && juz > 1).map(({ juz, start }) => (
           <span key={juz} className="page-scrubber-tick" style={{ left: `${pctForPage(start)}%` }} aria-hidden="true" />
         ))}
         <input
@@ -86,7 +92,7 @@ export default function PageScrubber({ currentPage, onNavigate, onScrubbingChang
           onPointerUp={commitScrub}
           onPointerCancel={commitScrub}
           aria-label={t('library.scrubberLabel')}
-          aria-valuetext={`${fmtNum(previewPage)} · ${t('library.juzInfoLabel', { n: fmtNum(previewJuz) })}`}
+          aria-valuetext={previewLabel}
         />
       </div>
     </div>

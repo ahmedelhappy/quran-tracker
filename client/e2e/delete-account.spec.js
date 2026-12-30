@@ -22,9 +22,10 @@ test('deleting the account signs out, blocks sign-in and leaves no data behind',
   expect(before).toMatchObject({ User: 1, UserProgress: 3, Annotation: 1, Bookmark: 1, Todo: 1 })
 
   await signIn(page, account)
-  await page.goto('/settings')
-  await page.getByRole('button', { name: 'Delete Account' }).click()
-  await page.getByRole('button', { name: 'Yes, Delete' }).click()
+  await page.goto('/settings?tab=profile')
+  await page.getByRole('button', { name: 'Delete', exact: true }).click()
+  await page.getByRole('button', { name: 'Delete account' }).click()
+  await expect(page.getByText('Your account was deleted')).toBeVisible()
 
   // Signed out and off the protected page. Where it lands races: the app
   // navigates to the landing page while the protected route, seeing no user,
@@ -35,11 +36,11 @@ test('deleting the account signs out, blocks sign-in and leaves no data behind',
   // The old token is dead, and the password no longer opens anything.
   expect((await request.get(`${API}/auth/me`, { headers })).status()).toBe(401)
   await page.goto('/login')
-  await page.getByLabel('Email Address').fill(account.email)
+  await page.getByLabel('Email').fill(account.email)
   await page.getByLabel('Password', { exact: true }).fill(account.password)
   await page.getByRole('button', { name: 'Log In' }).click()
   // Said under the form (and tied to both fields), as well as in the toast.
-  await expect(page.locator('#login-error')).toHaveText('Invalid email or password')
+  await expect(page.locator('#login-error')).toHaveText('Wrong email or password.')
   await expect(page.getByLabel('Password', { exact: true })).toHaveAttribute('aria-invalid', 'true')
   await expect(page).toHaveURL(/\/login$/)
 

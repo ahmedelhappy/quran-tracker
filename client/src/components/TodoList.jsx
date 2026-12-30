@@ -8,6 +8,8 @@ import { useAuth } from '../hooks/useAuth';
 import { MAX_TODO_TEXT } from '../services/todoBackends';
 import { toArabicDigits } from '../utils/formatNumber';
 import Tooltip from './Tooltip';
+import { inputCls } from './ui/styles';
+import IconButton from './ui/IconButton';
 
 // "My to-do" — a personal list in the Library's sidebar (a tab beside the
 // timer) and on the Dashboard: the SAME list in both (services/todoStore.js).
@@ -24,11 +26,19 @@ import Tooltip from './Tooltip';
 // that jumped to the bottom on a tick would move out from under the pointer
 // (and need a place to jump back to on an untick). "Clear completed" tidies up.
 //
+// With a mouse, a row's grip, pencil and cross show when the pointer or the
+// keyboard is on that row; a list at rest is just its items. Touch has no hover,
+// so there they always show.
+//
 // variant 'sidebar' — grows with the list (the sidebar scrolls);
-// 'card' — the Dashboard: a fixed height whatever the list holds or whether it
-// has loaded yet, so the page never shifts under it.
+// 'card' — the Dashboard: it shrinks to the height its box allows, and the items
+// scroll between the field above them and the count below.
 
-const iconBtn = 'shrink-0 inline-flex items-center justify-center w-6 h-6 pointer-coarse:w-8 pointer-coarse:h-8 rounded-md text-[#707974] dark:text-gray-500 hover:text-[#004f35] dark:hover:text-emerald-400 hover:bg-[#f0f4ff] dark:hover:bg-gray-700 transition-colors';
+const iconBtn = 'shrink-0 inline-flex items-center justify-center w-7 h-8 pointer-coarse:w-10 pointer-coarse:h-11 rounded-lg text-muted hover:text-ink hover:bg-subtle transition-colors';
+// Shown on the row in use only, where there is a pointer that can hover. The grip
+// then hangs in the margin, so the items line up with the field above them.
+const onRowOnly = '[@media(hover:hover)]:opacity-0 group-hover:opacity-100 group-focus-within:opacity-100';
+const quietBtn = 'min-h-7 pointer-coarse:min-h-11 font-semibold text-brand-ink hover:underline underline-offset-2';
 
 export default function TodoList({ variant = 'sidebar' }) {
   const { t, i18n } = useTranslation();
@@ -218,18 +228,18 @@ export default function TodoList({ variant = 'sidebar' }) {
     // Signed in, but the session could not be checked: the list is the
     // account's, so it waits for that check rather than showing the guest one.
     body = (
-      <div className="flex flex-col items-start gap-2 py-2 text-xs text-[#707974] dark:text-gray-400">
+      <div className="flex flex-col items-start gap-1 py-2 text-sm text-muted">
         {t('todo.sessionUnverified')}
-        <button type="button" onClick={() => retrySession()} className="font-semibold text-[#004f35] dark:text-emerald-400 hover:underline">
+        <button type="button" onClick={() => retrySession()} className={quietBtn}>
           {t('common.retry')}
         </button>
       </div>
     );
   } else if (!ready && status === 'error') {
     body = (
-      <div className="flex flex-col items-start gap-2 py-2 text-xs text-[#707974] dark:text-gray-400">
+      <div className="flex flex-col items-start gap-1 py-2 text-sm text-muted">
         {t('todo.loadFailed')}
-        <button type="button" onClick={() => store?.retry().catch(() => {})} className="font-semibold text-[#004f35] dark:text-emerald-400 hover:underline">
+        <button type="button" onClick={() => store?.retry().catch(() => {})} className={quietBtn}>
           {t('common.retry')}
         </button>
       </div>
@@ -237,11 +247,11 @@ export default function TodoList({ variant = 'sidebar' }) {
   } else if (!ready) {
     body = (
       <div className="flex flex-col gap-2 py-1" aria-busy="true" aria-label={t('common.loading')}>
-        {[0, 1, 2].map((i) => <div key={i} className="h-5 rounded bg-[#eef1f8] dark:bg-gray-700/60 animate-pulse" />)}
+        {[0, 1, 2].map((i) => <div key={i} className="h-6 rounded-lg bg-sunken animate-pulse" />)}
       </div>
     );
   } else if (items.length === 0) {
-    body = <p className="py-2 text-xs text-[#707974] dark:text-gray-500">{t('todo.empty')}</p>;
+    body = <p className="py-1 text-sm text-muted">{t('todo.empty')}</p>;
   } else {
     body = (
       <ul ref={listRef} aria-label={t('todo.listLabel')} className="flex flex-col gap-0.5" data-testid="todo-list">
@@ -256,13 +266,16 @@ export default function TodoList({ variant = 'sidebar' }) {
               ref={(el) => { if (el) rowRefs.current.set(key, el); else rowRefs.current.delete(key); }}
               onKeyDown={(e) => onRowKeyDown(e, index, false)}
               style={shift ? { transform: `translateY(${shift}px)` } : undefined}
-              className={`group relative flex items-start gap-1 rounded-md py-0.5 pe-0.5 ${
+              className={`group relative flex items-start gap-0.5 rounded-lg ${
                 dragged
-                  ? 'z-10 bg-white dark:bg-gray-800 shadow-lg ring-1 ring-[#004f35]/25 dark:ring-emerald-500/30'
+                  ? 'z-10 bg-surface shadow-float ring-1 ring-brand-line'
                   : drag ? 'transition-transform duration-150' : ''
               } ${item.pending ? 'opacity-70' : ''}`}
               data-todo-row={item.text}
             >
+              {/* Hover names the gesture; the same text describes the grip for
+                  screen readers. Hidden while a drag is under way. */}
+              <Tooltip label={t('todo.moveHint')} suppressed={!!drag}>
               <button
                 type="button"
                 data-todo-grip
@@ -274,17 +287,22 @@ export default function TodoList({ variant = 'sidebar' }) {
                 onPointerCancel={() => endDrag(false)}
                 onLostPointerCapture={() => endDrag(false)}
                 onKeyDown={(e) => onRowKeyDown(e, index, true)}
-                className={`${iconBtn} touch-none select-none ${dragged ? 'cursor-grabbing' : 'cursor-grab'}`}
+                className={`${iconBtn} -ms-2 [@media(hover:hover)]:absolute [@media(hover:hover)]:ms-0 [@media(hover:hover)]:-start-[18px] [@media(hover:hover)]:w-4.5 touch-none select-none ${dragged ? 'cursor-grabbing' : `cursor-grab ${onRowOnly}`}`}
               >
-                <LuGripVertical className="w-3.5 h-3.5" aria-hidden="true" />
+                <LuGripVertical className="w-4 h-4" aria-hidden="true" />
               </button>
-              <input
-                type="checkbox"
-                checked={item.done}
-                onChange={() => toggle(item)}
-                aria-labelledby={textId}
-                className="shrink-0 mt-1 w-4 h-4 rounded accent-[#004f35] dark:accent-emerald-500 cursor-pointer"
-              />
+              </Tooltip>
+              {/* The label is only room for the pointer around the box: 28 px, 44 under
+                  a finger. The item's text names it (a double click there edits). */}
+              <label className="shrink-0 inline-flex items-center justify-center w-7 h-7 mt-0.5 -ms-[5px] -me-1 pointer-coarse:w-11 pointer-coarse:h-11 pointer-coarse:mt-0 pointer-coarse:-mx-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={item.done}
+                  onChange={() => toggle(item)}
+                  aria-labelledby={textId}
+                  className="w-4.5 h-4.5 pointer-coarse:w-5 pointer-coarse:h-5 accent-brand cursor-pointer"
+                />
+              </label>
               {editing === key ? (
                 <EditField item={item} label={t('todo.editField')} textDir={textDir} onDone={(text, keepFocus) => endEdit(item, text, keepFocus)} />
               ) : (
@@ -292,23 +310,23 @@ export default function TodoList({ variant = 'sidebar' }) {
                   id={textId}
                   {...textDir}
                   onDoubleClick={() => setEditing(key)}
-                  className={`flex-1 min-w-0 px-0.5 py-0.5 text-sm leading-snug wrap-anywhere ${
-                    item.done ? 'line-through text-[#a0a6ab] dark:text-gray-600' : 'text-[#253033] dark:text-gray-200'
+                  className={`flex-1 min-w-0 px-1.5 py-1.5 pointer-coarse:py-3 text-sm leading-snug wrap-anywhere ${
+                    item.done ? 'line-through text-muted' : 'text-ink'
                   }`}
                 >
                   {item.text}
                 </span>
               )}
               {editing !== key && (
-                <span className="flex items-center">
+                <span className={`flex items-center ${onRowOnly}`}>
                   <Tooltip label={t('todo.editLabel', { text: item.text })}>
                     <button type="button" data-todo-edit onClick={() => setEditing(key)} className={iconBtn}>
-                      <FiEdit2 className="w-3 h-3" aria-hidden="true" />
+                      <FiEdit2 className="w-3.5 h-3.5" aria-hidden="true" />
                     </button>
                   </Tooltip>
                   <Tooltip label={t('todo.deleteLabel', { text: item.text })}>
-                    <button type="button" data-todo-delete onClick={() => remove(item, index)} className={`${iconBtn} hover:text-red-600! dark:hover:text-red-400!`}>
-                      <FiX className="w-3.5 h-3.5" aria-hidden="true" />
+                    <button type="button" data-todo-delete onClick={() => remove(item, index)} className={`${iconBtn} hover:text-danger-ink!`}>
+                      <FiX className="w-4 h-4" aria-hidden="true" />
                     </button>
                   </Tooltip>
                 </span>
@@ -321,7 +339,7 @@ export default function TodoList({ variant = 'sidebar' }) {
   }
 
   return (
-    <div className={`flex flex-col gap-2 ${card ? 'h-full min-h-0' : ''}`} data-testid="todo">
+    <div className={`flex flex-col gap-2 ${card ? 'min-h-0' : ''}`} data-testid="todo">
       <form onSubmit={add} className="flex items-center gap-1.5">
         <input
           ref={inputRef}
@@ -332,32 +350,31 @@ export default function TodoList({ variant = 'sidebar' }) {
           placeholder={t('todo.addPlaceholder')}
           aria-label={t('todo.addLabel')}
           enterKeyHint="done"
-          className="flex-1 min-w-0 rounded-lg border border-[#dce2f3] dark:border-gray-600 bg-white dark:bg-gray-900/40 px-2.5 py-1.5 text-sm text-[#253033] dark:text-gray-100 placeholder:text-[#9aa1a6] dark:placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-[#004f35]/30 dark:focus:ring-emerald-500/40"
+          className={`${inputCls} flex-1 min-w-0 h-10 pointer-coarse:h-11 text-sm`}
         />
-        <Tooltip label={t('todo.add')}>
-          <button
-            type="submit"
-            disabled={!draft.trim() || !store}
-            className="shrink-0 inline-flex items-center justify-center w-8 h-8 rounded-lg bg-[#004f35] text-white hover:bg-[#003527] transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
-          >
-            <FiPlus className="w-4 h-4" aria-hidden="true" />
-          </button>
-        </Tooltip>
+        <IconButton
+          type="submit"
+          variant="solid"
+          icon={FiPlus}
+          label={t('todo.add')}
+          disabled={!draft.trim() || !store}
+          className="w-10 h-10"
+        />
       </form>
 
-      <div className={card ? 'flex-1 min-h-0 overflow-y-auto overscroll-contain -mx-1 px-1' : ''}>{body}</div>
+      <div className={card ? 'flex-1 min-h-0 overflow-y-auto overscroll-contain -mx-5 px-5' : ''}>{body}</div>
 
       {ready && items.length > 0 && (
-        <div className="flex items-center justify-between gap-2 text-[11px] text-[#707974] dark:text-gray-500">
+        <div className="flex items-center justify-between gap-2 min-h-7 text-caption text-muted">
           <span>{left ? t('todo.left', { n: num(left) }) : t('todo.allDone')}</span>
           {done > 0 && (
-            <button type="button" onClick={clearCompleted} className="font-semibold hover:text-[#004f35] dark:hover:text-emerald-400 transition-colors">
+            <button type="button" onClick={clearCompleted} className={quietBtn}>
               {t('todo.clearCompleted')}
             </button>
           )}
         </div>
       )}
-      {local && <p className="text-[11px] leading-snug text-[#707974] dark:text-gray-500">{t('todo.localNote')}</p>}
+      {local && <p className="text-caption leading-snug text-muted">{t('todo.localNote')}</p>}
 
       <p id={`${hintId}-hint`} className="sr-only">{t('todo.moveHint')}</p>
       <p className="sr-only" aria-live="polite">{announcement}</p>
@@ -392,7 +409,7 @@ function EditField({ item, label, textDir, onDone }) {
         else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); finish(null, true); }
       }}
       onBlur={(e) => finish(e.currentTarget.value, false)}
-      className="flex-1 min-w-0 rounded-md border border-[#004f35]/40 dark:border-emerald-500/50 bg-white dark:bg-gray-900/40 px-1.5 py-0.5 text-sm text-[#253033] dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-[#004f35]/30 dark:focus:ring-emerald-500/40"
+      className="flex-1 min-w-0 h-8 pointer-coarse:h-11 rounded-lg border border-brand-ink bg-surface px-1.5 text-sm pointer-coarse:text-base text-ink focus-visible:outline-offset-[-1px]!"
     />
   );
 }
@@ -405,7 +422,7 @@ export function TodoSummary() {
   const left = items.filter((it) => !it.done).length;
   const n = i18n.language === 'ar' ? toArabicDigits(left) : String(left);
   return (
-    <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#707974] dark:text-gray-400">
+    <span className="inline-flex items-center gap-1 text-caption font-medium text-muted">
       <LuListTodo className="w-3.5 h-3.5" aria-hidden="true" />
       {left ? t('todo.left', { n }) : t('todo.allDone')}
     </span>

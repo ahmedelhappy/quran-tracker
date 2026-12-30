@@ -98,7 +98,10 @@ export const AuthProvider = ({ children }) => {
         setSessionError(offline ? 'offline' : 'server');
       }
     } finally {
-      setLoading(false);
+      // Only the newest check ends the wait. One that was replaced used to end it
+      // too, with nobody signed in yet: a deep link then went to the login page
+      // and, a moment later, on to the dashboard instead of where it pointed.
+      if (seq === checkSeqRef.current) setLoading(false);
     }
   }, [syncLanguage]);
 
@@ -161,6 +164,7 @@ export const AuthProvider = ({ children }) => {
       checkSeqRef.current++; // a session check still in flight must not undo this
       setSessionToken(token);
       setUser(userData);
+      setLoading(false);
       syncLanguage(userData);
 
       return { success: true };
@@ -182,6 +186,7 @@ export const AuthProvider = ({ children }) => {
       checkSeqRef.current++; // a session check still in flight must not undo this
       setSessionToken(token);
       setUser(userData);
+      setLoading(false);
       syncLanguage(userData);
 
       return { success: true };
@@ -222,6 +227,7 @@ export const AuthProvider = ({ children }) => {
     clearRecentPages(); // also resets the list this tab holds in memory
     setUser(null);
     setSessionError(null);
+    setLoading(false);
   };
 
   // Update user data in context (used after profile updates)

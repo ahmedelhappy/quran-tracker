@@ -3,6 +3,7 @@ import { initReactI18next } from 'react-i18next';
 import LanguageDetector from 'i18next-browser-languagedetector';
 import { storage } from './utils/safeStorage';
 import { reloadForStaleBuild } from './utils/staleChunkReload';
+import { toArabicDigits } from './utils/formatNumber';
 import enUrl from './locales/en.json?url';
 import arUrl from './locales/ar.json?url';
 
@@ -50,6 +51,20 @@ const localeFiles = {
       })
       .then((data) => callback(null, data), (err) => callback(err, true));
   },
+};
+
+// One digit system per language: a number put into an Arabic sentence is written in
+// Arabic-Indic digits, like the sentence's own (ar.json) and like every number
+// outside a sentence (hooks/useFmtNum.js). Numbers only: a string is somebody's
+// name, or was formatted already. (`alwaysFormat` below is what calls this for every
+// value; it stands in for i18next's own formatter, whose `{{n, number}}` syntax no
+// string here uses.)
+const numbers = {
+  type: 'formatter',
+  init() {},
+  add() {},
+  addCached() {},
+  format: (value, _format, lng) => (typeof value === 'number' && lng === 'ar' ? toArabicDigits(value) : value),
 };
 
 // A language whose strings could not be fetched (after the retries) is logged
@@ -101,6 +116,7 @@ export const switchLanguage = async (lng) => {
 // render with raw keys — and the toast says why.
 export const i18nReady = i18n
   .use(localeFiles)
+  .use(numbers)
   .use(LanguageDetector)
   .use(initReactI18next)
   .init({
@@ -123,7 +139,7 @@ export const i18nReady = i18n
     // is reported within about a second instead of i18next's default ~11 s.
     maxRetries: 2,
     retryTimeout: 300,
-    interpolation: { escapeValue: false },
+    interpolation: { escapeValue: false, alwaysFormat: true },
   })
   .then(async () => {
     if (!i18n.hasResourceBundle(i18n.language, NS) && i18n.language !== 'en') {

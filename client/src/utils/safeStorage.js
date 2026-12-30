@@ -84,10 +84,11 @@ export const TOKEN_KEY = 'token';
 //   theme, lang, langExplicit                        appearance and language
 //   reciter, recentReciters, playbackRate, versePause,
 //   tafsirEdition, tafsirPanelWidth, mushafView, mushafSidebar,
-//   mushafAnnoVisible, mushafZoom, readerTools, readerToolsTab,
-//   chatbotPosY, singleKeyShortcuts                  reader and layout settings
-//   seenLibraryTour, seenVerseActionsHint, seenVerseTapCue,
-//   seenDashboardTour, seenMemorizeGuide             first-run hints shown here
+//   mushafAnnoVisible, mushafZoom, readerTools,
+//   singleKeyShortcuts                               reader and layout settings
+//   dashboardTimer, dashboardTodo                    the dashboard's cards, folded or open
+//   seenLibraryTour, seenVerseTapCue,
+//   seenDashboardTour                                first-run hints shown here
 //   timerState, timerSettings                        the timer — a device tool
 //                                                    that never touches an account
 //   guestTodos                                       the SIGNED-OUT to-do list:
