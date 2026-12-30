@@ -16,7 +16,7 @@ const HeaderButton = () => {
   return <button ref={buttonRef} onClick={() => setOpen(!open)}>open the assistant</button>;
 };
 const renderAssistant = () => render(
-  <MemoryRouter><AssistantProvider><HeaderButton /><AssistantPanel /></AssistantProvider></MemoryRouter>
+  <MemoryRouter><AssistantProvider><HeaderButton /><AssistantPanel /></AssistantProvider></MemoryRouter>,
 );
 
 const openAndAsk = () => {

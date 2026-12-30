@@ -53,8 +53,8 @@ describe('Leaderboard API', () => {
     assert.equal(res.status, 200);
     const { entries, me, totalRanked } = res.body.data;
     assert.equal(totalRanked, 2);
-    assert.deepEqual(entries.map(e => e.displayName), ['Alpha', 'Beta']);
-    assert.deepEqual(entries.map(e => e.rank), [1, 2]);
+    assert.deepEqual(entries.map((e) => e.displayName), ['Alpha', 'Beta']);
+    assert.deepEqual(entries.map((e) => e.rank), [1, 2]);
     assert.equal(entries[0].pages, 5);
     assert.equal(me.displayName, 'Alpha');
     assert.equal(me.rank, 1);
@@ -163,7 +163,7 @@ describe('Leaderboard API', () => {
       .set('Authorization', auth(me._id)).send({ pageNumber: 3, type: 'new' });
     assert.equal(
       (await request(app).get('/api/leaderboard?period=all').set('Authorization', auth(me._id))).body.data.me.pages,
-      3
+      3,
     );
 
     // Undo the page completed today.
@@ -171,7 +171,7 @@ describe('Leaderboard API', () => {
       .set('Authorization', auth(me._id)).send({ pageNumber: 3, type: 'new' });
     assert.equal(
       (await request(app).get('/api/leaderboard?period=all').set('Authorization', auth(me._id))).body.data.me.pages,
-      2
+      2,
     );
 
     // Replace the whole memorized set from the Progress page editor.
@@ -179,7 +179,7 @@ describe('Leaderboard API', () => {
       .set('Authorization', auth(me._id)).send({ memorizedPages: [1, 2, 3, 4, 5] });
     assert.equal(
       (await request(app).get('/api/leaderboard?period=all').set('Authorization', auth(me._id))).body.data.me.pages,
-      5
+      5,
     );
 
     // Marking a verse range (units endpoint) is a page-count change as well.
@@ -188,7 +188,7 @@ describe('Leaderboard API', () => {
       .send({ action: 'remove', unit: 'page', ref: 5 });
     assert.equal(
       (await request(app).get('/api/leaderboard?period=all').set('Authorization', auth(me._id))).body.data.me.pages,
-      4
+      4,
     );
 
     // A full reset drops the user off the board entirely.

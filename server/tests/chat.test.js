@@ -206,7 +206,7 @@ describe('POST /api/chat — no personal data reaches Groq', () => {
     groqImpl = null;
   });
 
-  test("the payload carries the plan but not the name, email, id, display name or dates", async () => {
+  test('the payload carries the plan but not the name, email, id, display name or dates', async () => {
     const user = await createUser({
       name: 'Zubaydah Qx7Tracer',
       email: 'zq7.tracer+h05@example.com',

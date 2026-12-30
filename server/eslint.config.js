@@ -1,4 +1,5 @@
 const js = require('@eslint/js');
+const stylistic = require('@stylistic/eslint-plugin');
 const globals = require('globals');
 const { defineConfig } = require('eslint/config');
 
@@ -21,6 +22,7 @@ const layer = (name, i) => ({
 module.exports = defineConfig([
   {
     files: ['**/*.js'],
+    plugins: { '@stylistic': stylistic },
     extends: [js.configs.recommended],
     languageOptions: { ecmaVersion: 'latest', sourceType: 'commonjs', globals: globals.node },
     rules: {
@@ -29,6 +31,14 @@ module.exports = defineConfig([
       'no-unused-vars': ['error', { ignoreRestSiblings: true }],
       'no-var': 'error',
       'prefer-const': 'error',
+
+      // One way to write it, so that no review has to be about commas. `--fix` does it.
+      '@stylistic/arrow-parens': ['error', 'always'],
+      '@stylistic/comma-dangle': ['error', 'always-multiline'],
+      '@stylistic/eol-last': 'error',
+      '@stylistic/no-trailing-spaces': 'error',
+      '@stylistic/quotes': ['error', 'single', { avoidEscape: true, allowTemplateLiterals: 'always' }],
+      '@stylistic/semi': ['error', 'always'],
 
       // Limits that keep a file about one thing. progressController.js once reached 1,825
       // lines; a file or a function that meets one of these is asking to be split.

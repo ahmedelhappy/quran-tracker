@@ -14,7 +14,7 @@ const missing = REQUIRED_ENV.filter((key) => !process.env[key]);
 if (missing.length) {
   console.error(
     `❌ Missing required environment variable(s): ${missing.join(', ')}.\n` +
-    '   Set them in server/.env before starting the server.'
+    '   Set them in server/.env before starting the server.',
   );
   process.exit(1);
 }

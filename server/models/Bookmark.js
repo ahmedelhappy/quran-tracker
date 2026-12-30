@@ -23,7 +23,7 @@ const bookmarkSchema = new mongoose.Schema(
       default: '',
     },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 // A page may hold several bookmarks as long as their names differ. Non-empty
@@ -33,7 +33,7 @@ const bookmarkSchema = new mongoose.Schema(
 bookmarkSchema.index({ userId: 1, pageNumber: 1 });
 bookmarkSchema.index(
   { userId: 1, pageNumber: 1, label: 1 },
-  { unique: true, partialFilterExpression: { label: { $eq: '' } }, name: 'one_unnamed_per_page' }
+  { unique: true, partialFilterExpression: { label: { $eq: '' } }, name: 'one_unnamed_per_page' },
 );
 
 module.exports = mongoose.model('Bookmark', bookmarkSchema);

@@ -38,7 +38,7 @@ describe('final JSON error handler', () => {
     assert.deepEqual(res.body, { success: false, code: 'PAYLOAD_TOO_LARGE', message: 'Request body is too large' });
   });
 
-  test("another parser client error keeps its status, as JSON", async () => {
+  test('another parser client error keeps its status, as JSON', async () => {
     const res = await request(app)
       .post('/api/auth/login')
       .set('Content-Type', 'application/json; charset=klingon')

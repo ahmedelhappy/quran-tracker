@@ -83,7 +83,7 @@ const annotationSchema = new mongoose.Schema(
     x: { type: Number, default: undefined },
     y: { type: Number, default: undefined },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 // Primary read path: every annotation on a page for the reader.
@@ -95,7 +95,7 @@ annotationSchema.index({ userId: 1, kind: 1 });
 // first saves race (see upsertDrawing).
 annotationSchema.index(
   { userId: 1, pageNumber: 1, kind: 1 },
-  { unique: true, partialFilterExpression: { kind: 'drawing' }, name: 'one_drawing_per_page' }
+  { unique: true, partialFilterExpression: { kind: 'drawing' }, name: 'one_drawing_per_page' },
 );
 
 module.exports = mongoose.model('Annotation', annotationSchema);

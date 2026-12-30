@@ -1,13 +1,14 @@
-import js from '@eslint/js'
-import globals from 'globals'
-import reactHooks from 'eslint-plugin-react-hooks'
-import { reactRefresh } from 'eslint-plugin-react-refresh'
-import { defineConfig, globalIgnores } from 'eslint/config'
+import js from '@eslint/js';
+import stylistic from '@stylistic/eslint-plugin';
+import globals from 'globals';
+import reactHooks from 'eslint-plugin-react-hooks';
+import { reactRefresh } from 'eslint-plugin-react-refresh';
+import { defineConfig, globalIgnores } from 'eslint/config';
 
 // The layers of src/, the lowest first. Each may use those before it, never those after it: a rule about dates knows
 // nothing of React, and a hook nothing of what is drawn with it.
-const LAYERS = ['data', 'utils', 'services', 'hooks', 'components', 'context', 'pages']
-const above = (layer) => LAYERS.slice(LAYERS.indexOf(layer) + 1)
+const LAYERS = ['data', 'utils', 'services', 'hooks', 'components', 'context', 'pages'];
+const above = (layer) => LAYERS.slice(LAYERS.indexOf(layer) + 1);
 const layer = (name) => ({
   files: [`src/${name}/**/*.{js,jsx}`],
   ignores: ['**/*.test.{js,jsx}'],
@@ -19,12 +20,13 @@ const layer = (name) => ({
       }],
     }],
   },
-})
+});
 
 export default defineConfig([
   globalIgnores(['dist', 'playwright-report', 'test-results']),
   {
     files: ['**/*.{js,jsx}'],
+    plugins: { '@stylistic': stylistic },
     extends: [
       js.configs.recommended,
       reactHooks.configs.flat.recommended,
@@ -43,6 +45,14 @@ export default defineConfig([
       eqeqeq: ['error', 'always', { null: 'ignore' }],
       'no-shadow': 'error',
       'no-nested-ternary': 'error',
+
+      // One way to write it, so that no review has to be about commas. `--fix` does it.
+      '@stylistic/arrow-parens': ['error', 'always'],
+      '@stylistic/comma-dangle': ['error', 'always-multiline'],
+      '@stylistic/eol-last': 'error',
+      '@stylistic/no-trailing-spaces': 'error',
+      '@stylistic/quotes': ['error', 'single', { avoidEscape: true, allowTemplateLiterals: 'always' }],
+      '@stylistic/semi': ['error', 'always'],
     },
   },
   {
@@ -73,4 +83,4 @@ export default defineConfig([
     files: ['e2e/**/*.js', 'playwright.config.js'],
     languageOptions: { globals: { ...globals.browser, ...globals.node } },
   },
-])
+]);

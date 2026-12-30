@@ -204,7 +204,7 @@ describe('Auth API', () => {
     // A token that was minted a minute ago (its `iat` predates the change below).
     const oldToken = jwt.sign(
       { id: user._id, iat: Math.floor(Date.now() / 1000) - 60 },
-      process.env.JWT_SECRET
+      process.env.JWT_SECRET,
     );
 
     // Before any change, the token is accepted.

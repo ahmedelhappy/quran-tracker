@@ -35,7 +35,7 @@ export function rangesToPages(pageRanges) {
 // Per row, the translation key of what is wrong with its start or end, if anything.
 export function validateRanges(pageRanges) {
   const errors = pageRanges.map(() => ({}));
-  const parsed = pageRanges.map(r => ({ start: parseInt(r.start, 10), end: parseInt(r.end, 10) }));
+  const parsed = pageRanges.map((r) => ({ start: parseInt(r.start, 10), end: parseInt(r.end, 10) }));
   parsed.forEach((r, i) => {
     if (r.start !== '' && !isNaN(r.start) && (r.start < 1 || r.start > TOTAL_PAGES))
       errors[i].start = 'common.validationRange';

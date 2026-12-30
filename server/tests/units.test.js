@@ -29,7 +29,7 @@ describe('segments.js — unit compilation', () => {
     assert.deepEqual(range, { from: '2:26', to: '2:43' });
 
     const pages = segments.rangeToPages(range.from, range.to);
-    assert.deepEqual(pages.map(p => p.pageNumber), [5, 6, 7]);
+    assert.deepEqual(pages.map((p) => p.pageNumber), [5, 6, 7]);
 
     assert.equal(pages[0].coversWholePage, false);
     assert.deepEqual(pages[0], { pageNumber: 5, fromVerseKey: '2:26', toVerseKey: '2:29', coversWholePage: false });
@@ -102,7 +102,7 @@ describe('PUT /api/progress/units', () => {
     assert.equal(res.status, 200);
 
     const docs = await UserProgress.find({ userId: user._id }).sort({ pageNumber: 1 });
-    const byPage = new Map(docs.map(d => [d.pageNumber, d]));
+    const byPage = new Map(docs.map((d) => [d.pageNumber, d]));
 
     // The two pages rub 126 shares with its neighbours must be PARTIAL, not whole.
     for (const shared of [315, 317]) {
@@ -115,9 +115,9 @@ describe('PUT /api/progress/units', () => {
     }
 
     // And nothing outside rub 126's own verse span is touched at all.
-    const touched = docs.map(d => d.pageNumber);
+    const touched = docs.map((d) => d.pageNumber);
     const r126 = segments.compileUnitRange('rub', 126);
-    const spanned = segments.rangeToPages(r126.from, r126.to).map(p => p.pageNumber);
+    const spanned = segments.rangeToPages(r126.from, r126.to).map((p) => p.pageNumber);
     assert.deepEqual(touched, spanned);
     assert.ok(!touched.includes(312), 'the start of rub 125 must be untouched');
     assert.ok(!touched.includes(319), 'the end of rub 127 must be untouched');
@@ -165,13 +165,13 @@ describe('PUT /api/progress/units', () => {
 
     assert.equal(res.status, 200);
     assert.deepEqual(
-      res.body.data.affectedPages.map(p => p.pageNumber).sort((a, b) => a - b),
-      [5, 6, 7]
+      res.body.data.affectedPages.map((p) => p.pageNumber).sort((a, b) => a - b),
+      [5, 6, 7],
     );
 
     const page5 = await UserProgress.findOne({ userId: user._id, pageNumber: 5 });
     assert.equal(page5.status, 'memorized');
-    assert.deepEqual(page5.toObject().segments.map(s => ({ from: s.from, to: s.to })), [{ from: '2:26', to: '2:29' }]);
+    assert.deepEqual(page5.toObject().segments.map((s) => ({ from: s.from, to: s.to })), [{ from: '2:26', to: '2:29' }]);
 
     const page6 = await UserProgress.findOne({ userId: user._id, pageNumber: 6 });
     assert.equal(page6.status, 'memorized');
@@ -209,7 +209,7 @@ describe('PUT /api/progress/units', () => {
 
     assert.equal(res.status, 200);
     const doc = await UserProgress.findOne({ userId: user._id, pageNumber: 1 });
-    assert.deepEqual(doc.toObject().segments.map(s => ({ from: s.from, to: s.to })), [{ from: '1:1', to: '1:4' }]);
+    assert.deepEqual(doc.toObject().segments.map((s) => ({ from: s.from, to: s.to })), [{ from: '1:1', to: '1:4' }]);
   });
 
   test('adding verses, or a unit that shares a page, never shrinks a page that is already memorized whole', async () => {
@@ -262,7 +262,7 @@ describe('PUT /api/progress/units', () => {
 
     const juzProgress = await request(app).get('/api/progress/juz').set('Authorization', auth);
     assert.equal(juzProgress.status, 200);
-    const juz1 = juzProgress.body.data.find(j => j.juzNumber === 1);
+    const juz1 = juzProgress.body.data.find((j) => j.juzNumber === 1);
     assert.ok(Math.abs(juz1.memorizedPages - 4 / 7) < 1e-9);
     assert.equal(juz1.fullPages, 0);
     assert.equal(juz1.isComplete, false);

@@ -62,10 +62,10 @@ export const ToastProvider = ({ children }) => {
   // showToast(message, type, { action: { label, onClick }, duration })
   const showToast = useCallback((message, type = 'info', { action, duration } = {}) => {
     const id = Date.now() + Math.random();
-    setToasts(prev => [...prev, { id, message, type, action, duration: duration ?? (action ? ACTION_DURATION : DURATION) }]);
+    setToasts((prev) => [...prev, { id, message, type, action, duration: duration ?? (action ? ACTION_DURATION : DURATION) }]);
   }, []);
 
-  const dismiss = useCallback((id) => setToasts(prev => prev.filter(t => t.id !== id)), []);
+  const dismiss = useCallback((id) => setToasts((prev) => prev.filter((t) => t.id !== id)), []);
   // One value for the provider's life. A fresh object per render re-rendered every
   // component that calls useToast — the whole Library, twice per toast (shown,
   // then gone) — although showToast itself never changes (M-10).
@@ -91,9 +91,9 @@ export const ToastProvider = ({ children }) => {
             behind other speech, and everything else waits its turn (M-12).
             Spacing is padding on each toast, not a gap, so an empty region
             takes no room. */}
-        {[['alert', toasts.filter(t => t.type === 'error')], ['status', toasts.filter(t => t.type !== 'error')]].map(([role, list]) => (
+        {[['alert', toasts.filter((t) => t.type === 'error')], ['status', toasts.filter((t) => t.type !== 'error')]].map(([role, list]) => (
           <div key={role} role={role} aria-live={role === 'alert' ? 'assertive' : 'polite'} className="flex flex-col items-center">
-            {list.map(t => (
+            {list.map((t) => (
               <div key={t.id} className="pb-2">
                 <ToastItem {...t} onDismiss={dismiss} />
               </div>

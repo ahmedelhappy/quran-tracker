@@ -34,7 +34,7 @@ describe('daily verse cache keeps only the current day (L-15)', () => {
     expect(window.localStorage.getItem('recentPages')).toBe('[]');
   });
 
-  it("a cached verse for today is used as is, without a request", async () => {
+  it('a cached verse for today is used as is, without a request', async () => {
     window.localStorage.setItem('dailyVerse:2026-10-29:en', JSON.stringify({ text: 'cached', source: 's', lang: 'en' }));
     const fetch = vi.fn();
     vi.stubGlobal('fetch', fetch);

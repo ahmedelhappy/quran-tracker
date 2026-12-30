@@ -120,6 +120,6 @@ const SURAH_NAMES = [
   { number: 114, name: 'An-Nas', nameArabic: 'الناس' },
 ];
 
-const SURAH_NAME_BY_NUMBER = Object.fromEntries(SURAH_NAMES.map(s => [s.number, s]));
+const SURAH_NAME_BY_NUMBER = Object.fromEntries(SURAH_NAMES.map((s) => [s.number, s]));
 
 module.exports = { SURAH_NAMES, SURAH_NAME_BY_NUMBER };

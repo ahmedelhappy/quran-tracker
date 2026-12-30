@@ -31,7 +31,7 @@ const Login = () => {
   // "Forgot password?" only once the server says reset is on (H-06): until an
   // email provider is configured it is off, and the link would lead nowhere.
   const resetAvailable = usePasswordResetAvailable();
-  const edit = (key) => (e) => { setForm(f => ({ ...f, [key]: e.target.value })); setError(null); };
+  const edit = (key) => (e) => { setForm((f) => ({ ...f, [key]: e.target.value })); setError(null); };
 
   const signIn = async ({ email, password }, from) => {
     setError(null);
