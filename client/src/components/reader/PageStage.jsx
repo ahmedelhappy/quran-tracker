@@ -72,7 +72,7 @@ function Pages() {
 }
 
 // The page in its scroll box. Zoomed, the box is the window the page is panned in; at the default
-// fit it does not scroll at all (useMushafZoom).
+// fit it does not scroll at all (services/zoom/pageZoom.js).
 export default function PageStage() {
   const { nav, content, stage: { scrollerRef, viewportRef }, menu, drag, swipe } = useReaderContext();
   return (

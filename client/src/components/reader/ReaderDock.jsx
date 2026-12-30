@@ -93,7 +93,6 @@ export function SelfTestBar({ className }) {
 // verses, what is picked, or the recitation and the way around (ReaderBar).
 export function WideDock() {
   const { t } = useTranslation();
-  const fmtNum = useFmtNum();
   const { layout, stage: { barRef, zoom }, recitation, marking, picked, tafsir } = useReaderContext();
   const player = usePlayer();
   const settingsOpen = layout.sheet === 'audio';
@@ -114,7 +113,6 @@ export function WideDock() {
       <WideBar
         player={player}
         zoom={zoom}
-        fmtNum={fmtNum}
         panelOpen={layout.panelShown}
         onPanel={layout.togglePanel}
         onTimer={() => { layout.setSidebar(true); layout.setTimerOpen(true); }}

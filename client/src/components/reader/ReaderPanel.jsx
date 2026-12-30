@@ -8,7 +8,6 @@ import { useAuth } from '../../hooks/useAuth';
 import { useFmtNum } from '../../hooks/useFmtNum';
 import { holdPrefetch, resumePrefetch } from '../../services/mushaf/pagePrefetch';
 import { loginPathFor } from '../../utils/returnTo';
-import MushafZoomControl from '../MushafZoomControl';
 import Button from '../ui/Button';
 import Modal from '../ui/Modal';
 import Switch from '../ui/Switch';
@@ -17,6 +16,7 @@ import GoTo from './GoTo';
 import Marks from './Marks';
 import Practice from './Practice';
 import { RecitationSettings } from './RecitationSettings';
+import { ZoomRow } from './ZoomControl';
 
 // Everything around the page that is not the bar: the way around, the bookmarks, working on the
 // page, and what was marked. Beside the page from lg; below it, in two sheets.
@@ -142,13 +142,12 @@ export function ReaderPanel() {
 
 function ToolsSheet() {
   const { t } = useTranslation();
-  const fmtNum = useFmtNum();
   const { signedIn, layout: { closeSheet }, nav, stage: { zoom }, marksVisible, setMarksVisible, drawing } = useReaderContext();
   return (
     <div className="space-y-5">
       <div className="flex items-center justify-between gap-3">
         <p className="text-ui font-medium text-ink">{t('library.zoom.group')}</p>
-        <MushafZoomControl inline zoom={zoom} fmtNum={fmtNum} />
+        <ZoomRow zoom={zoom} className="flex items-center gap-0.5" />
       </div>
       {signedIn && (
         <>

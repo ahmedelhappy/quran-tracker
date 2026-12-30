@@ -17,6 +17,13 @@ export const nudgeInto = ({ start, end }, room) => {
   return start < room.start || end - start > room.end - room.start ? start - room.start : end - room.end;
 };
 
+// Just enough to bring in all of it. Where there is no room for that, where it BEGINS (`lead`) is brought to
+// the `side` of the room that reading starts from, unless it is in already.
+export const bringInto = ({ start, end }, room, { lead, side }) => {
+  if (end - start > room.end - room.start) return lead < room.start || lead > room.end ? lead - room[side] : 0;
+  return start < room.start ? start - room.start : Math.max(0, end - room.end);
+};
+
 // To the middle, or not at all when it is in already.
 export const centreInto = ({ start, end }, room) => (start >= room.start && end <= room.end
   ? 0

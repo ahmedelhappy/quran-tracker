@@ -1,9 +1,9 @@
 import { useTranslation } from 'react-i18next';
 import { FiBookOpen, FiChevronLeft, FiChevronRight, FiChevronUp, FiHeadphones, FiPause, FiPlay, FiSidebar, FiSkipBack, FiSkipForward, FiSliders, FiX } from 'react-icons/fi';
-import MushafZoomControl from '../MushafZoomControl';
 import { TimerChip, TimerSummary } from '../timer/TimerSummary';
 import Button from '../ui/Button';
 import IconButton from '../ui/IconButton';
+import { ZoomMenu } from './ZoomControl';
 
 // The reader's one bar, always at the bottom of the window. What it holds depends
 // on what is going on (Library.jsx decides): a verse's actions, the drawing tools,
@@ -50,7 +50,7 @@ function PlayStatus({ player }) {
 }
 
 // A computer's bar: one line between the docked panels.
-export function WideBar({ player, settings, zoom, fmtNum, panelOpen, onPanel, onTimer, tafsirOpen, onTafsir }) {
+export function WideBar({ player, settings, zoom, panelOpen, onPanel, onTimer, tafsirOpen, onTafsir }) {
   const { t } = useTranslation();
   const panelLabel = t(panelOpen ? 'library.sidebar.hide' : 'library.sidebar.show');
   return (
@@ -62,7 +62,7 @@ export function WideBar({ player, settings, zoom, fmtNum, panelOpen, onPanel, on
       <Transport player={player} />
       <PlayStatus player={player} />
       {settings}
-      <MushafZoomControl zoom={zoom} fmtNum={fmtNum} />
+      <ZoomMenu zoom={zoom} />
       <Button variant="ghost" size="sm" data-testid="tafsir-toggle" icon={FiBookOpen} aria-pressed={tafsirOpen} className={tafsirOpen ? 'bg-brand-soft' : ''} onClick={onTafsir}>{t('library.tafsir')}</Button>
     </>
   );

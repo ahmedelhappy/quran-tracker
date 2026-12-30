@@ -1,8 +1,10 @@
 import { useEffect } from 'react';
-import { boxAround, centreInto, nudgeInto } from '../../utils/inSight';
+import { boxAround, bringInto, centreInto, nudgeInto } from '../../utils/inSight';
 import { wordsOfVerse } from '../../utils/mushafDom';
+import { paneOf } from '../../utils/pageAnchor';
 
 const PAD = 12;
+const ZOOMED_PAD = 24;
 
 // The part of the window between the bars that float over the page.
 const roomBetween = (above, below) => ({
@@ -23,12 +25,21 @@ export function useKeepInSight({ stage, recitedKey, pickedKey, hit, drawn, isWid
   const { viewportRef, scrollerRef, barRef, findBarRef, isZoomed } = stage;
   const behavior = reduceMotion ? 'instant' : 'smooth';
 
-  // On a zoomed page the recitation, or stepping from verse to verse, can move off the part shown.
-  const { revealWords } = stage.zoom;
+  // On a zoomed page the recitation, or stepping from verse to verse, can move off the part shown. A verse
+  // too big for that shows where it begins: its top line, at the right-hand end.
   const leading = recitedKey ?? pickedKey;
   useEffect(() => {
-    if (leading && isZoomed()) revealWords(wordsOfVerse(viewportRef.current, leading));
-  }, [leading, drawn, isZoomed, revealWords, viewportRef]);
+    const words = leading && isZoomed() ? wordsOfVerse(viewportRef.current, leading) : [];
+    if (!words.length) return;
+    const box = boxAround(words);
+    const first = words[0].getBoundingClientRect();
+    const pane = paneOf(scrollerRef.current);
+    const left = bringInto(across(box), { start: pane.left + ZOOMED_PAD, end: pane.right - ZOOMED_PAD }, { lead: first.right, side: 'end' });
+    const top = bringInto(down(box), {
+      start: Math.max(pane.top, 0) + ZOOMED_PAD, end: Math.min(pane.bottom, window.innerHeight) - ZOOMED_PAD,
+    }, { lead: first.top, side: 'start' });
+    if (Math.abs(left) >= 1 || Math.abs(top) >= 1) scrollerRef.current.scrollBy({ left, top, behavior });
+  }, [leading, drawn, isZoomed, behavior, viewportRef, scrollerRef]);
 
   // Below lg the page can be taller than the window, and the bar covers what is at its bottom.
   const shown = pickedKey ?? recitedKey;

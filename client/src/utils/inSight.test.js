@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { boxAround, centreInto, nudgeInto } from './inSight';
+import { boxAround, bringInto, centreInto, nudgeInto } from './inSight';
 
 const room = { start: 100, end: 500 };
 
@@ -11,6 +11,21 @@ describe('nudgeInto', () => {
   });
   it('shows the beginning of what is longer than the room', () => {
     expect(nudgeInto({ start: 300, end: 900 }, room)).toBe(200);
+  });
+});
+
+describe('bringInto', () => {
+  const fromTheTop = (lead) => ({ lead, side: 'start' });
+  it('brings in all of what fits, and moves nothing that is in', () => {
+    expect(bringInto({ start: 70, end: 170 }, room, fromTheTop(70))).toBe(-30);
+    expect(bringInto({ start: 450, end: 550 }, room, fromTheTop(450))).toBe(50);
+    expect(bringInto({ start: 110, end: 490 }, room, fromTheTop(110))).toBe(0);
+  });
+  it('shows where something longer than the room begins, unless that is in already', () => {
+    expect(bringInto({ start: 600, end: 1200 }, room, fromTheTop(600))).toBe(500);
+    expect(bringInto({ start: 300, end: 900 }, room, fromTheTop(300))).toBe(0);
+    // Read from its right-hand end.
+    expect(bringInto({ start: 0, end: 700 }, room, { lead: 700, side: 'end' })).toBe(200);
   });
 });
 
