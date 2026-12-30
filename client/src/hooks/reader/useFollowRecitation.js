@@ -108,8 +108,11 @@ export function useFollowRecitation({ nav, content, recitation, selection }) {
 
   // Picks a verse that may be on another page: it is turned to, and the verse is picked once its
   // words are in. With `withAudio` the turn counts as the recitation's.
+  //
+  // While a page is on its way, or could not be loaded, `verses` are still those of the page before:
+  // a verse among them has to be turned back to.
   const pickAcross = (verseKey, options) => {
-    if (verses.some((v) => v.verseKey === verseKey)) { pick(verseKey); return; }
+    if (hasArrived && verses.some((v) => v.verseKey === verseKey)) { pick(verseKey); return; }
     landOnRef.current = verseKey;
     keepingPick(() => goToPage(pageOfOrd(ordOfKey(verseKey))), options);
   };
