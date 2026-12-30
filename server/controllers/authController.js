@@ -2,10 +2,9 @@ const User = require('../models/User');
 const { handle } = require('../middleware/handle');
 const { accountView } = require('../services/accountView');
 const { issueToken, requireEmail, requireNewPassword } = require('../utils/credentials');
+const { EMAIL_MAX_LENGTH, normalizeEmail } = require('../utils/email');
 const { HttpError, badRequest, conflict } = require('../utils/httpError');
 const { loginThrottle } = require('../utils/loginThrottle');
-
-const { EMAIL_MAX_LENGTH, normalizeEmail } = User;
 
 // @desc    Register new user
 // @route   POST /api/auth/register

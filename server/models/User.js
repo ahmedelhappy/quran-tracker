@@ -1,22 +1,7 @@
 const mongoose = require("mongoose");
 const bcrypt = require("bcryptjs");
 const clock = require("../utils/clock");
-
-// RFC 5321 caps a forward path at 254 characters; nothing longer is a real address.
-const EMAIL_MAX_LENGTH = 254;
-// Deliberately loose (something@label.label) and, above all, LINEAR. The pattern
-// this replaced nested an optional separator inside a repeated group, so a
-// non-matching string like "aaaa…a!" had exponentially many ways to split — 33
-// characters froze the single-process API for ~4.5 s and every 2 more quadrupled
-// it. Here a domain label cannot contain a dot, so every character has exactly one
-// place it can match and a failure is found in one pass. It also accepts what the
-// old one wrongly refused: "+tags" and TLDs longer than three letters (.info).
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/;
-// Emails are stored trimmed and lower-cased (the setters below), so every
-// lookup — and every limit keyed on an address — must compare the same form.
-// Non-strings never get that far (the routes' type gates refuse them), but an
-// absent field arrives as undefined.
-const normalizeEmail = (raw) => (typeof raw === "string" ? raw.trim().toLowerCase() : "");
+const { EMAIL_MAX_LENGTH, EMAIL_PATTERN } = require("../utils/email");
 
 const userSchema = new mongoose.Schema(
   {
@@ -190,9 +175,4 @@ userSchema.methods.matchPassword = async function (enteredPassword) {
   return await bcrypt.compare(enteredPassword, this.password);
 };
 
-const User = mongoose.model("User", userSchema);
-
-module.exports = User;
-module.exports.EMAIL_MAX_LENGTH = EMAIL_MAX_LENGTH;
-module.exports.EMAIL_PATTERN = EMAIL_PATTERN;
-module.exports.normalizeEmail = normalizeEmail;
+module.exports = mongoose.model("User", userSchema);

@@ -1,7 +1,7 @@
 // What sign-up, sign-in, a password change and a password reset share.
 
 const jwt = require('jsonwebtoken');
-const { EMAIL_MAX_LENGTH, EMAIL_PATTERN, normalizeEmail } = require('../models/User');
+const { EMAIL_MAX_LENGTH, EMAIL_PATTERN, normalizeEmail } = require('./email');
 const { badRequest } = require('./httpError');
 const { newPasswordProblem } = require('./passwordPolicy');
 

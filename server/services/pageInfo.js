@@ -1,4 +1,4 @@
-const { getMetadataForPages } = require('../utils/quranMetadataCache');
+const { getMetadataForPages } = require('./quranMetadata');
 
 // For a page the metadata does not have: a database that was never seeded.
 const UNKNOWN_PAGE = { juzNumber: 1, surahName: 'Unknown', surahNameArabic: '', firstVerseKey: null, lastVerseKey: null };

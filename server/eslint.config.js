@@ -4,6 +4,20 @@ const { defineConfig } = require('eslint/config');
 
 const codeLines = (max) => ['error', { max, skipBlankLines: true, skipComments: true }];
 
+// The layers, the lowest first. Each may use those before it, never those after it: a rule about
+// dates knows nothing of the database, and a service nothing of the request that asked for it.
+const LAYERS = ['utils', 'models', 'services', 'chat', 'middleware', 'controllers', 'routes'];
+const layer = (name, i) => ({
+  files: [`${name}/**/*.js`],
+  rules: {
+    'no-restricted-syntax': ['error', {
+      // \u002F is a slash, which cannot be written inside a selector's pattern.
+      selector: `CallExpression[callee.name="require"] > Literal[value=/^\\.\\.\\u002F(${LAYERS.slice(i + 1).join('|')})\\u002F/]`,
+      message: `${name}/ is below that folder: move what both need down, or pass it in.`,
+    }],
+  },
+});
+
 module.exports = defineConfig([
   {
     files: ['**/*.js'],
@@ -25,6 +39,7 @@ module.exports = defineConfig([
       'max-params': ['error', 5],
     },
   },
+  ...LAYERS.slice(0, -1).map(layer),
   {
     // A describe block holds a whole suite, and `before` and `after` are good names for two
     // states of a row whatever node:test calls its hooks.

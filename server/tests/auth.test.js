@@ -7,6 +7,7 @@ const vm = require('vm');
 const { connect, disconnect, clearDatabase, createUser, tokenFor } = require('./helpers');
 const app = require('../app');
 const User = require('../models/User');
+const { EMAIL_PATTERN } = require('../utils/email');
 
 // Runs the email pattern in a sandbox cut off after `ms`. A backtracking regex
 // blocks the event loop, so neither a test timeout nor a timing assertion could
@@ -21,7 +22,7 @@ const User = require('../models/User');
 // suite's parallel load.
 const boundedMatch = (input, ms = 1000) => {
   try {
-    return vm.runInNewContext('pattern.test(input)', { pattern: User.EMAIL_PATTERN, input }, { timeout: ms });
+    return vm.runInNewContext('pattern.test(input)', { pattern: EMAIL_PATTERN, input }, { timeout: ms });
   } catch (error) {
     if (error.code === 'ERR_SCRIPT_EXECUTION_TIMEOUT') {
       assert.fail(`the email pattern was still running after ${ms} ms on a ${input.length}-char input`);

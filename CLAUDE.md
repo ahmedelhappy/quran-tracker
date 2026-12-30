@@ -100,9 +100,10 @@ End-to-end (all optional): `PW_CHROME_PATH` (use an installed Chrome instead of 
 
 ## Architecture
 
-Both sides are layers with one direction, and the lint holds the sizes (300 code lines a file;
-a function 60 on the server and 130 on the client; complexity 15 and 20). A rule is a plain function with a test
-beside it; look for the shared way of doing something before writing another.
+Both sides are layers with one direction. The lint refuses an import the other way and holds the
+sizes (300 code lines a file; a function 60 on the server and 130 on the client; complexity 15 and
+20) and the writing style (`npm run lint -- --fix`). A rule is a plain function with a test beside
+it; look for the shared way of doing something before writing another.
 
 ### Backend
 
@@ -144,7 +145,7 @@ Deleting an account removes every collection's data for that user (a test checks
 
 ### Frontend
 
-**The layers of `client/src/`**, each using those before it and never those after it (the lint refuses it):
+**The layers of `client/src/`**, each using those before it and never those after it:
 `data` (tables) → `utils` (plain functions) → `services` (what talks to something outside React: the API,
 storage, audio, gestures) → `hooks` (state and effects) → `components` → `context` (providers) → `pages`.
 

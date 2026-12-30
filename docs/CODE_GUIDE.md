@@ -1297,8 +1297,8 @@ near-identical readers that would drift apart over time.
 In layers with one direction: on the client `data → utils → services → hooks → components →
 pages`, on the server `utils → services → controllers → routes`. Rules are plain functions with
 tests, state is in hooks, drawing is in components. Two things keep it that way without anybody
-remembering to: the lint refuses an import that goes up a layer, and a file, a function or a
-condition that grows past a limit (300 lines a file on both sides). Before December 2026 the
+remembering to: on both sides the lint refuses an import that goes up a layer, and a file, a
+function or a condition that grows past a limit (300 lines a file). Before December 2026 the
 reader was one component of 3,400 lines of code and the plan a controller of 1,300; how they were
 taken apart without changing what the app does is in the progress log of
 [IMPROVEMENT_PLAN.md](IMPROVEMENT_PLAN.md): the old and the new version were driven side by side

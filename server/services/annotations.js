@@ -1,7 +1,7 @@
 const Annotation = require('../models/Annotation');
-const { badRequest, notFound } = require('../utils/httpError');
-const { getMetadataForPages } = require('../utils/quranMetadataCache');
 const { KINDS, VERSE_KINDS, parseEdit } = require('../utils/annotationRules');
+const { badRequest, notFound } = require('../utils/httpError');
+const { getMetadataForPages } = require('./quranMetadata');
 
 // A generous ceiling per person, so the collection cannot be made to grow without end.
 const MAX_ANNOTATIONS = 2000;

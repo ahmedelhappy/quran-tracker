@@ -13,7 +13,7 @@ const jwt = require('jsonwebtoken');
 const QuranMetadata = require('../models/QuranMetadata');
 const User = require('../models/User');
 const UserProgress = require('../models/UserProgress');
-const { resetMetadataCache } = require('../utils/quranMetadataCache');
+const { resetMetadataCache } = require('../services/quranMetadata');
 const clock = require('../utils/clock');
 
 let mongod;
