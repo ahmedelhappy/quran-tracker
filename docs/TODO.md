@@ -12,10 +12,6 @@ _Last updated: 2026-12-30_
       one instead of merging both. Pushing to `main` deploys.
 - [ ] Then review and merge the refactor, `refactor/code-quality` → `main` ("Create a merge
       commit"). It is built on the UI/UX overhaul, so merge that one first.
-- [ ] Review the Phase 7–12 commits on `audit-fixes` (Phases 1–6 are already on `main`)
-- [ ] Open one pull request `audit-fixes` → `main`; on a conflict over
-      `docs/PROJECT_FACTS.md`, keep `main`'s deletion
-- [ ] Watch CI: it is the first WebKit e2e run since Phase 9
 
 ## 2. Before deploying
 - [ ] Back up the Atlas database
@@ -50,6 +46,8 @@ _Last updated: 2026-12-30_
 - [ ] Remove the unused `PUT /api/progress/memorized` after one release
 - [ ] Protect `main` on GitHub (require a pull request and green checks): today a direct push
       deploys
+- [ ] Turn on Dependabot security updates on GitHub (off today): a package with a known hole then
+      gets a pull request with the fix
 - [ ] Where a Juz begins: the app counts 20 pages to a Juz, so its menu opens Juz 7 on page 122
       and Juz 11 on page 202, while their first verses are on the last lines of the pages before
       (121 and 201). Keep the printed convention, or open the page the first verse is on
@@ -58,6 +56,8 @@ _Last updated: 2026-12-30_
 ## 5. Next code work
 - [ ] Memoised page card in the Library (faster page turns and verse selection)
 - [ ] Move the rate limiters to Mongo or Redis before running a second server instance
+- [ ] Types, a folder at a time: JSDoc read by TypeScript first, starting with `utils/` and
+      `services/` on both sides, where the rules are
 
 ## Planned features
 - [ ] **Bookmark from the page ribbon** — design agreed 2026-11-07, branch `feat/ribbon-bookmarks`;
@@ -82,11 +82,12 @@ _Last updated: 2026-12-30_
 ## Done
 - [x] Code quality (`refactor/code-quality`, 2026-12-30): the reader's 3,400-line component and
       the 1,300-line progress controller taken apart, layers and sizes held by the lint on both
-      sides, 19 bugs fixed on the way. It closes the remaining Library extractions
+      sides, 22 bugs fixed on the way. It closes the remaining Library extractions
 - [x] UI/UX overhaul (`ui/ux-overhaul`, 2026-12-29): every screen measured, redone and measured
       again, phone first; findings, fixes and results in
       [UI_UX_AUDIT_2026-12.md](UI_UX_AUDIT_2026-12.md). It closes the layout proposals of
       [UI_UX_REVIEW.md](UI_UX_REVIEW.md), the phone view, colour contrast (M-11) and the split of
       Settings.jsx
 - [x] UI design review + declutter into hints, CI actions on Node 24 (`ui/declutter-review`, 2026-11-29)
-- [x] Audit fixes Phases 1–12, logged in docs/IMPROVEMENT_PLAN.md (2026-11-05)
+- [x] Audit fixes Phases 1–12, logged in docs/IMPROVEMENT_PLAN.md (2026-11-05), merged as pull
+      request #1 (2026-11-24)
