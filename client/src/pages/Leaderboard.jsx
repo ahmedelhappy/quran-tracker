@@ -43,7 +43,11 @@ export default function Leaderboard() {
             <div className="p-4 sm:p-6 space-y-3">{Array.from({ length: 10 }, (_, i) => <Skeleton key={i} className="h-10 w-full" />)}</div>
           )}
           {!isLoading && isEmpty && (
-            <EmptyState icon={FiAward} title={t(isWeek ? 'leaderboard.emptyWeek' : 'leaderboard.empty')} text={t('leaderboard.emptyHint')} />
+            <EmptyState
+              icon={FiAward}
+              title={t(isWeek ? 'leaderboard.emptyWeek' : 'leaderboard.empty')}
+              text={t('leaderboard.emptyHint')}
+            />
           )}
           {!isLoading && !isEmpty && <Ranking board={board} isWeek={isWeek} />}
         </Card>

@@ -84,8 +84,10 @@ export function useAnnotations({ signedIn, ready, visiblePages }) {
   }, [signedInRef, nextRead]);
   useEffect(() => { if (ready && signedIn) load(visiblePages); }, [ready, signedIn, visiblePages, load]);
 
-  const { items: hard, failed: hardFailed, load: loadHard, clear: clearHard } = useAccountList(signedIn, readHard, 'the hard list');
-  const { items: summary, failed: summaryFailed, load: loadSummary, clear: clearSummary } = useAccountList(signedIn, readSummary, 'the annotation summary');
+  const { items: hard, failed: hardFailed, load: loadHard, clear: clearHard } =
+    useAccountList(signedIn, readHard, 'the hard list');
+  const { items: summary, failed: summaryFailed, load: loadSummary, clear: clearSummary } =
+    useAccountList(signedIn, readSummary, 'the annotation summary');
 
   // Every change of a verse's marks goes through here, its undo and redo too. The server is told
   // the STATE each verse should end in, and answers what each was before. By page, verse and kind,

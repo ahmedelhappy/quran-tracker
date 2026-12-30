@@ -65,7 +65,12 @@ export default function PreferencesSettings() {
             />
           </Row>
           <div className="py-4 last:pb-0">
-            <Switch checked={singleKeys} onChange={flipSingleKeys} label={t('settings.singleKeys')} description={t('settings.singleKeysDesc')} />
+            <Switch
+              checked={singleKeys}
+              onChange={flipSingleKeys}
+              label={t('settings.singleKeys')}
+              description={t('settings.singleKeysDesc')}
+            />
           </div>
         </div>
       </Card>

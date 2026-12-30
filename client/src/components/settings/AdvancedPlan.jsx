@@ -33,7 +33,13 @@ function PauseSwitch({ isPaused }) {
     }
   };
   return (
-    <Switch checked={isPaused} onChange={toggle} disabled={isSaving} label={t('settings.pauseMemTitle')} description={t('settings.pauseMemDesc')} />
+    <Switch
+      checked={isPaused}
+      onChange={toggle}
+      disabled={isSaving}
+      label={t('settings.pauseMemTitle')}
+      description={t('settings.pauseMemDesc')}
+    />
   );
 }
 
@@ -70,7 +76,12 @@ export default function AdvancedPlan({ plan, set, memorizedPages }) {
       <div>
         <label htmlFor={`${id}-cycle`} className="text-ui font-medium text-ink">{t('settings.cycleStartTitle')}</label>
         <p id={`${id}-cycle-hint`} className="mb-2 text-sm text-muted">{t('settings.cycleStartDesc')}</p>
-        <CycleStart id={`${id}-cycle`} page={plan.cycleStart} memorizedPages={memorizedPages} onChange={(cycleStart) => set({ cycleStart })} />
+        <CycleStart
+          id={`${id}-cycle`}
+          page={plan.cycleStart}
+          memorizedPages={memorizedPages}
+          onChange={(cycleStart) => set({ cycleStart })}
+        />
       </div>
     </Disclosure>
   );

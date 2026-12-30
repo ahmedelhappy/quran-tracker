@@ -8,7 +8,9 @@ import IconButton from '../ui/IconButton';
 // The drawing tools: what to draw with, in what colour, and undo, redo, clear and
 // done. `docked` fills the phone's bottom bar; otherwise it is a small panel the
 // reader hangs under the page's pencil.
-export default function DrawTools({ docked = false, tool, onTool, color, onColor, canUndo, canRedo, canClear, onUndo, onRedo, onClear, onDone }) {
+export default function DrawTools({
+  docked = false, tool, onTool, color, onColor, canUndo, canRedo, canClear, onUndo, onRedo, onClear, onDone,
+}) {
   const { t } = useTranslation();
   // The tools run 1 2 3 4 from the left in both languages (dir="ltr" on their
   // group only): they mirror the keyboard's number row. Their numbers stay Western

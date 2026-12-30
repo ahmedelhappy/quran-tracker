@@ -18,8 +18,12 @@ export default function StartFrom({ direction, startPage, onChange }) {
   const [picked, setPicked] = useState(null);
   const option = picked && startPageOf(picked) === startPage ? picked : optionForPage(startPage) ?? 'juz-1';
 
+  const pickUnit = (unit) => {
+    setPicked(unit);
+    onChange({ direction: 'fromStart', startPage: startPageOf(unit) });
+  };
   const choose = (next) => {
-    if (next === 'custom') { setPicked('juz-1'); onChange({ direction: 'fromStart', startPage: startPageOf('juz-1') }); }
+    if (next === 'custom') pickUnit('juz-1');
     else onChange({ direction: next, startPage: null });
   };
 
@@ -35,7 +39,7 @@ export default function StartFrom({ direction, startPage, onChange }) {
       {way === 'custom' && (
         <div className="mt-3">
           <label htmlFor={`${id}-unit`} className="block mb-1.5 text-sm font-medium text-ink">{t('plan.startUnit')}</label>
-          <UnitSelect id={`${id}-unit`} value={option} onChange={(v) => { setPicked(v); onChange({ direction: 'fromStart', startPage: startPageOf(v) }); }} />
+          <UnitSelect id={`${id}-unit`} value={option} onChange={pickUnit} />
         </div>
       )}
     </div>

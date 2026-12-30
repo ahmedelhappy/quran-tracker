@@ -55,7 +55,9 @@ function NewPage({ task, title, detail, done, busy, isExtra, onAlreadyKnow }) {
 // One page of today's plan: a check, what it is, and the way to it. A task is the page with a `type`, 'new' or
 // 'review'. `isExtra` is a page past today's plan: an offer, so its button is a quieter one. `done`, `busy` and
 // `canUndo` are as utils/taskLedger.js has them.
-export default function TaskRow({ task, isExtra = false, done = false, busy = false, canUndo = true, onComplete, onUndo, onAlreadyKnow }) {
+export default function TaskRow({
+  task, isExtra = false, done = false, busy = false, canUndo = true, onComplete, onUndo, onAlreadyKnow,
+}) {
   const { t, i18n } = useTranslation();
   const isNew = task.type === 'new';
   const title = t('dashboard.fmtPage', { num: task.pageNumber });

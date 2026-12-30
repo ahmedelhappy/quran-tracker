@@ -64,7 +64,10 @@ const Login = () => {
             </Link>
           )}
         >
-          <PasswordInput id="password" value={form.password} autoComplete="current-password" required {...invalid} onChange={edit('password')} />
+          <PasswordInput
+            id="password" value={form.password} autoComplete="current-password" required {...invalid}
+            onChange={edit('password')}
+          />
         </Field>
         <FormError id="login-error">{error?.message}</FormError>
         <Button type="submit" size="lg" loading={loading === 'form'} disabled={loading !== null} className="w-full">{t('auth.login')}</Button>

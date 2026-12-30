@@ -8,7 +8,13 @@ export const startLibraryTour = ({ t, compact, onDone } = {}) => startTour({
   t,
   onDone,
   steps: [
-    { sel: '[data-tour="lib-nav"]', title: t('libraryTour.navTitle'), body: t(compact ? 'libraryTour.navBodySmall' : 'libraryTour.navBody'), side: compact ? 'top' : 'bottom', align: 'start' },
+    {
+      sel: '[data-tour="lib-nav"]',
+      title: t('libraryTour.navTitle'),
+      body: t(compact ? 'libraryTour.navBodySmall' : 'libraryTour.navBody'),
+      side: compact ? 'top' : 'bottom',
+      align: 'start',
+    },
     { sel: '.mushaf-word[role="button"]', title: t('libraryTour.verseTitle'), body: t('libraryTour.verseBody'), side: 'bottom', align: 'end' },
     { sel: '[data-tour="lib-mark"]', title: t('libraryTour.markTitle'), body: t('libraryTour.markBody'), side: 'top', align: 'start' },
     compact

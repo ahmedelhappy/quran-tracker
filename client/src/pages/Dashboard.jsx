@@ -54,13 +54,25 @@ export default function Dashboard() {
         <PlanSection today={today} marking={marking} isHafiz={isHafiz} isPaused={isPaused} onGuide={() => setGuideOpen(true)} />
 
         <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-1 items-start min-w-0">
-          <ProgressCard className="md:col-span-2 lg:col-span-1" loading={status === 'loading'} total={stats?.totalMemorized ?? null} juzList={today.juzList} hard={hard} />
+          <ProgressCard
+            className="md:col-span-2 lg:col-span-1"
+            loading={status === 'loading'}
+            total={stats?.totalMemorized ?? null}
+            juzList={today.juzList}
+            hard={hard}
+          />
           {/* The same timer and the same list as in the reader's panel (services/timer/timerStore.js,
               services/todo/todoStore.js): what is started there goes on here. */}
-          <ExtraCard title={t('timer.cardTitle')} summary={<TimerSummary />} storageKey="dashboardTimer" testId="dashboard-timer" name="dashboard timer">
+          <ExtraCard
+            title={t('timer.cardTitle')} summary={<TimerSummary />}
+            storageKey="dashboardTimer" testId="dashboard-timer" name="dashboard timer"
+          >
             <TimeTool />
           </ExtraCard>
-          <ExtraCard key={`todo-${isNarrow}`} title={t('todo.cardTitle')} summary={<TodoSummary />} storageKey="dashboardTodo" defaultOpen={!isNarrow} testId="dashboard-todo" name="dashboard to-do">
+          <ExtraCard
+            key={`todo-${isNarrow}`} title={t('todo.cardTitle')} summary={<TodoSummary />} defaultOpen={!isNarrow}
+            storageKey="dashboardTodo" testId="dashboard-todo" name="dashboard to-do"
+          >
             <div className="flex flex-col max-h-80"><TodoList variant="card" /></div>
           </ExtraCard>
         </div>

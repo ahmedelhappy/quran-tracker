@@ -94,8 +94,11 @@ export class TodoStore {
   // The Undo of a removal or of a clearing: entries of { _id, text, done, index }.
   restore(entries) {
     const keys = entries.map(() => this.#newKey());
+    const pending = entries.map(({ index, text, done }, i) => ({
+      index, item: this.#pending(keys[i], { text, done: done === true }),
+    }));
     return this.#list.run({
-      apply: (list) => insertAt(list, entries.map(({ index, text, done }, i) => ({ index, item: this.#pending(keys[i], { text, done: done === true }) }))),
+      apply: (list) => insertAt(list, pending),
       send: () => this.#backend.restore(entries),
       commit: (list, { data, created }) => {
         const known = keysOf(list);

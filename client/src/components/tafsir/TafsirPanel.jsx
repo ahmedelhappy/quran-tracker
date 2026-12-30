@@ -53,8 +53,14 @@ function Header({ edition }) {
         {verse && <p data-testid="tafsir-verse-ref" className="text-sm text-muted">{names.verse(verse)}</p>}
       </div>
       <div className="flex items-center shrink-0">
-        <IconButton icon={FiChevronLeft} {...arrow} label={t('tooltips.prevVerse')} onClick={() => stepVerse(-1)} disabled={ord == null || ord === 1} />
-        <IconButton icon={FiChevronRight} {...arrow} label={t('tooltips.nextVerse')} onClick={() => stepVerse(1)} disabled={ord == null || ord === TOTAL_AYAHS} />
+        <IconButton
+          icon={FiChevronLeft} {...arrow} label={t('tooltips.prevVerse')}
+          onClick={() => stepVerse(-1)} disabled={ord == null || ord === 1}
+        />
+        <IconButton
+          icon={FiChevronRight} {...arrow} label={t('tooltips.nextVerse')}
+          onClick={() => stepVerse(1)} disabled={ord == null || ord === TOTAL_AYAHS}
+        />
         <IconButton icon={FiX} label={t('tooltips.close')} onClick={close} />
       </div>
     </div>

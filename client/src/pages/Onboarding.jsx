@@ -35,7 +35,9 @@ export default function Onboarding() {
         <p className="mt-1.5 mb-6 text-base text-ink-2">{t(`onboarding.text${step}`)}</p>
 
         {step === 1 && (
-          <Card as="div"><MemorizedUnitPicker coverage={coverage} setCoverage={setCoverage} onRangeErrorsChange={setHasRangeErrors} /></Card>
+          <Card as="div">
+            <MemorizedUnitPicker coverage={coverage} setCoverage={setCoverage} onRangeErrorsChange={setHasRangeErrors} />
+          </Card>
         )}
         {step === 2 && <NewPagesStep onboarding={onboarding} />}
         {step === 3 && <PlanStep onboarding={onboarding} goTo={goTo} />}

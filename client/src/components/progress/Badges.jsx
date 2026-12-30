@@ -7,7 +7,13 @@ import ProgressBar from '../ui/ProgressBar';
 
 // Three ladders, each measured by one number. A rung is [how many, id, picture].
 const LADDERS = [
-  { id: 'pages', rungs: [[1, 'first_page', '🌱'], [10, '10_pages', '📖'], [50, '50_pages', '🎯'], [100, '100_pages', '💯'], [300, '300_pages', '🌟'], [TOTAL_PAGES, 'hafiz', '👑']] },
+  {
+    id: 'pages',
+    rungs: [
+      [1, 'first_page', '🌱'], [10, '10_pages', '📖'], [50, '50_pages', '🎯'],
+      [100, '100_pages', '💯'], [300, '300_pages', '🌟'], [TOTAL_PAGES, 'hafiz', '👑'],
+    ],
+  },
   { id: 'juz', rungs: [[1, 'first_juz', '📚'], [5, '5_juz', '📕'], [10, '10_juz', '📗'], [15, '15_juz', '📘'], [30, '30_juz', '🕋']] },
   { id: 'streak', rungs: [[3, 'streak_3', '🔥'], [7, 'streak_7', '⚡'], [30, 'streak_30', '💪'], [100, 'streak_100', '🏆']] },
 ];

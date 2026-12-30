@@ -30,7 +30,15 @@ function MarkButtons({ marks, onColors }) {
   const isHard = hard.cover === 'all';
   return (
     <>
-      <Named data-highlight="" icon={FiDroplet} label={t('library.act.highlight')} isOn={isColored} aria-expanded={false} disabled={isBusy} onClick={onColors} />
+      <Named
+        data-highlight=""
+        icon={FiDroplet}
+        label={t('library.act.highlight')}
+        isOn={isColored}
+        aria-expanded={false}
+        disabled={isBusy}
+        onClick={onColors}
+      />
       {note && (
         <Named
           icon={FiMessageSquare}
@@ -59,7 +67,11 @@ function Buttons({ actions: { play, onRepeat, tafsir, marks }, onColors }) {
   const { t } = useTranslation();
   return (
     <>
-      <Named icon={play.isPlaying ? FiPause : FiPlay} label={t(play.isPlaying ? 'library.pause' : 'library.act.play')} onClick={play.onPress} />
+      <Named
+        icon={play.isPlaying ? FiPause : FiPlay}
+        label={t(play.isPlaying ? 'library.pause' : 'library.act.play')}
+        onClick={play.onPress}
+      />
       {onRepeat && <Named icon={FiRepeat} label={t('library.audio.repeat')} onClick={onRepeat} />}
       <Named icon={FiBookOpen} label={t('library.tafsir')} onClick={tafsir.onPress} />
       {marks && <MarkButtons marks={marks} onColors={onColors} />}

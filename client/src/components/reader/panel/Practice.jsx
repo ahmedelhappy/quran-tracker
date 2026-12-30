@@ -81,10 +81,16 @@ export default function Practice() {
       <SelfTest />
       <MarkVersesButton />
       <Method />
-      <Disclosure id="reader-tools" title={t('timer.title')} summary={<TimerSummary />} open={layout.timerOpen} onOpenChange={layout.setTimerOpen} bodyClassName="pt-1 pb-3">
+      <Disclosure
+        id="reader-tools" title={t('timer.title')} summary={<TimerSummary />}
+        open={layout.timerOpen} onOpenChange={layout.setTimerOpen} bodyClassName="pt-1 pb-3"
+      >
         <TimeTool showRecitationOption />
       </Disclosure>
-      <Disclosure title={t('todo.title')} summary={<TodoSummary />} open={isTodoOpen} onOpenChange={setIsTodoOpen} bodyClassName="pt-1 pb-3">
+      <Disclosure
+        title={t('todo.title')} summary={<TodoSummary />}
+        open={isTodoOpen} onOpenChange={setIsTodoOpen} bodyClassName="pt-1 pb-3"
+      >
         <TodoList />
       </Disclosure>
     </div>

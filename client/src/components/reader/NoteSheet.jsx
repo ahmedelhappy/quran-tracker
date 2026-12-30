@@ -62,7 +62,9 @@ export default function NoteSheet() {
             <span className="grow text-caption text-muted tabular-nums">
               {draft.length > COUNT_FROM ? `${fmtNum(draft.length)} / ${fmtNum(MAX_LENGTH)}` : ''}
             </span>
-            {!sheet.isNew && <Button variant="dangerOutline" onClick={note.remove} disabled={saving}>{t('library.annotations.delete')}</Button>}
+            {!sheet.isNew && (
+              <Button variant="dangerOutline" onClick={note.remove} disabled={saving}>{t('library.annotations.delete')}</Button>
+            )}
             <Button onClick={note.save} disabled={saving}>{t('library.annotations.save')}</Button>
           </div>
         </div>

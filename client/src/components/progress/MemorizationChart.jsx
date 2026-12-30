@@ -67,7 +67,10 @@ export default function MemorizationChart({ data }) {
             />
             <Tooltip
               cursor={{ stroke: 'var(--color-line-strong)', strokeWidth: 1 }}
-              contentStyle={{ background: 'var(--color-surface)', border: '1px solid var(--color-line)', borderRadius: 12, boxShadow: 'var(--shadow-float)', fontSize: 13, direction: isArabic ? 'rtl' : 'ltr' }}
+              contentStyle={{
+                background: 'var(--color-surface)', border: '1px solid var(--color-line)', borderRadius: 12,
+                boxShadow: 'var(--shadow-float)', fontSize: 13, direction: isArabic ? 'rtl' : 'ltr',
+              }}
               labelStyle={{ color: 'var(--color-muted)' }}
               itemStyle={{ color: 'var(--color-ink)', fontWeight: 600 }}
               separator=""
@@ -76,7 +79,8 @@ export default function MemorizationChart({ data }) {
             />
             <Line
               type="monotone" dataKey="pages" stroke="var(--color-brand-ink)" strokeWidth={2} strokeLinecap="round"
-              dot={false} activeDot={{ r: 5, fill: 'var(--color-brand-ink)', stroke: 'var(--color-surface)', strokeWidth: 2 }} isAnimationActive={false}
+              dot={false} activeDot={{ r: 5, fill: 'var(--color-brand-ink)', stroke: 'var(--color-surface)', strokeWidth: 2 }}
+              isAnimationActive={false}
             />
           </LineChart>
         </ResponsiveContainer>

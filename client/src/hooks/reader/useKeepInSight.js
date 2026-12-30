@@ -34,7 +34,9 @@ export function useKeepInSight({ stage, recitedKey, pickedKey, hit, drawn, isWid
     const box = boxAround(words);
     const first = words[0].getBoundingClientRect();
     const pane = paneOf(scrollerRef.current);
-    const left = bringInto(across(box), { start: pane.left + ZOOMED_PAD, end: pane.right - ZOOMED_PAD }, { lead: first.right, side: 'end' });
+    const left = bringInto(across(box), {
+      start: pane.left + ZOOMED_PAD, end: pane.right - ZOOMED_PAD,
+    }, { lead: first.right, side: 'end' });
     const top = bringInto(down(box), {
       start: Math.max(pane.top, 0) + ZOOMED_PAD, end: Math.min(pane.bottom, window.innerHeight) - ZOOMED_PAD,
     }, { lead: first.top, side: 'start' });

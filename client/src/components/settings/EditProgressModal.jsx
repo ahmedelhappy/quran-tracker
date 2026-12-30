@@ -65,7 +65,8 @@ function ProgressEditor({ memorized, onClose }) {
       await saveMemorizedChange(change);
       finish(t('settings.progressUpdated'), 'success');
     } catch (err) {
-      console.error('Saving the progress editor failed', err.isPartlySaved ? '(partly saved)' : '', err.response?.status ?? err.code ?? err);
+      const how = err.isPartlySaved ? '(partly saved)' : '';
+      console.error('Saving the progress editor failed', how, err.response?.status ?? err.code ?? err);
       // Part of it went through. Starting the open editor over from the reload would silently replace
       // the reader's remaining edits with what is stored, so it closes and says what happened: the
       // next save is a change of what is really there. Nothing went through: the selection stays as

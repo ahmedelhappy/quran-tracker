@@ -194,7 +194,12 @@ export default function TodayTasks({ plan, marking, isHafiz, isPaused }) {
       <Tally done={total - left} total={total} />
       {allDone && <AllDone />}
       {!isHafiz && showsNew && (
-        <NewPages tasks={newTasks} marking={marking} isPaused={isPaused} continuation={stats.targetNewPages === 0 ? plan.continuationPage : null} />
+        <NewPages
+          tasks={newTasks}
+          marking={marking}
+          isPaused={isPaused}
+          continuation={stats.targetNewPages === 0 ? plan.continuationPage : null}
+        />
       )}
       {recent.length + cycle.length > 0 && (
         <Reviews recent={recent} cycle={cycle} marking={marking} stats={stats} className={showsNew ? 'mt-4 pt-4 border-t border-line' : 'mt-5'} />

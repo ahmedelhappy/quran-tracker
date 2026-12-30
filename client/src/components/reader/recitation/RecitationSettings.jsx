@@ -146,7 +146,9 @@ function Repeat() {
           { value: 'range', label: t('library.audio.repeatRange') },
         ]}
       />
-      {repeat.mode === 'verse' && <Count label={t('library.audio.times')} counts={REPEAT_COUNTS} of="verse" data-testid="repeat-verse-count" />}
+      {repeat.mode === 'verse' && (
+        <Count label={t('library.audio.times')} counts={REPEAT_COUNTS} of="verse" data-testid="repeat-verse-count" />
+      )}
       {repeat.mode === 'range' && <Passage />}
     </>
   );
@@ -161,13 +163,21 @@ export default function RecitationSettings() {
   return (
     <div className="space-y-3">
       <Reciter />
-      <Choice label={t('library.audio.speed')} value={rate} onChange={setRate} options={SPEEDS.map((s) => ({ value: s, label: `${fmtNum(s)}×` }))} />
+      <Choice
+        label={t('library.audio.speed')}
+        value={rate}
+        onChange={setRate}
+        options={SPEEDS.map((speed) => ({ value: speed, label: `${fmtNum(speed)}×` }))}
+      />
       <Choice
         data-testid="verse-pause"
         label={t('library.audio.versePause')}
         value={pauseStyle}
         onChange={setPauseStyle}
-        options={[{ value: 'natural', label: t('library.audio.versePauseNatural') }, { value: 'tight', label: t('library.audio.versePauseTight') }]}
+        options={[
+          { value: 'natural', label: t('library.audio.versePauseNatural') },
+          { value: 'tight', label: t('library.audio.versePauseTight') },
+        ]}
       />
       <hr className="border-line" />
       <Repeat />

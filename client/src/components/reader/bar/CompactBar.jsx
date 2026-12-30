@@ -84,12 +84,21 @@ function PageControls() {
       <div className="flex items-center gap-0.5 h-14">
         {/* Left is forward in the mushaf, in both languages. */}
         <div className="grow min-w-0 flex items-center" dir="ltr">
-          <IconButton size="lg" icon={FiChevronLeft} label={t('library.nextPage')} tooltip={null} onClick={nav.goNext} disabled={nav.atLast} />
+          <IconButton
+            size="lg" icon={FiChevronLeft} label={t('library.nextPage')} tooltip={null}
+            onClick={nav.goNext} disabled={nav.atLast}
+          />
           <PlaceButton />
-          <IconButton size="lg" icon={FiChevronRight} label={t('library.prevPage')} tooltip={null} onClick={nav.goPrev} disabled={nav.atFirst} />
+          <IconButton
+            size="lg" icon={FiChevronRight} label={t('library.prevPage')} tooltip={null}
+            onClick={nav.goPrev} disabled={nav.atFirst}
+          />
         </div>
         {!isRecitationOn && (
-          <IconButton size="lg" icon={FiHeadphones} label={t('library.listen')} tooltip={null} onClick={recitation.togglePlay} disabled={!content.isReady} />
+          <IconButton
+            size="lg" icon={FiHeadphones} label={t('library.listen')} tooltip={null}
+            onClick={recitation.togglePlay} disabled={!content.isReady}
+          />
         )}
         <ToolsButton />
       </div>

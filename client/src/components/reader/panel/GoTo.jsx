@@ -56,11 +56,17 @@ function ByNumber() {
     // dir=ltr pins the physical layout: the LEFT button always turns forward and the RIGHT one goes back, in
     // both languages. The mushaf is a right-to-left book, so forward is always leftward.
     <div className="flex items-center gap-2" data-tour="lib-nav" dir="ltr">
-      <IconButton variant="outline" icon={FiChevronLeft} label={t('library.nextPage')} tooltip={t('library.nextPageKey')} onClick={nav.goNext} disabled={nav.atLast} />
+      <IconButton
+        variant="outline" icon={FiChevronLeft} label={t('library.nextPage')} tooltip={t('library.nextPageKey')}
+        onClick={nav.goNext} disabled={nav.atLast}
+      />
       <div className="grow flex items-center justify-center gap-2" dir={i18n.dir()}>
         <PageField onKeyDown={(e) => { if (e.key === 'Enter') submit(); }} onBlur={submit} />
       </div>
-      <IconButton variant="outline" icon={FiChevronRight} label={t('library.prevPage')} tooltip={t('library.prevPageKey')} onClick={nav.goPrev} disabled={nav.atFirst} />
+      <IconButton
+        variant="outline" icon={FiChevronRight} label={t('library.prevPage')} tooltip={t('library.prevPageKey')}
+        onClick={nav.goPrev} disabled={nav.atFirst}
+      />
     </div>
   );
 }

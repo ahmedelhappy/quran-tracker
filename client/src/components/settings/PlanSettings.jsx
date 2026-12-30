@@ -64,7 +64,14 @@ export default function PlanSettings({ memorized, todayStats, onEditProgress }) 
         <PracticeDays offDays={plan.offDays} onChange={(offDays) => set({ offDays })} />
       </Card>
       <Card title={t('plan.reviewTitle')} hint={t('plan.reviewHint')}>
-        <ReviewPace pace={plan.pace} count={plan.count} min={0} memorized={todayStats?.totalMemorized} onPace={choosePace} onCount={(count) => set({ count })} />
+        <ReviewPace
+          pace={plan.pace}
+          count={plan.count}
+          min={0}
+          memorized={todayStats?.totalMemorized}
+          onPace={choosePace}
+          onCount={(count) => set({ count })}
+        />
       </Card>
       <Card title={t('plan.startTitle')} hint={t('settings.startHint')}>
         <StartFrom direction={plan.direction} startPage={plan.startPage} onChange={set} />
