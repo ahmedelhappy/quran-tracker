@@ -1,50 +1,43 @@
-// How a recently read page is named in the lists: "Page 291" / "صفحة ٢٩١" (or the
-// two pages of a spread), the surah at the top of it, and how long ago it was read.
 import { PAGE_FIRST_AYAH } from '../data/pageAyahStarts';
-import { SURAH_BY_NUMBER } from '../data/surahPages';
-import { verseOfOrd } from './verseIndex';
+import { surahName } from '../data/surahPages';
+import { toArabicDigits } from './formatNumber';
 import { intlLocale } from './intlLocale';
-import { recentKeyOf } from '../services/recentPages';
+import { recentKeyOf } from './recentPages';
+import { verseOfOrd } from './verseIndex';
 
-// The surah a page opens with — what a reader recognises it by.
-export const surahAtTopOf = (page) => verseOfOrd(PAGE_FIRST_AYAH[page - 1])?.surahNumber ?? null;
+const MINUTE = 60 * 1000;
+const HOUR = 60 * MINUTE;
+const DAY = 24 * HOUR;
+const WEEK = 7 * DAY;
+const UNITS = [['week', WEEK], ['day', DAY], ['hour', HOUR], ['minute', MINUTE]];
 
-// Coarse on purpose: "just now", minutes, hours, days, weeks, then the date.
-export const agoParts = (at, now) => {
-  const min = Math.floor(Math.max(0, now - at) / 60000);
-  if (min < 1) return { unit: 'now' };
-  if (min < 60) return { unit: 'minute', n: min };
-  const h = Math.floor(min / 60);
-  if (h < 24) return { unit: 'hour', n: h };
-  const d = Math.floor(h / 24);
-  if (d < 7) return { unit: 'day', n: d };
-  const w = Math.floor(d / 7);
-  if (w < 5) return { unit: 'week', n: w };
-  return { unit: 'date' };
+const dateText = (at, now, isArabic) => {
+  const isThisYear = new Date(at).getFullYear() === new Date(now).getFullYear();
+  const options = { day: 'numeric', month: 'short', ...(!isThisYear && { year: 'numeric' }) };
+  return new Intl.DateTimeFormat(intlLocale(isArabic), options).format(at);
 };
 
-export const formatAgo = (at, now, { t, fmtNum, isArabic }) => {
-  const { unit, n } = agoParts(at, now);
-  if (unit === 'now') return t('library.recent.ago.now');
-  if (unit !== 'date') return t(`library.recent.ago.${unit}`, { count: n, n: fmtNum(n) });
-  const date = new Date(at);
-  const sameYear = date.getFullYear() === new Date(now).getFullYear();
-  return new Intl.DateTimeFormat(intlLocale(isArabic), {
-    day: 'numeric', month: 'short', ...(sameYear ? {} : { year: 'numeric' }),
-  }).format(date);
+// Coarse on purpose: "just now", then minutes, hours, days and weeks, then the date.
+const agoText = (at, now, { t, isArabic }) => {
+  const ago = Math.max(0, now - at);
+  if (ago < MINUTE) return t('library.recent.ago.now');
+  if (ago >= 5 * WEEK) return dateText(at, now, isArabic);
+  const [unit, length] = UNITS.find(([, ms]) => ago >= ms);
+  const n = Math.floor(ago / length);
+  return t(`library.recent.ago.${unit}`, { count: n, n });
 };
 
-// Everything a row or a chip shows for an entry.
-export const describeRecent = (entry, now, { t, fmtNum, isArabic }) => {
+// How a recently read page is shown in a list: "Page 291" / "صفحة ٢٩١" (or the two pages of a spread), the surah it opens
+// with, which is what a reader knows it by, and how long ago it was read.
+export const describeRecent = (entry, now, { t, isArabic }) => {
   const [a, b] = entry.pages;
-  const surahNumber = surahAtTopOf(a);
-  const s = SURAH_BY_NUMBER[surahNumber];
+  const pages = entry.pages.join('–');
   return {
     entry,
     key: recentKeyOf(entry),
-    short: b ? `${fmtNum(a)}–${fmtNum(b)}` : fmtNum(a),
-    label: b ? t('library.recent.pages', { a: fmtNum(a), b: fmtNum(b) }) : t('library.recent.page', { n: fmtNum(a) }),
-    surah: s ? (isArabic ? s.arabic : s.name) : '',
-    ago: formatAgo(entry.at, now, { t, fmtNum, isArabic }),
+    short: isArabic ? toArabicDigits(pages) : pages,
+    label: b ? t('library.recent.pages', { a, b }) : t('library.recent.page', { n: a }),
+    surah: surahName(verseOfOrd(PAGE_FIRST_AYAH[a - 1]).surahNumber, isArabic),
+    ago: agoText(entry.at, now, { t, isArabic }),
   };
 };

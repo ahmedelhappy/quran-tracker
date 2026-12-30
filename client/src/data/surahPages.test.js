@@ -1,11 +1,11 @@
 // @vitest-environment node
 // (it reads the structure file from disk: under jsdom import.meta.url is not a file: URL)
-import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { SURAH_PAGES } from './surahPages';
+import { describe, it, expect } from 'vitest';
 import { surahOrdRange, pageOrdRange, coverageOf, mergeOrdRanges } from '../utils/unitRanges';
 import { keyOfOrd } from '../utils/verseIndex';
+import { SURAH_PAGES } from './surahPages';
 
 // The committed mushaf structure the backend seeds from is the source of truth
 // for where every verse sits. Read it from disk rather than importing it, so the

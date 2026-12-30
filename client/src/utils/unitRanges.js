@@ -14,9 +14,12 @@
 //
 // Everything here is pure lookup over committed data, so it costs no request.
 
-import { RUB_BOUNDARIES } from '../data/rubBoundaries';
+import { JUZ_RANGES } from '../data/juzRanges';
 import { PAGE_FIRST_AYAH } from '../data/pageAyahStarts';
-import { ordOf, ordOfKey, keyOfOrd, ayahCount, TOTAL_AYAHS, TOTAL_PAGES } from './verseIndex';
+import { TOTAL_PAGES, TOTAL_AYAHS } from '../data/quran';
+import { RUB_BOUNDARIES } from '../data/rubBoundaries';
+import { round1 } from './formatNumber';
+import { ordOf, ordOfKey, keyOfOrd, ayahCount } from './verseIndex';
 
 // Global ayah number each rub opens on, in reading order.
 const RUB_START_ORDS = RUB_BOUNDARIES.map(ordOfKey);
@@ -45,18 +48,22 @@ export const surahOrdRange = (n) => {
   return { from: ordOf(n, 1), to: ordOf(n, ayahCount(n)) };
 };
 
-export const unitOrdRange = (unit, ref) =>
-  unit === 'hizb' ? hizbOrdRange(ref)
-    : unit === 'rub' ? rubOrdRange(ref)
-      : unit === 'surah' ? surahOrdRange(ref)
-        : null;
-
 // The verses a whole mushaf page holds. A verse that straddles a page break
 // belongs to the page it STARTS on, which is exactly how PAGE_FIRST_AYAH is built.
 export const pageOrdRange = (p) => {
   if (!(p >= 1 && p <= TOTAL_PAGES)) return null;
   return { from: PAGE_FIRST_AYAH[p - 1], to: p === TOTAL_PAGES ? TOTAL_AYAHS : PAGE_FIRST_AYAH[p] - 1 };
 };
+
+// Juz n (1..30): the verses of its whole pages, as the app's Juz map counts them.
+export const juzOrdRange = (n) => {
+  const pages = JUZ_RANGES[n - 1];
+  return pages ? { from: pageOrdRange(pages.start).from, to: pageOrdRange(pages.end).to } : null;
+};
+
+// The verses of a unit, by its kind and its number.
+const RANGE_OF = { juz: juzOrdRange, hizb: hizbOrdRange, rub: rubOrdRange, surah: surahOrdRange };
+export const unitOrdRange = (kind, n) => RANGE_OF[kind](n);
 
 // Sort and coalesce, so coverage tests are a walk over a short list. Ranges that
 // merely touch (to + 1 === from) are joined too — they cover a continuous run.
@@ -71,26 +78,55 @@ export const mergeOrdRanges = (ranges) => {
   return out;
 };
 
-// 'full' | 'partial' | 'none' — how much of `range` the merged coverage holds.
-// This is what a Hizb / quarter-Hizb tile shows: full only when every verse of
-// the unit is covered, partial when some are, so a unit whose neighbour merely
-// shares its boundary page no longer looks selected.
-export const coverageOf = (merged, range) => {
-  if (!range) return 'none';
+// The share of `range`'s verses the merged coverage holds, 0 to 1.
+export const shareOf = (merged, range) => {
+  if (!range) return 0;
   let covered = 0;
   for (const m of merged) {
     if (m.to < range.from) continue;
     if (m.from > range.to) break;
     covered += Math.min(m.to, range.to) - Math.max(m.from, range.from) + 1;
   }
-  if (covered === 0) return 'none';
-  return covered === range.to - range.from + 1 ? 'full' : 'partial';
+  return covered / (range.to - range.from + 1);
+};
+
+// A part of a whole in percent, never rounded up to done or down to untouched.
+export const percent = (share) => {
+  if (share <= 0) return 0;
+  return share < 1 ? Math.min(99, Math.max(1, Math.round(share * 100))) : 100;
+};
+
+// How many pages of [start, end] a coverage comes to, a part page counting for its
+// share: the count the server gives (pageFraction in its utils/segments.js), so
+// the editor and the page behind it say the same number.
+export const pagesCovered = (merged, start = 1, end = TOTAL_PAGES) => round1(pageShares(merged, start, end));
+const pageShares = (merged, start, end) => {
+  let total = 0;
+  for (let p = start; p <= end; p++) total += shareOf(merged, pageOrdRange(p));
+  return total;
+};
+
+// How much of a unit the coverage holds, 0 to 1: of a Juz's pages, or of another unit's verses.
+export const shareOfUnit = (merged, kind, n) => {
+  if (kind !== 'juz') return shareOf(merged, unitOrdRange(kind, n));
+  const { start, end } = JUZ_RANGES[n - 1];
+  return pageShares(merged, start, end) / (end - start + 1);
+};
+
+// 'full' | 'partial' | 'none' — how much of `range` the merged coverage holds.
+// This is what a Hizb / quarter-Hizb tile shows: full only when every verse of
+// the unit is covered, partial when some are, so a unit whose neighbour merely
+// shares its boundary page no longer looks selected.
+export const coverageOf = (merged, range) => statusOfShare(shareOf(merged, range));
+export const statusOfShare = (share) => {
+  if (share <= 0) return 'none';
+  return share < 1 ? 'partial' : 'full';
 };
 
 // The pressed state a selection tile reports to assistive tech (M-12): the
 // three coverage states as aria-pressed's true / "mixed" / false, so a partly
 // selected Juz or Surah is not told apart from the others by colour alone.
-export const pressedOf = (state) => (state === 'full' ? true : state === 'partial' ? 'mixed' : false);
+export const pressedOf = (state) => (state === 'partial' ? 'mixed' : state === 'full');
 
 // The verse-key ranges to send to PUT /api/progress/units as `unit: 'verses'`.
 // Selections are merged first, so picking a whole hizb-worth of quarters costs
@@ -151,4 +187,16 @@ export const coverageFromProgress = (memorizedPages, partialPages = []) => {
     }
   }
   return mergeOrdRanges(ranges);
+};
+
+// The coverage with a range added or, when it holds all of it, taken out.
+export const toggleOrdRange = (merged, range) => (coverageOf(merged, range) === 'full'
+  ? subtractOrdRanges(merged, [range])
+  : mergeOrdRanges([...merged, range]));
+
+// The coverage with exactly `pages` as its whole pages. What it holds of other pages in part stays:
+// rebuilding it from the pages alone once dropped that (a half-memorized page 22 went with Juz 1).
+export const withWholePages = (merged, pages) => {
+  const parts = subtractOrdRanges(merged, [...fullyCoveredPages(merged)].map(pageOrdRange));
+  return mergeOrdRanges([...parts, ...[...pages].map(pageOrdRange)]);
 };

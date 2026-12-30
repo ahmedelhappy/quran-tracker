@@ -1,6 +1,6 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
 // Password reset pages (H-06): the sign-in link appears only when the server
 // offers reset, the request page says the same thing for every address, and the
@@ -250,7 +250,7 @@ describe('ResetPassword (H-06)', () => {
   it('describes the password field with the policy hint until there is an error', async () => {
     await openLink();
     const password = document.getElementById('password');
-    expect(document.getElementById(password.getAttribute('aria-describedby')).textContent).toBe('auth.reset.hint');
+    expect(document.getElementById(password.getAttribute('aria-describedby')).textContent).toBe('auth.passwordRule');
   });
 
   it('turns into "ask for a new link" when the server refuses the token', async () => {
@@ -266,12 +266,12 @@ describe('ResetPassword (H-06)', () => {
     await openLink();
     api.resetPassword.mockRejectedValueOnce(axiosError(400, 'PASSWORD_TOO_LONG'));
     fill('a-new-password1');
-    await waitFor(() => expect(document.getElementById('reset-error-password')?.textContent).toBe('auth.passwordTooLong'));
+    await waitFor(() => expect(document.getElementById('password-error')?.textContent).toBe('auth.passwordTooLong'));
 
     api.resetPassword.mockRejectedValueOnce(axiosError(404, 'RESET_DISABLED'));
     fill('a-new-password1');
-    await waitFor(() => expect(document.getElementById('reset-error-form')?.textContent).toBe('errors.RESET_DISABLED'));
-    expect(document.getElementById('password').getAttribute('aria-describedby')).toBe('reset-error-form');
+    await waitFor(() => expect(document.getElementById('reset-error')?.textContent).toBe('errors.RESET_DISABLED'));
+    expect(document.getElementById('password').getAttribute('aria-describedby')).toBe('reset-error');
   });
 
   it('with no token in the link, offers a new link straight away', async () => {

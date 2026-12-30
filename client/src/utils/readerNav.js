@@ -1,7 +1,6 @@
 // Small pure decisions of the Library reader's page navigation, kept here so
 // they can be tested without rendering the whole reader (L-17).
-
-export const TOTAL_PAGES = 604;
+import { TOTAL_PAGES } from '../data/quran';
 
 // Any value → a real page number. Whole numbers only: "12.5" (typed, or a
 // ?page=12.5 deep link) used to become page 12.5, which reached the page fetch

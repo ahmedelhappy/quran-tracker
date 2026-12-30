@@ -1,9 +1,8 @@
 const express = require('express');
 const router = express.Router();
-const {
-  register, login, getMe, updateProfile, changePassword, deleteAccount,
-  authConfig, requireResetEnabled, forgotPassword, resetPassword,
-} = require('../controllers/authController');
+const { register, login } = require('../controllers/authController');
+const { getMe, updateProfile, changePassword, deleteAccount } = require('../controllers/accountController');
+const { authConfig, requireResetEnabled, forgotPassword, resetPassword } = require('../controllers/passwordResetController');
 const { protect } = require('../middleware/auth');
 const { authLimiter, passwordResetLimiters } = require('../middleware/rateLimiters');
 const { validateBody } = require('../middleware/validate');

@@ -30,7 +30,7 @@ const todoSchema = new mongoose.Schema(
       required: true,
     },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 // The list is always read as one user's items in order.

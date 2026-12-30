@@ -1,8 +1,8 @@
 // @vitest-environment node
-import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { describe, expect, it } from 'vitest';
 
 // client/vercel.json is the only place the deployed site's headers and routing
 // live. These checks keep it in step with the code: a new external host in
@@ -56,9 +56,9 @@ describe('vercel.json security headers (M-05)', () => {
   });
 
   it('allows the recitation hosts as media and no longer mentions Google Fonts', () => {
-    const quranApi = fs.readFileSync(path.join(CLIENT, 'src/services/quranApi.js'), 'utf8');
-    for (const name of ['AUDIO_CDN', 'FALLBACK_AUDIO_BASE']) {
-      const origin = new URL(quranApi.match(new RegExp(`${name} = '([^']+)'`))[1]).origin;
+    const files = fs.readFileSync(path.join(CLIENT, 'src/services/recitation/files.js'), 'utf8');
+    for (const name of ['AUDIO_CDN', 'EVERYAYAH']) {
+      const origin = new URL(files.match(new RegExp(`${name} = '([^']+)'`))[1]).origin;
       expect(directive('media-src')).toContain(origin);
     }
     expect(csp).not.toMatch(/fonts\.(googleapis|gstatic)\.com/);

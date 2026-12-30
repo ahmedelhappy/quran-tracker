@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { utcDate } from '../utils/dates';
 import { storage, TOKEN_KEY } from '../utils/safeStorage';
 
 // Create axios instance. The localhost fallback is for `vite` (dev) only: a
@@ -84,7 +85,7 @@ const accountOf = (token) => {
 // after a password change), otherwise the token it was made under. A save that
 // is still pending when another tab signs in as someone else must go to the
 // account it belongs to — never ride along on the new session's token (M-08).
-export const tokenForWriteBy = (boundToken) => {
+const tokenForWriteBy = (boundToken) => {
   if (!boundToken) return sessionToken;
   if (sessionToken && accountOf(sessionToken) === accountOf(boundToken)) return sessionToken;
   return boundToken;
@@ -125,7 +126,7 @@ API.interceptors.response.use(
       }
     }
     return Promise.reject(error);
-  }
+  },
 );
 
 // Auth API functions
@@ -159,12 +160,11 @@ export const authAPI = {
 // not retried: the same request would fail the same way (and a 401 already
 // sends the reader to sign in).
 const CHECKIN_RETRY_MS = 5000;
-const utcDay = () => new Date().toISOString().slice(0, 10);
 const isTransient = (err) => !err?.response || err.response.status >= 500;
 let checkInOnShow = null; // the one pending "retry when shown" listener
 
 const checkIn = (ignoreOffDay = false) => {
-  const day = utcDay();
+  const day = utcDate();
   const send = () => API.post('/progress/checkin', ignoreOffDay ? { ignoreOffDay: true } : {});
   const report = (err) => console.error('Streak check-in failed:', err?.response?.status ?? '', err?.message ?? err);
   return send()
@@ -180,7 +180,7 @@ const checkIn = (ignoreOffDay = false) => {
         if (document.visibilityState !== 'visible') return;
         document.removeEventListener('visibilitychange', checkInOnShow);
         checkInOnShow = null;
-        if (utcDay() === day) send().catch(report);
+        if (utcDate() === day) send().catch(report);
       };
       document.addEventListener('visibilitychange', checkInOnShow);
     });
@@ -270,7 +270,7 @@ export const annotationsAPI = {
 };
 
 // The personal to-do list ("My to-do" — not the daily plan's tasks). Signed-in
-// only: a visitor's list lives in localStorage (services/todoBackends.js), so a
+// only: a visitor's list lives in localStorage (services/todo/localBackend.js), so a
 // logged-out page never calls these.
 export const todosAPI = {
   list: () => API.get('/todos'),

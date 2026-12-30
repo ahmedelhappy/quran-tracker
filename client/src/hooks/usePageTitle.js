@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
-import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { useLocation } from 'react-router-dom';
 import { setTitleBase } from '../utils/documentTitle';
 
 // Every route's tab title (L-09). Before, every page — the public Library and
@@ -22,7 +22,7 @@ export const PAGE_TITLE_KEYS = {
 };
 
 // "Settings · Quran Tracker"; the home page carries the full tagline.
-export const pageTitle = (pathname, t) => {
+const pageTitle = (pathname, t) => {
   const key = PAGE_TITLE_KEYS[pathname] ?? PAGE_TITLE_KEYS['/'];
   return key === PAGE_TITLE_KEYS['/'] ? t(key) : `${t(key)} · ${t('titles.app')}`;
 };

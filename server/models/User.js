@@ -1,54 +1,39 @@
-const mongoose = require("mongoose");
-const bcrypt = require("bcryptjs");
-const clock = require("../utils/clock");
-
-// RFC 5321 caps a forward path at 254 characters; nothing longer is a real address.
-const EMAIL_MAX_LENGTH = 254;
-// Deliberately loose (something@label.label) and, above all, LINEAR. The pattern
-// this replaced nested an optional separator inside a repeated group, so a
-// non-matching string like "aaaa…a!" had exponentially many ways to split — 33
-// characters froze the single-process API for ~4.5 s and every 2 more quadrupled
-// it. Here a domain label cannot contain a dot, so every character has exactly one
-// place it can match and a failure is found in one pass. It also accepts what the
-// old one wrongly refused: "+tags" and TLDs longer than three letters (.info).
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/;
-// Emails are stored trimmed and lower-cased (the setters below), so every
-// lookup — and every limit keyed on an address — must compare the same form.
-// Non-strings never get that far (the routes' type gates refuse them), but an
-// absent field arrives as undefined.
-const normalizeEmail = (raw) => (typeof raw === "string" ? raw.trim().toLowerCase() : "");
+const mongoose = require('mongoose');
+const bcrypt = require('bcryptjs');
+const clock = require('../utils/clock');
+const { EMAIL_MAX_LENGTH, EMAIL_PATTERN } = require('../utils/email');
 
 const userSchema = new mongoose.Schema(
   {
     name: {
       type: String,
-      required: [true, "Please provide your name"],
+      required: [true, 'Please provide your name'],
       trim: true,
-      maxlength: [50, "Name cannot exceed 50 characters"],
+      maxlength: [50, 'Name cannot exceed 50 characters'],
     },
     email: {
       type: String,
-      required: [true, "Please provide your email"],
+      required: [true, 'Please provide your email'],
       unique: true,
       // Setters run when the value is cast, i.e. before any validator sees it.
       trim: true,
       lowercase: true,
-      maxlength: [EMAIL_MAX_LENGTH, "Please provide a valid email"],
-      match: [EMAIL_PATTERN, "Please provide a valid email"],
+      maxlength: [EMAIL_MAX_LENGTH, 'Please provide a valid email'],
+      match: [EMAIL_PATTERN, 'Please provide a valid email'],
     },
     password: {
       type: String,
-      required: [true, "Please provide a password"],
+      required: [true, 'Please provide a password'],
       // A floor only: the rules for a NEW password (8+ characters, at most 72
       // bytes) live in utils/passwordPolicy.js and run in the controllers. This
       // stays at the old minimum because accounts made under it still exist.
-      minlength: [6, "Password must be at least 6 characters"],
+      minlength: [6, 'Password must be at least 6 characters'],
       select: false, // Don't return password in queries by default
     },
     dailyNewPages: {
       type: Number,
       default: 1,
-      min: 0.5, 
+      min: 0.5,
       max: 10,
     },
     currentStreak: {
@@ -89,7 +74,7 @@ const userSchema = new mongoose.Schema(
       type: [Number],
       default: [],
       validate: {
-        validator: (days) => days.every(d => d >= 0 && d <= 6),
+        validator: (days) => days.every((d) => d >= 0 && d <= 6),
         message: 'offDays values must be between 0 (Sun) and 6 (Sat)',
       },
     },
@@ -135,7 +120,7 @@ const userSchema = new mongoose.Schema(
     displayName: {
       type: String,
       trim: true,
-      maxlength: [30, "Display name cannot exceed 30 characters"],
+      maxlength: [30, 'Display name cannot exceed 30 characters'],
       default: null,
     },
   },
@@ -167,8 +152,8 @@ userSchema.statics.hashPassword = (plain) => bcrypt.hash(plain, BCRYPT_ROUNDS);
 userSchema.statics.passwordChangedStamp = () => new Date();
 
 // Hash password before saving
-userSchema.pre("save", async function () {
-  if (!this.isModified("password")) {
+userSchema.pre('save', async function () {
+  if (!this.isModified('password')) {
     return;
   }
 
@@ -190,9 +175,4 @@ userSchema.methods.matchPassword = async function (enteredPassword) {
   return await bcrypt.compare(enteredPassword, this.password);
 };
 
-const User = mongoose.model("User", userSchema);
-
-module.exports = User;
-module.exports.EMAIL_MAX_LENGTH = EMAIL_MAX_LENGTH;
-module.exports.EMAIL_PATTERN = EMAIL_PATTERN;
-module.exports.normalizeEmail = normalizeEmail;
+module.exports = mongoose.model('User', userSchema);

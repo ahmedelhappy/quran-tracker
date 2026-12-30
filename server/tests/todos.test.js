@@ -221,7 +221,7 @@ describe('To-do list API', () => {
     const user = await createUser();
     const auth = `Bearer ${tokenFor(user._id)}`;
     await Todo.insertMany(
-      Array.from({ length: MAX_TODOS - 1 }, (_, i) => ({ userId: user._id, text: `Item ${i}`, order: i }))
+      Array.from({ length: MAX_TODOS - 1 }, (_, i) => ({ userId: user._id, text: `Item ${i}`, order: i })),
     );
     await add(auth, 'The last one that fits');
 

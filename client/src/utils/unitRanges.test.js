@@ -1,9 +1,11 @@
 import { describe, it, expect } from 'vitest';
-import { ordOf, ordOfKey, keyOfOrd, verseOfOrd, pageOfOrd, ayahCount, clampOrd, TOTAL_AYAHS, TOTAL_PAGES } from './verseIndex';
+import { TOTAL_PAGES, TOTAL_AYAHS } from '../data/quran';
 import {
-  rubOrdRange, hizbOrdRange, unitOrdRange, pageOrdRange, mergeOrdRanges, coverageOf,
+  juzOrdRange, rubOrdRange, hizbOrdRange, surahOrdRange, unitOrdRange, pageOrdRange, mergeOrdRanges, coverageOf,
   toVerseKeyRanges, subtractOrdRanges, fullyCoveredPages, splitCoverageForSave, coverageFromProgress, pressedOf,
+  shareOf, shareOfUnit, pagesCovered, statusOfShare, toggleOrdRange, withWholePages,
 } from './unitRanges';
+import { ordOf, ordOfKey, keyOfOrd, verseOfOrd, pageOfOrd, ayahCount, clampOrd } from './verseIndex';
 
 describe('verseIndex — one number per verse', () => {
   it('maps verse keys to global ayah numbers and back', () => {
@@ -56,7 +58,14 @@ describe('unit spans', () => {
     expect(hizbOrdRange(61)).toBeNull();
     expect(unitOrdRange('hizb', 2)).toEqual(hizbOrdRange(2));
     expect(unitOrdRange('rub', 2)).toEqual(rubOrdRange(2));
-    expect(unitOrdRange('juz', 2)).toBeNull();
+    expect(unitOrdRange('juz', 2)).toEqual(juzOrdRange(2));
+  });
+
+  it('the 30 Juz, as whole pages, tile it as well', () => {
+    expect(juzOrdRange(1).from).toBe(1);
+    expect(juzOrdRange(30).to).toBe(TOTAL_AYAHS);
+    for (let n = 1; n < 30; n++) expect(juzOrdRange(n + 1).from).toBe(juzOrdRange(n).to + 1);
+    expect(juzOrdRange(31)).toBeNull();
   });
 
   it('the 604 pages tile the whole Quran too', () => {
@@ -130,5 +139,52 @@ describe("pressedOf — a tile's state for assistive tech (M-12)", () => {
     expect(pressedOf(coverageOf(mergeOrdRanges([juz30]), juz30))).toBe(true);
     expect(pressedOf(coverageOf(mergeOrdRanges([pageOrdRange(582)]), juz30))).toBe('mixed');
     expect(pressedOf(coverageOf([], juz30))).toBe(false);
+  });
+});
+
+describe('pagesCovered — the count the server gives', () => {
+  it('counts a part page for its share of verses', () => {
+    expect(pagesCovered([])).toBe(0);
+    expect(pagesCovered([{ from: 1, to: TOTAL_AYAHS }])).toBe(604);
+    const page = pageOrdRange(50);
+    const half = { from: page.from, to: page.from + Math.floor((page.to - page.from + 1) / 2) - 1 };
+    expect(shareOf([half], page)).toBeCloseTo(0.5, 0);
+    expect(pagesCovered(mergeOrdRanges([pageOrdRange(49), half]))).toBeGreaterThan(1);
+    expect(pagesCovered(mergeOrdRanges([pageOrdRange(49), half]))).toBeLessThan(2);
+  });
+});
+
+describe('changing a selection', () => {
+  it('adds a unit it does not have whole, and takes out one it has', () => {
+    const half = [{ from: 1, to: 100 }];
+    const hizb = hizbOrdRange(1); // 1 to 81 or so: all of it is in
+    expect(toggleOrdRange(half, hizb)).toEqual([{ from: hizb.to + 1, to: 100 }]);
+    const juz = juzOrdRange(1); // only begun
+    expect(toggleOrdRange(half, juz)).toEqual([juz]);
+  });
+
+  it('replaces the whole pages and keeps what is selected of a page in part', () => {
+    // Rub 126 begins on page 315 and ends on 317, neither of them whole.
+    const rub = rubOrdRange(126);
+    const next = withWholePages(mergeOrdRanges([rub, pageOrdRange(1)]), [400]);
+    expect([...fullyCoveredPages(next)]).toEqual([400]);
+    expect(shareOf(next, pageOrdRange(315))).toBeGreaterThan(0);
+    expect(shareOf(next, pageOrdRange(317))).toBeGreaterThan(0);
+    expect(coverageOf(next, pageOrdRange(1))).toBe('none');
+  });
+});
+
+describe('how much of a unit is selected', () => {
+  it('goes by the pages of a Juz and the verses of the rest', () => {
+    const first = [pageOrdRange(1)]; // Al-Fatihah, 7 verses
+    expect(shareOfUnit(first, 'juz', 1)).toBeCloseTo(1 / 21);
+    expect(shareOfUnit(first, 'surah', 1)).toBe(1);
+    expect(shareOfUnit([{ from: 1, to: 1 }], 'surah', 1)).toBeCloseTo(1 / 7);
+    expect(coverageOf(first, surahOrdRange(2))).toBe('none');
+  });
+
+  it('never calls a begun unit untouched or done', () => {
+    expect([0, 0.0001, 0.9999, 1].map(statusOfShare)).toEqual(['none', 'partial', 'partial', 'full']);
+    expect(statusOfShare(shareOfUnit([{ from: 6236, to: 6236 }], 'juz', 30))).toBe('partial'); // one verse of 564
   });
 });

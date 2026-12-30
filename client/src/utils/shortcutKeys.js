@@ -50,12 +50,11 @@ const isDigitKey = (e, digit) =>
 // typed (AZERTY and QWERTZ need Shift for '/').
 const PUNCT_CODES = { '/': 'Slash' };
 
-export const isShortcutKey = (e, key) =>
-  /^[0-9]$/.test(key)
-    ? isDigitKey(e, key)
-    : PUNCT_CODES[key]
-      ? e.key === key || (e.code === PUNCT_CODES[key] && !e.shiftKey)
-      : e.code === `Key${key.toUpperCase()}` || e.key?.toLowerCase() === key.toLowerCase();
+export const isShortcutKey = (e, key) => {
+  if (/^[0-9]$/.test(key)) return isDigitKey(e, key);
+  if (PUNCT_CODES[key]) return e.key === key || (e.code === PUNCT_CODES[key] && !e.shiftKey);
+  return e.code === `Key${key.toUpperCase()}` || e.key?.toLowerCase() === key.toLowerCase();
+};
 
 // The first entry of `map` ({ letter or digit -> value }) whose key this event matches.
 export const shortcutValue = (e, map) => {

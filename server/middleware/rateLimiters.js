@@ -1,5 +1,5 @@
 const { rateLimit } = require('express-rate-limit');
-const { EMAIL_MAX_LENGTH, normalizeEmail } = require('../models/User');
+const { EMAIL_MAX_LENGTH, normalizeEmail } = require('../utils/email');
 
 // Rate limiting is a no-op under test: the integration suite fires many requests
 // from a single IP in quick succession and must not be throttled. In every other

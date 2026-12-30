@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { round1, toArabicDigits, formatPageList } from './formatNumber';
+import { round1, toArabicDigits, toWesternDigits, typedNumber, formatPageList, joinParts } from './formatNumber';
 
 describe('round1', () => {
   it('keeps one decimal place and drops a trailing .0', () => {
@@ -22,10 +22,37 @@ describe('toArabicDigits', () => {
     expect(toArabicDigits(604)).toBe('٦٠٤');
   });
 
+  it('writes the decimal point the Arabic way, and only that point', () => {
+    expect(toArabicDigits(75.5)).toBe('٧٥٫٥');
+    expect(toArabicDigits('0.75×')).toBe('٠٫٧٥×');
+    expect(toArabicDigits('3. آل عمران')).toBe('٣. آل عمران');
+  });
+
   it('keeps everything that is not a digit', () => {
-    expect(toArabicDigits('75.5')).toBe('٧٥.٥');
     expect(toArabicDigits('2:255')).toBe('٢:٢٥٥');
     expect(toArabicDigits('page')).toBe('page');
+  });
+});
+
+describe('typedNumber', () => {
+  it('reads any of the three digit scripts', () => {
+    expect(typedNumber('٥٠')).toBe('50');
+    expect(typedNumber('۵۰')).toBe('50');
+    expect(typedNumber('5٠')).toBe('50');
+  });
+
+  it('takes a decimal point in any of its forms, where one is allowed', () => {
+    for (const text of ['7.5', '7,5', '٧٫٥', '٧،٥']) {
+      expect(typedNumber(text, { decimal: true })).toBe('7.5');
+      expect(typedNumber(text)).toBe('7');
+    }
+  });
+
+  it('keeps what is only half typed, and drops what is no number', () => {
+    expect(typedNumber('')).toBe('');
+    expect(typedNumber('7.', { decimal: true })).toBe('7.');
+    expect(typedNumber('1.2.3', { decimal: true })).toBe('1.23');
+    expect(typedNumber('-5 pages')).toBe('5');
   });
 });
 
@@ -44,5 +71,25 @@ describe('formatPageList', () => {
 
   it('prints nothing for no pages', () => {
     expect(formatPageList([], false)).toBe('');
+  });
+});
+
+describe('joinParts', () => {
+  it('puts a dot between parts, and in Arabic a comma: a dot beside ٥٠ reads as a zero', () => {
+    expect(joinParts(['Aal-Imran', '50'], false)).toBe('Aal-Imran · 50');
+    expect(joinParts(['آل عمران', '٥٠'], true)).toBe('آل عمران، ٥٠');
+  });
+
+  it('leaves out what is missing', () => {
+    expect(joinParts([null, 'a', '', false, 'b'], false)).toBe('a · b');
+    expect(joinParts([undefined, 'a'], false)).toBe('a');
+  });
+});
+
+describe('toWesternDigits', () => {
+  it('reads both Arabic-Indic digit sets', () => {
+    expect(toWesternDigits('٠١٢٣٤٥٦٧٨٩')).toBe('0123456789');
+    expect(toWesternDigits('۰۱۲۳۴۵۶۷۸۹')).toBe('0123456789');
+    expect(toWesternDigits('page 5')).toBe('page 5');
   });
 });

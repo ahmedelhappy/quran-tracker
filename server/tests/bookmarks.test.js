@@ -220,7 +220,7 @@ describe('Bookmarks API', () => {
 
     // Seed 100 directly for speed.
     await Bookmark.insertMany(
-      Array.from({ length: 100 }, (_, i) => ({ userId: user._id, pageNumber: i + 1 }))
+      Array.from({ length: 100 }, (_, i) => ({ userId: user._id, pageNumber: i + 1 })),
     );
 
     const res = await request(app).post('/api/bookmarks').set('Authorization', auth).send({ pageNumber: 101 });

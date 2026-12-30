@@ -45,19 +45,26 @@ A full-stack web app for memorizing the Quran. It builds a daily plan of new pag
 
 ```
 quran-tracker/
-├── client/            React app (Vite)
-│   ├── src/pages/     Dashboard, Library, Progress, Onboarding, Settings, Leaderboard…
-│   ├── src/services/  API client, Quran content, audio and tafsir sources
-│   ├── src/locales/   English and Arabic strings
-│   └── e2e/           Playwright end-to-end flows
-├── server/            Express API
-│   ├── controllers/   Request handlers and scheduling logic
-│   ├── models/        Mongoose schemas
-│   ├── routes/        /api/auth, /api/progress, /api/annotations, /api/chat…
-│   ├── seed/          Quran structure data and seeding scripts
-│   └── tests/         API integration tests
-└── docs/              Architecture guide, feature map, roadmap and audit
+├── client/             React app (Vite)
+│   ├── src/pages/      Dashboard, Library, Progress, Onboarding, Settings, Leaderboard…
+│   ├── src/components/ What is drawn, one folder per feature; the shared parts are in ui/
+│   ├── src/hooks/      State and effects
+│   ├── src/services/   API client, Quran content, audio, tafsir, the timer
+│   ├── src/utils/      Rules as plain functions, tested beside them
+│   ├── src/data/       Tables: surahs, Juz, reciters…
+│   ├── src/locales/    English and Arabic strings
+│   └── e2e/            Playwright end-to-end flows
+├── server/             Express API
+│   ├── routes/         /api/auth, /api/progress, /api/annotations, /api/chat…
+│   ├── controllers/    Thin request handlers
+│   ├── services/       The rules: the daily plan, completions, streaks, onboarding…
+│   ├── models/         Mongoose schemas
+│   ├── seed/           Quran structure data and seeding scripts
+│   └── tests/          API integration tests
+└── docs/               Architecture guide, feature map, roadmap and audit
 ```
+
+Each folder uses only the ones below it (`pages → components → hooks → services → utils → data`, `routes → controllers → services → utils`). The linter refuses an import the other way and holds the size and complexity of files and functions.
 
 ## Getting started
 
@@ -95,11 +102,12 @@ In development the client calls `http://localhost:5000/api`. Production builds r
 | Command | Runs |
 |---|---|
 | `cd server && npm test` | API integration tests on an in-memory MongoDB |
-| `cd client && npm test` | Unit tests for the client's helpers (Vitest) |
+| `cd server && npm run lint` | ESLint |
+| `cd client && npm test` | Unit and component tests (Vitest, Testing Library) |
 | `cd client && npm run lint` | ESLint |
 | `cd client && npm run test:e2e` | End-to-end browser flows (Playwright) on an isolated stack |
 
-The tests never touch a real database. GitHub Actions runs all four on every push and pull request to `main`.
+The tests never touch a real database. GitHub Actions runs all five, and a production build, on every push and pull request to `main`.
 
 ## Deployment
 

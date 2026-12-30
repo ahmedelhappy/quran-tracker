@@ -1,109 +1,60 @@
+import { listen } from '../utils/listen';
+import { cleanRecent, recentKeyOf, sharesPage } from '../utils/recentPages';
 import { storage } from '../utils/safeStorage';
-// The pages the reader recently READ — one list, kept in this browser.
+
+const KEY = 'recentPages';
+
+// The pages the reader recently READ: one list, kept in this browser.
 //
-// localStorage (`recentPages`) rather than the account: the Library is public, so
-// this works signed out, and it is the same in every tab of the browser (the
-// `storage` event carries a change made in one tab to the others). It does not
-// follow the reader to another device — that would need the account, and the
-// list is a convenience, not a record.
-//
-// An entry is { pages, page, at }:
-//   pages — what was on screen: one page, or the two of a spread (ONE entry);
-//   page  — the page the reader was on, which is where tapping it goes back to;
-//   at    — when it was read (ms since the epoch), for "2h ago".
-// Newest first, at most RECENT_CAP. Reading a page again moves it to the top: a
-// new entry replaces every older one it shares a page with, so page 10 read alone
-// and then as the spread 10–11 is one entry, not two.
-//
-// WHAT counts as read is decided by the reader (hooks/useRecentPageTracker.js);
-// this module only keeps the list.
+// In localStorage rather than in the account: the Library is public, so this works signed out, and it is the same in every
+// tab. It does not follow the reader to another device: it is a convenience, not a record. WHAT counts as read is for the
+// reader to say (hooks/useRecentPageTracker.js); the shape of an entry and its rules are in utils/recentPages.js.
+const read = () => cleanRecent(storage.getJSON(KEY));
 
-export const RECENT_KEY = 'recentPages';
-export const RECENT_CAP = 12;
-
-export const recentKeyOf = (entry) => entry.pages.join('-');
-
-const isPage = (n) => Number.isInteger(n) && n >= 1 && n <= 604;
-const overlaps = (a, b) => a.pages.some((p) => b.pages.includes(p));
-
-// Whatever is in storage, made safe: well-formed entries only, newest first, no
-// two sharing a page, at most the cap. A hand-edited or older value can't break
-// the reader.
-const sanitize = (raw) => {
-  if (!Array.isArray(raw)) return [];
-  const valid = [];
-  for (const e of raw) {
-    if (!e || !Array.isArray(e.pages)) continue;
-    const pages = e.pages.slice(0, 2);
-    if (!pages.length || !pages.every(isPage)) continue;
-    if (pages.length === 2 && pages[1] !== pages[0] + 1) continue;
-    const at = Number(e.at);
-    if (!Number.isFinite(at)) continue;
-    valid.push({ pages, page: pages.includes(e.page) ? e.page : pages[0], at });
-  }
-  // Newest first (a stable sort keeps the given order for equal times), then
-  // drop any older entry that shares a page with a newer one.
-  valid.sort((a, b) => b.at - a.at);
-  const out = [];
-  for (const entry of valid) {
-    if (out.length === RECENT_CAP) break;
-    if (!out.some((o) => overlaps(o, entry))) out.push(entry);
-  }
-  return out;
-};
-
-const read = () => sanitize(storage.getJSON(RECENT_KEY));
-
-let snapshot = read();
+let shown = read();
 const listeners = new Set();
-const emit = () => listeners.forEach((fn) => fn());
+let stopFollowing = null;
+const show = (list) => {
+  shown = list;
+  listeners.forEach((listener) => listener());
+};
 
+// Storage full or blocked: the list still works in this tab.
 const write = (list) => {
-  snapshot = list;
-  // Storage full or blocked: the list still works for this tab.
-  if (list.length) storage.setJSON(RECENT_KEY, list);
-  else storage.remove(RECENT_KEY);
-  emit();
+  if (list.length) storage.setJSON(KEY, list);
+  else storage.remove(KEY);
+  show(list);
 };
 
-// Another tab changed the list (or cleared all storage: key null).
-const onStorage = (e) => {
-  if (e.key !== RECENT_KEY && e.key !== null) return;
-  snapshot = read();
-  emit();
-};
+export const getRecentPages = () => shown;
 
-export const subscribeRecentPages = (fn) => {
-  if (!listeners.size) window.addEventListener('storage', onStorage);
-  listeners.add(fn);
+export const subscribeRecentPages = (listener) => {
+  // Another tab changed the list, or cleared everything (`key` null).
+  stopFollowing ??= listen(window, { storage: ({ key }) => { if (key === KEY || key === null) show(read()); } });
+  listeners.add(listener);
   return () => {
-    listeners.delete(fn);
-    if (!listeners.size) window.removeEventListener('storage', onStorage);
+    listeners.delete(listener);
+    if (listeners.size) return;
+    stopFollowing?.();
+    stopFollowing = null;
   };
 };
 
-export const getRecentPages = () => snapshot;
-
-// Every change starts from what is in storage NOW, not this tab's copy, so two
-// tabs reading at the same time don't undo each other's entries.
+// Every change starts from what is in storage NOW, not from this tab's copy, so two tabs read in at the same time don't undo
+// each other's entries.
 export const recordRecentPage = (pages, page, at = Date.now()) => {
   const entry = { pages: [...pages], page, at };
-  write(sanitize([entry, ...read().filter((e) => !overlaps(e, entry))]));
+  write(cleanRecent([entry, ...read().filter((older) => !sharesPage(older, entry))]));
 };
 
-export const removeRecentPage = (key) => {
-  write(read().filter((e) => recentKeyOf(e) !== key));
-};
+export const removeRecentPage = (key) => write(read().filter((entry) => recentKeyOf(entry) !== key));
 
-// Returns what was cleared, so the caller can offer to put it back.
+// Answers what was cleared, for an Undo.
 export const clearRecentPages = () => {
-  const before = read();
+  const cleared = read();
   write([]);
-  return before;
+  return cleared;
 };
 
-// Undo of a clear: the old entries come back, with anything read since kept and
-// winning where they share a page (sanitize keeps the newest).
-export const restoreRecentPages = (entries) => {
-  write(sanitize([...read(), ...entries]));
-};
+// The Undo. What was read since stays too, and wins where the two share a page.
+export const restoreRecentPages = (entries) => write(cleanRecent([...read(), ...entries]));

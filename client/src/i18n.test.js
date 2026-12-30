@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import en from './locales/en.json';
 import ar from './locales/ar.json';
+import en from './locales/en.json';
 
 // The language files are fetched (i18n.js). `failing` makes every request for
 // that language fail, the way a dropped connection or a stale deploy's 404 does;
@@ -109,5 +109,18 @@ describe('switchLanguage', () => {
     const stop = onLanguageUnavailable((lng) => announced.push(lng));
     expect(announced).toEqual(['ar']);
     stop();
+  });
+});
+
+describe('numbers inside a sentence', () => {
+  it('are written in the digits of its language; text put in is left alone', async () => {
+    await switchLanguage('en');
+    expect(i18n.t('library.pageInfoLabel', { n: 50 })).toBe('Page 50');
+    await switchLanguage('ar');
+    expect(i18n.t('library.pageInfoLabel', { n: 50 })).toBe('صفحة ٥٠');
+    expect(i18n.t('library.pageInfoLabel', { n: 7.5 })).toBe('صفحة ٧٫٥');
+    // A bookmark named by its owner.
+    expect(i18n.t('library.bookmarks.renameFor', { name: 'Day 2' })).toContain('Day 2');
+    await switchLanguage('en');
   });
 });

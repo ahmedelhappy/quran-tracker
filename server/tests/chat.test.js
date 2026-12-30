@@ -44,7 +44,7 @@ const {
 const app = require('../app');
 const User = require('../models/User');
 const UserProgress = require('../models/UserProgress');
-const { buildProgressSummary } = require('../controllers/progressController');
+const { buildProgressSummary } = require('../services/progressStats');
 const { PAGE_BY_NUMBER } = require('../utils/segments');
 // The SDK's real error classes (only its entry point is faked above), so the
 // log tests throw exactly what production sees.
@@ -206,7 +206,7 @@ describe('POST /api/chat — no personal data reaches Groq', () => {
     groqImpl = null;
   });
 
-  test("the payload carries the plan but not the name, email, id, display name or dates", async () => {
+  test('the payload carries the plan but not the name, email, id, display name or dates', async () => {
     const user = await createUser({
       name: 'Zubaydah Qx7Tracer',
       email: 'zq7.tracer+h05@example.com',

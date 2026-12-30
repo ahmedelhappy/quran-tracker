@@ -1,37 +1,30 @@
 import Footer from './Footer';
-import Logo from './Logo';
 import LanguageToggle from './LanguageToggle';
+import Logo from './Logo';
+import { cardCls } from './ui/styles';
 
-// The sign-in page's frame — language toggle, logo, one card with its h1 — for
-// the password pages that sit next to it (H-06). `titleRef` lets a page move
-// focus to the heading when the card's content is replaced (the form gives way
-// to a confirmation), so a screen reader hears the new state and keyboard
-// focus is not left on a control that no longer exists.
-const AuthCard = ({ title, subtitle, titleRef, children }) => (
-  <div className="min-h-screen bg-[#f9f9ff] dark:bg-gray-900 sacred-pattern flex flex-col relative">
-    <div className="absolute top-4 end-4 z-20">
-      <LanguageToggle variant="icon" />
+// The one frame of the pages about getting in: sign in, sign up, and the two
+// password pages (H-06). The logo leads home, the card has the page's h1 and its
+// form, and `after` is the quiet line under the card that leads to the page next
+// door. `titleRef` lets a page move focus to the heading when the card's content
+// is replaced (the form gives way to a confirmation), so a screen reader hears
+// the new state and keyboard focus is not left on a control that no longer exists.
+const AuthCard = ({ title, subtitle, titleRef, after, children }) => (
+  <div className="min-h-dvh bg-canvas flex flex-col">
+    <div className="flex justify-end px-4 pt-3">
+      <LanguageToggle />
     </div>
-    <main id="main-content" className="flex-grow flex items-center justify-center p-6">
-      <div className="w-full max-w-md">
-        <div className="flex justify-center mb-6">
-          <Logo size="lg" />
-        </div>
-        <div className="bg-white dark:bg-gray-800 rounded-xl p-8 sacred-shadow relative overflow-hidden border border-transparent dark:border-gray-700">
-          <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-[#064e3b] via-[#004f35] to-[#064e3b]" />
-          <div className="text-center mb-6">
-            <h1 ref={titleRef} tabIndex={titleRef ? -1 : undefined} className="text-2xl font-semibold text-[#151c27] dark:text-gray-100 mb-1 focus:outline-none">{title}</h1>
-            {subtitle && <p className="text-[#404944] dark:text-gray-400">{subtitle}</p>}
-          </div>
-          {children}
-        </div>
+    <main id="main-content" className="grow flex flex-col items-center justify-center px-4 py-8">
+      <Logo size="lg" className="mb-6" />
+      <div className={`${cardCls} w-full max-w-md p-6 sm:p-8`}>
+        <h1 ref={titleRef} tabIndex={titleRef ? -1 : undefined} className="text-2xl font-semibold tracking-tight text-ink">{title}</h1>
+        {subtitle && <p className="mt-1 text-ui leading-relaxed text-ink-2">{subtitle}</p>}
+        <div className="mt-6">{children}</div>
       </div>
+      {after && <p className="mt-5 text-ui text-ink-2">{after}</p>}
     </main>
     <Footer />
   </div>
 );
-
-// The quiet text link under a card ("Back to sign in").
-export const authLinkCls = 'font-medium text-[#064e3b] dark:text-emerald-400 hover:text-[#004f35] dark:hover:text-emerald-300 underline underline-offset-4 transition-colors';
 
 export default AuthCard;

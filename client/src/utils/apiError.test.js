@@ -1,9 +1,9 @@
-import { describe, it, expect, vi, afterEach } from 'vitest';
 import { AxiosError, CanceledError } from 'axios';
 import i18n from 'i18next';
-import { apiErrorMessage } from './apiError';
-import en from '../locales/en.json';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 import ar from '../locales/ar.json';
+import en from '../locales/en.json';
+import { apiErrorMessage } from './apiError';
 
 // A real i18next instance over the real locale files, so the test sees exactly
 // the strings a reader would.
@@ -17,9 +17,9 @@ const failed = (status, data) => Object.assign(new Error('Request failed'), { re
 describe('apiErrorMessage (L-08)', () => {
   it('shows the Arabic login error in Arabic, not the server\'s English', async () => {
     const t = await make('ar');
-    const err = failed(401, { success: false, code: 'INVALID_CREDENTIALS', message: 'Invalid email or password' });
-    expect(apiErrorMessage(err, t)).toBe('البريد الإلكتروني أو كلمة المرور غير صحيحة');
-    expect(apiErrorMessage(err, await make('en'))).toBe('Invalid email or password');
+    const err = failed(401, { success: false, code: 'INVALID_CREDENTIALS', message: 'Wrong email or password.' });
+    expect(apiErrorMessage(err, t)).toBe('البريد الإلكتروني أو كلمة المرور غير صحيحة.');
+    expect(apiErrorMessage(err, await make('en'))).toBe('Wrong email or password.');
   });
 
   it('falls back to the caller\'s own string for a code with no sentence of its own', async () => {

@@ -1,4 +1,5 @@
 import { useRef, useCallback } from 'react';
+import { listen } from '../utils/listen';
 
 // Drag to multi-select across a grid of tiles (Juz / Surah / Hizb / ¼-Hizb).
 // Pressing and sweeping toggles every tile the pointer crosses, exactly as if each
@@ -42,14 +43,10 @@ export function useDragSelect() {
       }
     };
     const up = () => {
-      window.removeEventListener('pointermove', move);
-      window.removeEventListener('pointerup', up);
-      window.removeEventListener('pointercancel', up);
+      stopListening();
       if (active) suppressClick.current = true; // swallow the click that ends a drag
     };
-    window.addEventListener('pointermove', move, { passive: false });
-    window.addEventListener('pointerup', up);
-    window.addEventListener('pointercancel', up);
+    const stopListening = listen(window, { pointermove: move, pointerup: up, pointercancel: up }, { passive: false });
   }, []);
 
   const handleClick = useCallback((id, toggle) => {

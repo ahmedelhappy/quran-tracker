@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vitest';
 import vm from 'node:vm';
+import { describe, it, expect } from 'vitest';
 import { splitChatLinks, splitBold, safeAppPath, unboldLinks } from './chatLinks';
 
 // The regex unboldLinks replaced. Kept here only as the reference its output is
@@ -18,7 +18,7 @@ const bounded = (fn, input, ms = 2000) => {
     return vm.runInNewContext('fn(input)', { fn, input }, { timeout: ms });
   } catch (error) {
     if (error.code === 'ERR_SCRIPT_EXECUTION_TIMEOUT') {
-      throw new Error(`still running after ${ms} ms on a ${input.length}-char input`);
+      throw new Error(`still running after ${ms} ms on a ${input.length}-char input`, { cause: error });
     }
     throw error;
   }

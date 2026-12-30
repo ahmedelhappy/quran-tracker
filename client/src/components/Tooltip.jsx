@@ -1,96 +1,123 @@
-import { useState, useRef, useLayoutEffect, useCallback, cloneElement, isValidElement } from 'react';
+import { cloneElement, isValidElement, useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useDelay } from '../hooks/useDelay';
+import { usePlacement } from '../hooks/usePlacement';
+import { isFocusVisible } from '../utils/focusVisible';
+import { listen } from '../utils/listen';
 
-/**
- * Accessible, styled tooltip. Shows a short label on hover AND keyboard focus,
- * so it works for mouse and keyboard users alike. The bubble is rendered in a
- * portal with fixed positioning, so it is never clipped by a parent's overflow
- * and it auto-flips when it would run off the top/bottom of the screen.
- *
- * Touch screens have no hover, so the trigger ALWAYS receives an aria-label too
- * (taken from `label` unless the child already sets one) — never rely on the
- * tooltip alone to name an icon button.
- *
- * RTL: positioning is symmetric (centred on the trigger) and the bubble text
- * inherits the document `dir`, so it reads correctly in Arabic.
- *
- * Usage:
- *   <Tooltip label={t('tooltips.listen')}>
- *     <button>…</button>
- *   </Tooltip>
- */
-const GAP = 8;      // distance between trigger and bubble
-const MARGIN = 8;   // keep this far from the viewport edge
+const GAP = 8;            // px between the element and the bubble
+const OPEN_DELAY = 400;   // ms a mouse rests on the element first
+const STAY_WARM = 400;    // ms after one closes during which the next opens at once
+const CLOSE_DELAY = 120;  // ms to cross the gap onto the bubble
+const ARROW_INSET = 8;    // px from the bubble's corners
 
-export default function Tooltip({ label, children, placement = 'top', className = '', suppressed = false }) {
-  const [open, setOpen] = useState(false);
-  const [visible, setVisible] = useState(false);
-  const [pos, setPos] = useState(null);          // { top, left, place, arrow }
-  const triggerRef = useRef(null);
-  const bubbleRef = useRef(null);
+// Off the screen until it is measured.
+const HIDDEN = { top: -9999, left: -9999 };
 
-  const show = useCallback(() => setOpen(true), []);
-  const hide = useCallback(() => { setOpen(false); setVisible(false); setPos(null); }, []);
+const shared = { hide: null, closedAt: -STAY_WARM }; // the one that is up, and when the last one went
 
-  // Measure the trigger + bubble once mounted, then place (and possibly flip).
-  useLayoutEffect(() => {
-    if (!open || !triggerRef.current || !bubbleRef.current) return;
-    const t = triggerRef.current.getBoundingClientRect();
-    const b = bubbleRef.current.getBoundingClientRect();
+// Whether it is up, and what brings it up and puts it away. One is up at a time, and a mouse only passing over
+// a row of buttons sets none of them off.
+function useTooltip() {
+  const [isOpen, setIsOpen] = useState(false);
+  const delay = useDelay();
+  const hide = useCallback(() => {
+    delay.cancel();
+    setIsOpen(false);
+  }, [delay]);
+  const show = () => {
+    delay.cancel();
+    if (shared.hide !== hide) shared.hide?.();
+    shared.hide = hide;
+    setIsOpen(true);
+  };
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    // Not spent: the same press may still close the dialog that the element is in.
+    const stopListening = listen(window, { keydown: (e) => { if (e.key === 'Escape') hide(); } }, true);
+    return () => {
+      stopListening();
+      shared.closedAt = performance.now();
+      if (shared.hide === hide) shared.hide = null;
+    };
+  }, [isOpen, hide]);
 
-    let place = placement;
-    if (place === 'top' && t.top < b.height + GAP + MARGIN) place = 'bottom';
-    else if (place === 'bottom' && t.bottom + b.height + GAP + MARGIN > window.innerHeight) place = 'top';
+  // The bubble counts as inside the element here (React follows the portal), so reaching it calls off the
+  // closing.
+  const enter = () => {
+    delay.cancel();
+    if (isOpen) return;
+    const isWarm = shared.hide !== null || performance.now() - shared.closedAt < STAY_WARM;
+    delay.start(show, isWarm ? 0 : OPEN_DELAY);
+  };
+  return {
+    isOpen,
+    handlers: {
+      onPointerEnter: (e) => { if (e.pointerType !== 'touch') enter(); },
+      onPointerLeave: (e) => { if (e.pointerType !== 'touch') delay.start(hide, CLOSE_DELAY); },
+      onPointerDown: hide,
+      onFocus: (e) => { if (isFocusVisible(e.target)) show(); },
+      onBlur: hide,
+    },
+  };
+}
 
-    const centerX = t.left + t.width / 2;
-    let left = centerX - b.width / 2;
-    left = Math.max(MARGIN, Math.min(left, window.innerWidth - b.width - MARGIN));
-    const top = place === 'top' ? t.top - b.height - GAP : t.bottom + GAP;
-
-    setPos({ top, left, place, arrow: centerX - left });
-    const id = requestAnimationFrame(() => setVisible(true));
-    return () => cancelAnimationFrame(id);
-  }, [open, placement, label]);
-
-  if (!isValidElement(children)) return children;
-
-  // Always name the interactive element for screen readers / touch users.
-  const trigger = cloneElement(children, {
-    'aria-label': children.props['aria-label'] ?? (typeof label === 'string' ? label : undefined),
-  });
-
-  const onTop = pos?.place === 'top';
-
+function Bubble({ anchorRef, label, side }) {
+  const ref = useRef(null);
+  const place = usePlacement(anchorRef, ref, { side, gap: GAP, content: label });
+  // A frame after it has its place, so that it fades in there.
+  const [isVisible, setIsVisible] = useState(false);
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => setIsVisible(true));
+    return () => cancelAnimationFrame(frame);
+  }, []);
+  const { top, left } = place ?? HIDDEN;
   return (
     <span
-      ref={triggerRef}
-      className={`inline-flex ${className}`}
-      onMouseEnter={show}
-      onMouseLeave={hide}
-      onFocus={show}
-      onBlur={hide}
+      ref={ref}
+      data-tooltip
+      aria-hidden="true"
+      onClick={(e) => e.stopPropagation()}
+      style={{ position: 'fixed', top, left, zIndex: 9999 }}
+      className={`max-w-[220px] rounded-lg bg-ink px-2.5 py-1.5 text-xs font-medium leading-snug text-canvas shadow-lg transition-opacity duration-150 ${
+        isVisible ? 'opacity-100' : 'opacity-0'
+      }`}
     >
-      {trigger}
-      {open && !suppressed && label && createPortal(
-        <span
-          ref={bubbleRef}
-          role="tooltip"
-          style={{ position: 'fixed', top: pos?.top ?? -9999, left: pos?.left ?? -9999, zIndex: 9999 }}
-          className={`pointer-events-none max-w-[220px] rounded-md bg-gray-900 dark:bg-gray-700 px-2.5 py-1.5 text-xs font-medium leading-snug text-white shadow-lg transition-opacity duration-150 ${
-            visible ? 'opacity-100' : 'opacity-0'
-          }`}
-        >
-          {label}
-          <span
-            className="absolute w-2 h-2 rotate-45 bg-gray-900 dark:bg-gray-700"
-            style={{
-              left: pos ? Math.max(8, Math.min(pos.arrow, 212)) - 4 : '50%',
-              [onTop ? 'bottom' : 'top']: -4,
-            }}
-          />
-        </span>,
-        document.body
-      )}
+      {label}
+      <span
+        className="absolute w-2 h-2 rotate-45 bg-ink"
+        style={{
+          left: place ? Math.max(ARROW_INSET, Math.min(place.centre, 220 - ARROW_INSET)) - 4 : '50%',
+          [place?.isAbove ? 'bottom' : 'top']: -4,
+        }}
+      />
+    </span>
+  );
+}
+
+// The NAME of an icon button, shown on hover and on keyboard focus.
+//
+//   <Tooltip label={t('tooltips.play')}><button>…</button></Tooltip>
+//
+// By mouse and by keyboard only. A tap on a touch screen fires mouse events too and focuses the button, which
+// used to leave the bubble stuck over the screen; the pointer's type and :focus-visible tell those apart. To
+// EXPLAIN something, on touch as well, there is InfoHint.
+//
+// What shows on hover and focus has to be possible to put away and to point at (WCAG 1.4.13): Escape hides it,
+// and the pointer can move onto the bubble.
+//
+// A touch screen has no hover, so the element ALWAYS gets the label as its accessible name too, unless it has
+// one. The bubble only repeats that for the eye, and is hidden from screen readers. It is portalled with a
+// fixed position, so that no parent clips it.
+export default function Tooltip({ label, children, placement = 'top', className = '', suppressed = false }) {
+  const ref = useRef(null);
+  const { isOpen, handlers } = useTooltip();
+  if (!isValidElement(children)) return children;
+  const name = typeof label === 'string' ? label : undefined;
+  return (
+    <span ref={ref} className={`inline-flex ${className}`} {...handlers}>
+      {cloneElement(children, { 'aria-label': children.props['aria-label'] ?? name })}
+      {isOpen && !suppressed && label && createPortal(<Bubble anchorRef={ref} label={label} side={placement} />, document.body)}
     </span>
   );
 }

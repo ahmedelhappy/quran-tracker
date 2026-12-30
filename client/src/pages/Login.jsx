@@ -1,19 +1,22 @@
 import { useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import AuthCard from '../components/AuthCard';
+import Button from '../components/ui/Button';
+import Field from '../components/ui/Field';
+import FormError from '../components/ui/FormError';
+import PasswordInput from '../components/ui/PasswordInput';
+import { inputCls, linkCls } from '../components/ui/styles';
 import { useAuth } from '../hooks/useAuth';
-import { useToast } from '../hooks/useToast';
-import { FiMail, FiLock, FiEye, FiEyeOff } from 'react-icons/fi';
-import Footer from '../components/Footer';
-import Logo from '../components/Logo';
-import LanguageToggle from '../components/LanguageToggle';
-import Tooltip from '../components/Tooltip';
-import { safeReturnTo } from '../utils/returnTo';
 import { usePasswordResetAvailable } from '../hooks/usePasswordResetAvailable';
+import { safeReturnTo } from '../utils/returnTo';
+
+// The shared account for having a look around. Its details used to be printed
+// under the form for people to type in; they were always public.
+const DEMO = { email: 'demo@qurantracker.com', password: 'demo123456' };
 
 const Login = () => {
   const { login } = useAuth();
-  const { showToast } = useToast();
   const { t } = useTranslation();
   const navigate = useNavigate();
   // Signing in from a public page (the Library's nudge, or a session that expired
@@ -21,121 +24,58 @@ const Login = () => {
   const [params] = useSearchParams();
   const afterLogin = safeReturnTo(params.get('returnTo')) ?? '/dashboard';
   const [form, setForm] = useState({ email: '', password: '' });
-  const [showPw, setShowPw] = useState(false);
-  const [loading, setLoading] = useState(false);
-  // Why the sign-in failed, said under the form as well as in the toast, and
-  // tied to both fields (aria-invalid + aria-describedby), so it is still
-  // there for a screen reader after the toast has gone (M-12).
+  const [loading, setLoading] = useState(null); // null | 'form' | 'demo'
+  // Why the sign-in failed, said above the button and tied to both fields
+  // (aria-invalid + aria-describedby), so it is there for as long as it is true (M-12).
   const [error, setError] = useState(null);
   // "Forgot password?" only once the server says reset is on (H-06): until an
   // email provider is configured it is off, and the link would lead nowhere.
   const resetAvailable = usePasswordResetAvailable();
-  const edit = (key) => (e) => { setForm(f => ({ ...f, [key]: e.target.value })); setError(null); };
+  const edit = (key) => (e) => { setForm((f) => ({ ...f, [key]: e.target.value })); setError(null); };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const signIn = async ({ email, password }, from) => {
     setError(null);
-    setLoading(true);
-    const result = await login(form.email, form.password);
-    setLoading(false);
-    if (result.success) {
-      navigate(afterLogin);
-    } else {
-      const message = result.message || t('auth.invalidCredentials');
-      setError(message);
-      showToast(message, 'error');
-    }
+    setLoading(from);
+    const result = await login(email, password);
+    setLoading(null);
+    if (result.success) navigate(afterLogin);
+    else setError({ from, message: result.message || t('auth.invalidCredentials') });
   };
-  const invalid = error ? { 'aria-invalid': true, 'aria-describedby': 'login-error' } : {};
+  const invalid = error?.from === 'form' ? { 'aria-invalid': true, 'aria-describedby': 'login-error' } : {};
 
   return (
-    <div className="min-h-screen bg-[#f9f9ff] dark:bg-gray-900 sacred-pattern flex flex-col relative">
-      <div className="absolute top-4 end-4 z-20">
-        <LanguageToggle variant="icon" />
-      </div>
-      <main id="main-content" className="flex-grow flex items-center justify-center p-6">
-        <div className="w-full max-w-md">
-          <div className="flex justify-center mb-6">
-            <Logo size="lg" />
-          </div>
-
-          <div className="bg-white dark:bg-gray-800 rounded-xl p-8 sacred-shadow relative overflow-hidden border border-transparent dark:border-gray-700">
-            <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-[#064e3b] via-[#004f35] to-[#064e3b]" />
-
-            <div className="text-center mb-6">
-              <h1 className="text-2xl font-semibold text-[#151c27] dark:text-gray-100 mb-1">{t('auth.welcomeBack')}</h1>
-              <p className="text-[#404944] dark:text-gray-400">{t('auth.signIn')}</p>
-            </div>
-
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div>
-                <label className="block text-xs font-medium text-[#404944] dark:text-gray-200 mb-1" htmlFor="email">{t('auth.email')}</label>
-                <div className="relative">
-                  <FiMail className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#404944] dark:text-gray-400" aria-hidden="true" />
-                  <input
-                    id="email" type="email" value={form.email} autoComplete="email" {...invalid}
-                    onChange={edit('email')}
-                    placeholder={t('auth.emailPlaceholder')} required
-                    className="w-full ps-10 pe-4 py-3 bg-[#f0f3ff] dark:bg-gray-700 border-transparent dark:border-gray-600 rounded-lg text-sm text-[#151c27] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#064e3b] transition-all dark:placeholder:text-gray-500"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-[#404944] dark:text-gray-200 mb-1" htmlFor="password">{t('auth.password')}</label>
-                <div className="relative">
-                  <FiLock className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#404944] dark:text-gray-400" aria-hidden="true" />
-                  <input
-                    id="password" type={showPw ? 'text' : 'password'} value={form.password} autoComplete="current-password" {...invalid}
-                    onChange={edit('password')}
-                    placeholder="••••••••" required
-                    className="w-full ps-10 pe-10 py-3 bg-[#f0f3ff] dark:bg-gray-700 border-transparent dark:border-gray-600 rounded-lg text-sm text-[#151c27] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#064e3b] transition-all dark:placeholder:text-gray-500"
-                  />
-                  <Tooltip label={showPw ? t('tooltips.hidePassword') : t('tooltips.showPassword')} className="absolute end-3 top-1/2 -translate-y-1/2">
-                    <button type="button" onClick={() => setShowPw(!showPw)}
-                      className="text-[#707974] dark:text-gray-400 hover:text-[#404944]">
-                      {showPw ? <FiEyeOff className="w-4 h-4" aria-hidden="true" /> : <FiEye className="w-4 h-4" aria-hidden="true" />}
-                    </button>
-                  </Tooltip>
-                </div>
-                {resetAvailable === true && (
-                  <div className="flex justify-end mt-1.5">
-                    <Link to="/forgot-password" state={{ email: form.email }}
-                      className="text-xs font-medium text-[#064e3b] dark:text-emerald-400 hover:text-[#004f35] dark:hover:text-emerald-300 underline underline-offset-4 transition-colors">
-                      {t('auth.forgotPasswordLink')}
-                    </Link>
-                  </div>
-                )}
-              </div>
-
-              {error && (
-                <p id="login-error" className="text-sm text-[#ba1a1a] dark:text-red-400">{error}</p>
-              )}
-
-              <div className="pt-2">
-                <button type="submit" disabled={loading}
-                  className="w-full bg-[#064e3b] text-white py-3 rounded-lg font-medium hover:bg-[#004f35] transition-colors disabled:opacity-60">
-                  {loading ? t('auth.loggingIn') : t('auth.login')}
-                </button>
-                <p className="text-xs text-center text-[#707974] dark:text-gray-500 mt-2">
-                  {t('auth.demoHint')}
-                </p>
-              </div>
-            </form>
-
-            <div className="mt-6 text-center">
-              <p className="text-[#404944] dark:text-gray-400">
-                {t('auth.noAccount')}{' '}
-                <Link to="/register" className="font-medium text-[#064e3b] dark:text-emerald-400 hover:text-[#004f35] dark:hover:text-emerald-300 underline underline-offset-4 transition-colors">
-                  {t('auth.signUp')}
-                </Link>
-              </p>
-            </div>
-          </div>
-        </div>
-      </main>
-      <Footer />
-    </div>
+    <AuthCard
+      title={t('auth.welcomeBack')}
+      after={<>{t('auth.noAccount')}{' '}<Link to="/register" className={linkCls}>{t('auth.createAccount')}</Link></>}
+    >
+      <form onSubmit={(e) => { e.preventDefault(); signIn(form, 'form'); }} className="space-y-4">
+        <Field id="email" label={t('auth.email')}>
+          <input
+            id="email" type="email" value={form.email} autoComplete="email" required {...invalid}
+            onChange={edit('email')} placeholder={t('auth.emailPlaceholder')} className={inputCls}
+          />
+        </Field>
+        <Field
+          id="password"
+          label={t('auth.password')}
+          aside={resetAvailable === true && (
+            <Link to="/forgot-password" state={{ email: form.email }} className="relative inline-flex items-center min-h-6 text-sm font-medium text-brand-ink hover:underline underline-offset-4 pointer-coarse:before:absolute pointer-coarse:before:-inset-x-2 pointer-coarse:before:-top-4 pointer-coarse:before:-bottom-1 pointer-coarse:before:content-['']">
+              {t('auth.forgotPasswordLink')}
+            </Link>
+          )}
+        >
+          <PasswordInput
+            id="password" value={form.password} autoComplete="current-password" required {...invalid}
+            onChange={edit('password')}
+          />
+        </Field>
+        <FormError id="login-error">{error?.message}</FormError>
+        <Button type="submit" size="lg" loading={loading === 'form'} disabled={loading !== null} className="w-full">{t('auth.login')}</Button>
+      </form>
+      <Button variant="secondary" loading={loading === 'demo'} disabled={loading !== null} onClick={() => signIn(DEMO, 'demo')} className="mt-3 w-full">
+        {t('auth.demo')}
+      </Button>
+    </AuthCard>
   );
 };
 

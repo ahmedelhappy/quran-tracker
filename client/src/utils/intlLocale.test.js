@@ -1,8 +1,8 @@
 // @vitest-environment node
-import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { describe, it, expect } from 'vitest';
 import { intlLocale } from './intlLocale';
 
 const DAY = new Date('2026-10-29T00:00:00Z');
@@ -25,7 +25,8 @@ describe('intlLocale (L-08)', () => {
     const src = fileURLToPath(new URL('..', import.meta.url));
     const files = (dir) => readdirSync(dir).flatMap((n) => {
       const p = join(dir, n);
-      return statSync(p).isDirectory() ? files(p) : /\.jsx?$/.test(n) && !/\.test\./.test(n) && !p.endsWith('intlLocale.js') ? [p] : [];
+      if (statSync(p).isDirectory()) return files(p);
+      return /\.jsx?$/.test(n) && !/\.test\./.test(n) && n !== 'intlLocale.js' ? [p] : [];
     });
     const offenders = files(src).flatMap((f) => {
       const code = readFileSync(f, 'utf8');

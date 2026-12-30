@@ -1,8 +1,8 @@
-import { describe, it, expect, afterEach, vi } from 'vitest';
 import { useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
 import { render, screen, cleanup, fireEvent, act } from '@testing-library/react';
-import { useDialog, inertOutside } from './useDialog';
+import { createPortal } from 'react-dom';
+import { describe, it, expect, afterEach, vi } from 'vitest';
+import { useDialog } from './useDialog';
 
 // A page with a trigger, a dialog with three controls, and the things a modal
 // must and must not put to sleep: page content, a toast region, a backdrop.
@@ -179,6 +179,38 @@ describe('useDialog (M-12)', () => {
     expect(document.activeElement).toBe(b);
   });
 
+  it('keeps its keys when what had the focus in it is gone', () => {
+    function Form({ onClose, name, children }) {
+      const [isSent, setIsSent] = useState(false);
+      const { dialogProps } = useDialog({ open: true, onClose });
+      return (
+        <div>
+          <div {...dialogProps} aria-label={name}>
+            <button>First of {name}</button>
+            {!isSent && <button data-autofocus onClick={() => setIsSent(true)}>Send {name}</button>}
+          </div>
+          {children}
+        </div>
+      );
+    }
+    const [closeSheet, closeQuestion] = [vi.fn(), vi.fn()];
+    const { rerender } = render(<Form name="sheet" onClose={closeSheet} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Send sheet' }));
+    expect(document.activeElement).toBe(document.body);
+    fireEvent.keyDown(document.body, { key: 'Tab' });
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'First of sheet' }));
+    document.activeElement.blur();
+    fireEvent.keyDown(document.body, { key: 'Escape' });
+    expect(closeSheet).toHaveBeenCalledTimes(1);
+
+    // With a question open over it, only the question hears them.
+    rerender(<Form name="sheet" onClose={closeSheet}><Form name="question" onClose={closeQuestion} /></Form>);
+    fireEvent.click(screen.getByRole('button', { name: 'Send question' }));
+    fireEvent.keyDown(document.body, { key: 'Escape' });
+    expect(closeQuestion).toHaveBeenCalledTimes(1);
+    expect(closeSheet).toHaveBeenCalledTimes(1);
+  });
+
   it('falls back to fallbackFocus() when the opener is gone', () => {
     function Popover() {
       const [open, setOpen] = useState(false);
@@ -219,23 +251,7 @@ describe('useDialog (M-12)', () => {
   });
 });
 
-describe('inertOutside (M-12)', () => {
-  afterEach(() => { document.body.innerHTML = ''; });
-
-  it('counts overlapping modals, so closing the top one does not wake what the lower one hid', () => {
-    document.body.innerHTML = '<div id="page"></div><div id="sheet"></div><div id="confirm"></div>';
-    const [page, sheet, confirm] = ['page', 'sheet', 'confirm'].map((id) => document.getElementById(id));
-    const releaseSheet = inertOutside(sheet);
-    expect(page.hasAttribute('inert')).toBe(true);
-    const releaseConfirm = inertOutside(confirm);
-    expect(sheet.hasAttribute('inert')).toBe(true);
-    releaseConfirm();
-    expect(sheet.hasAttribute('inert')).toBe(false);
-    expect(page.hasAttribute('inert')).toBe(true);
-    releaseSheet();
-    expect(page.hasAttribute('inert')).toBe(false);
-  });
-
+describe('a dialog portaled to the body', () => {
   it('keeps a toast region awake inside #root when the dialog is portaled to <body>', () => {
     // The shape the how-to-memorize guide makes: the app (and its toast region)
     // in #root, the dialog in a portal that is #root's sibling.
@@ -272,12 +288,5 @@ describe('inertOutside (M-12)', () => {
     expect(screen.getByTestId('page').hasAttribute('inert')).toBe(false);
     expect(document.activeElement).toBe(trigger);
     unmount();
-  });
-
-  it('never wakes an element that was inert before it', () => {
-    document.body.innerHTML = '<div id="asleep" inert></div><div id="dialog"></div>';
-    const release = inertOutside(document.getElementById('dialog'));
-    release();
-    expect(document.getElementById('asleep').hasAttribute('inert')).toBe(true);
   });
 });

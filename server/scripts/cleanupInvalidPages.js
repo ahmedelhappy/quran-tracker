@@ -8,10 +8,9 @@
 // The database is never taken from .env or MONGODB_URI (see scripts/lib/target.js);
 // the masked host is printed before anything connects. Take a backup first.
 
-const mongoose = require('mongoose');
 const UserProgress = require('../models/UserProgress');
 const { MIN_PAGE, MAX_PAGE } = require('../utils/pageNumbers');
-const { parseTargetArgs } = require('./lib/target');
+const { runDirectly, targetCommand, withDatabase } = require('./lib/target');
 
 // Matches a row whose pageNumber is missing, not a number, out of range or not
 // whole. The $cond keeps $trunc away from non-numbers (it would throw on a string).
@@ -43,37 +42,19 @@ const findInvalidPages = async () => {
 
 const deleteInvalidPages = async () => (await UserProgress.deleteMany(INVALID_PAGE_FILTER)).deletedCount;
 
-const USAGE = 'Usage: node scripts/cleanupInvalidPages.js --uri <mongodb-uri> [--apply]';
-
-const main = async (argv, log = console.log) => {
-  const args = parseTargetArgs(argv, { allowApply: true });
-  if (args.help) { log(USAGE); return 0; }
-  if (args.error) { log(args.error); log(USAGE); return 1; }
-
-  log(`Target: ${args.masked}`);
-  log(args.apply ? 'Mode: APPLY — invalid rows will be deleted' : 'Mode: dry run — nothing will be changed');
-
-  await mongoose.connect(args.uri, { serverSelectionTimeoutMS: 10000 });
-  try {
+const main = targetCommand({
+  usage: 'Usage: node scripts/cleanupInvalidPages.js --uri <mongodb-uri> [--apply]',
+  applies: 'invalid rows will be deleted',
+  work: ({ uri, apply }, log) => withDatabase(uri, async () => {
     const { count, userCount, samples } = await findInvalidPages();
     log(`UserProgress rows with an invalid pageNumber: ${count} (across ${userCount} user(s))`);
-    if (count) log(`  sample values: ${samples.map((s) => JSON.stringify(s)).join(', ')}`);
+    if (!count) return;
+    log(`  sample values: ${samples.map((s) => JSON.stringify(s)).join(', ')}`);
+    if (apply) log(`  deleted ${await deleteInvalidPages()} row(s)`);
+    else log('Re-run with --apply to delete them.');
+  }),
+});
 
-    if (args.apply && count > 0) {
-      log(`  deleted ${await deleteInvalidPages()} row(s)`);
-    } else if (count > 0) {
-      log('Re-run with --apply to delete them.');
-    }
-    return 0;
-  } finally {
-    await mongoose.disconnect();
-  }
-};
-
-if (require.main === module) {
-  main(process.argv.slice(2))
-    .then((code) => process.exit(code))
-    .catch((err) => { console.error('cleanupInvalidPages failed:', err.message); process.exit(1); });
-}
+runDirectly(module, 'cleanupInvalidPages', main);
 
 module.exports = { INVALID_PAGE_FILTER, findInvalidPages, deleteInvalidPages, main };

@@ -22,15 +22,18 @@
 // failed for value …"); name only the field instead.
 const castMessage = (err) => (err.path ? `Invalid value for ${err.path}` : 'Invalid value');
 
+// What a ValidationError says of the first field it refused.
+const firstMessage = (errors) => {
+  const [first] = Object.values(errors);
+  if (!first) return 'Invalid request';
+  return first.name === 'CastError' ? castMessage(first) : first.message;
+};
+
 // { status, code, message } for an error the client caused, or null for a server fault.
 const classifyError = (error) => {
   if (!error) return null;
   if (error.name === 'ValidationError' && error.errors) {
-    const first = Object.values(error.errors)[0];
-    const message = !first
-      ? 'Invalid request'
-      : first.name === 'CastError' ? castMessage(first) : first.message;
-    return { status: 400, code: 'INVALID_REQUEST', message };
+    return { status: 400, code: 'INVALID_REQUEST', message: firstMessage(error.errors) };
   }
   if (error.name === 'CastError') return { status: 400, code: 'INVALID_REQUEST', message: castMessage(error) };
   const multiDocWrite = error.name === 'MongoBulkWriteError' || Array.isArray(error.writeErrors);
@@ -68,6 +71,15 @@ const isDuplicateKey = (error) => error?.code === 11000
   || /\bE11000\b/.test(String(error?.message ?? ''));
 const QUOTES_VALUES = new Set(['ValidationError', 'CastError']);
 
+// The "    at …" lines of a stack, without the message line(s) above them.
+const stackFrames = (error) => String(error?.stack ?? '').split('\n').filter((line) => /^\s+at /.test(line)).join('\n');
+
+// The fields whose values were refused.
+const refusedFields = (error) => {
+  if (isDuplicateKey(error)) return Object.keys(error.keyPattern || error.keyValue || {});
+  return error.errors ? Object.keys(error.errors) : [error.path].filter(Boolean);
+};
+
 const logError = (label, error) => {
   const duplicate = isDuplicateKey(error);
   if (!duplicate && !QUOTES_VALUES.has(error?.name)) {
@@ -75,14 +87,10 @@ const logError = (label, error) => {
     return;
   }
   const name = error.constructor?.name || error.name || 'Error';
-  const fields = duplicate
-    ? Object.keys(error.keyPattern || error.keyValue || {})
-    : error.errors ? Object.keys(error.errors) : [error.path].filter(Boolean);
   const what = duplicate ? `${error.code ?? 11000} duplicate key` : 'invalid value';
-  const frames = typeof error.stack === 'string'
-    ? error.stack.split('\n').filter((line) => /^\s+at /.test(line)).join('\n')
-    : '';
-  console.error(label, `${name} ${what}${fields.length ? ` (${fields.join(', ')})` : ''}; value not logged${frames ? `\n${frames}` : ''}`);
+  const fields = refusedFields(error);
+  const where = fields.length ? ` (${fields.join(', ')})` : '';
+  console.error(label, [`${name} ${what}${where}; value not logged`, stackFrames(error)].filter(Boolean).join('\n'));
 };
 
-module.exports = { serverError, classifyError, logError };
+module.exports = { serverError, classifyError, isDuplicateKey, stackFrames, logError };

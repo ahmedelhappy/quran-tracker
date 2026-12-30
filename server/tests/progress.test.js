@@ -36,7 +36,7 @@ describe('Progress API — spaced repetition', () => {
     assert.equal(res.body.data.stats.targetNewPages, 3);
     assert.equal(res.body.data.newPages.length, 3);
     // First three unmemorized pages, in order.
-    assert.deepEqual(res.body.data.newPages.map(p => p.pageNumber), [1, 2, 3]);
+    assert.deepEqual(res.body.data.newPages.map((p) => p.pageNumber), [1, 2, 3]);
   });
 
   test('review pages are pulled oldest-reviewed first', async () => {
@@ -62,7 +62,7 @@ describe('Progress API — spaced repetition', () => {
     assert.equal(res.status, 200);
     assert.equal(res.body.data.newPages.length, 0); // paused
     // The three most stale (oldest lastReviewedDate) come first.
-    assert.deepEqual(res.body.data.reviewPages.map(p => p.pageNumber), [1, 2, 3]);
+    assert.deepEqual(res.body.data.reviewPages.map((p) => p.pageNumber), [1, 2, 3]);
   });
 
   test('a custom cycle start page rotates to the last page then wraps to page 1', async () => {
@@ -88,11 +88,11 @@ describe('Progress API — spaced repetition', () => {
     for (let day = 1; day <= 4; day++) {
       const res = await request(app).get('/api/progress/today').set('Authorization', auth);
       assert.equal(res.status, 200);
-      const batch = res.body.data.reviewPages.map(p => p.pageNumber);
+      const batch = res.body.data.reviewPages.map((p) => p.pageNumber);
       batchPerDay.push(batch);
       await UserProgress.updateMany(
         { userId: user._id, pageNumber: { $in: batch } },
-        { $set: { lastReviewedDate: daysAgo(40 - day) } }
+        { $set: { lastReviewedDate: daysAgo(40 - day) } },
       );
     }
 
@@ -134,7 +134,7 @@ describe('Progress API — spaced repetition', () => {
     assert.equal(res.status, 200);
     // A clean forward sweep from the start point — the recently reviewed 5, 6, 7
     // are NOT skipped, proving the old review recency was forgotten.
-    assert.deepEqual(res.body.data.reviewPages.map(p => p.pageNumber), [5, 6, 7]);
+    assert.deepEqual(res.body.data.reviewPages.map((p) => p.pageNumber), [5, 6, 7]);
 
     // The recency really was cleared in the database.
     const stillReviewed = await UserProgress.countDocuments({
@@ -192,7 +192,7 @@ describe('Progress API — spaced repetition', () => {
     assert.equal(res.status, 200);
     // The 8 most recently memorized pages show — not just the last few days' worth.
     assert.equal(res.body.data.recentReviewPages.length, 8);
-    assert.deepEqual(res.body.data.recentReviewPages.map(p => p.pageNumber), [3, 4, 5, 6, 7, 8, 9, 10]);
+    assert.deepEqual(res.body.data.recentReviewPages.map((p) => p.pageNumber), [3, 4, 5, 6, 7, 8, 9, 10]);
   });
 
   test('a fromEnd user is assigned page 604 first and the week plan continues downward', async () => {
@@ -207,13 +207,13 @@ describe('Progress API — spaced repetition', () => {
     assert.equal(res.status, 200);
     // The walk starts at the last surah of the mushaf and moves backward surah by
     // surah; through the single-page short surahs this coincides with 604, 603, 602…
-    assert.deepEqual(res.body.data.newPages.map(p => p.pageNumber), [604, 603]);
-    assert.deepEqual(res.body.data.extraNewPages.map(p => p.pageNumber), [602, 601, 600]);
+    assert.deepEqual(res.body.data.newPages.map((p) => p.pageNumber), [604, 603]);
+    assert.deepEqual(res.body.data.extraNewPages.map((p) => p.pageNumber), [602, 601, 600]);
 
     // Future days project the same direction: tomorrow picks up after today's batch.
     const week = await request(app).get('/api/progress/week').set('Authorization', auth);
     assert.equal(week.status, 200);
-    const firstActiveDay = week.body.data.find(d => !d.isOffDay);
+    const firstActiveDay = week.body.data.find((d) => !d.isOffDay);
     assert.deepEqual(firstActiveDay.newPagesForDay, [602, 601]);
   });
 
@@ -235,13 +235,13 @@ describe('Progress API — spaced repetition', () => {
 
     const res = await request(app).get('/api/progress/today').set('Authorization', auth);
     assert.equal(res.status, 200);
-    assert.deepEqual(res.body.data.newPages.map(p => p.pageNumber), [562, 563]);
+    assert.deepEqual(res.body.data.newPages.map((p) => p.pageNumber), [562, 563]);
 
     // The week projection advances in the same surah-forward order: the next surah
     // back (At-Tahrim, pages 560–561) is also picked up from its first page.
     const week = await request(app).get('/api/progress/week').set('Authorization', auth);
     assert.equal(week.status, 200);
-    const firstActiveDay = week.body.data.find(d => !d.isOffDay);
+    const firstActiveDay = week.body.data.find((d) => !d.isOffDay);
     assert.deepEqual(firstActiveDay.newPagesForDay, [560, 561]);
   });
 
@@ -256,7 +256,7 @@ describe('Progress API — spaced repetition', () => {
 
     const fresh = await request(app).get('/api/progress/today').set('Authorization', auth);
     assert.equal(fresh.status, 200);
-    assert.deepEqual(fresh.body.data.newPages.map(p => p.pageNumber), [562, 563, 564]);
+    assert.deepEqual(fresh.body.data.newPages.map((p) => p.pageNumber), [562, 563, 564]);
 
     // Once the anchor-to-end stretch is memorized, the walk wraps around so the
     // skipped early pages (1–561) are scheduled last.
@@ -265,7 +265,7 @@ describe('Progress API — spaced repetition', () => {
     }
     const wrapped = await request(app).get('/api/progress/today').set('Authorization', auth);
     assert.equal(wrapped.status, 200);
-    assert.deepEqual(wrapped.body.data.newPages.map(p => p.pageNumber), [1, 2, 3]);
+    assert.deepEqual(wrapped.body.data.newPages.map((p) => p.pageNumber), [1, 2, 3]);
   });
 
   test('switching direction mid-plan picks the correct next page without touching progress', async () => {
@@ -278,7 +278,7 @@ describe('Progress API — spaced repetition', () => {
 
     // Default direction continues from the front: next unmemorized page is 4.
     const before = await request(app).get('/api/progress/today').set('Authorization', auth);
-    assert.deepEqual(before.body.data.newPages.map(p => p.pageNumber), [4]);
+    assert.deepEqual(before.body.data.newPages.map((p) => p.pageNumber), [4]);
 
     const put = await request(app)
       .put('/api/auth/profile')
@@ -289,12 +289,12 @@ describe('Progress API — spaced repetition', () => {
 
     // The very next task now comes from the back of the mushaf...
     const after = await request(app).get('/api/progress/today').set('Authorization', auth);
-    assert.deepEqual(after.body.data.newPages.map(p => p.pageNumber), [604]);
+    assert.deepEqual(after.body.data.newPages.map((p) => p.pageNumber), [604]);
     assert.equal(after.body.data.stats.totalMemorized, 3);
 
     // ...and the already-memorized pages were left untouched.
     const memorized = await UserProgress.find({ userId: user._id, status: 'memorized' }).sort({ pageNumber: 1 });
-    assert.deepEqual(memorized.map(p => p.pageNumber), [1, 2, 3]);
+    assert.deepEqual(memorized.map((p) => p.pageNumber), [1, 2, 3]);
   });
 
   test('an off-day returns empty task arrays unless ignoreOffDay is set', async () => {
@@ -507,12 +507,12 @@ describe('Progress API — spaced repetition', () => {
     assert.equal(complete1.status, 200);
 
     const partial = await UserProgress.findOne({ userId: user._id, pageNumber: 1 });
-    assert.deepEqual(partial.toObject().segments.map(s => ({ from: s.from, to: s.to })), [{ from: '1:1', to: '1:4' }]);
+    assert.deepEqual(partial.toObject().segments.map((s) => ({ from: s.from, to: s.to })), [{ from: '1:1', to: '1:4' }]);
 
     // Simulate the next active day: back-date so today's completion count resets.
     await UserProgress.updateOne(
       { userId: user._id, pageNumber: 1 },
-      { $set: { memorizedDate: daysAgo(1), lastReviewedDate: daysAgo(1) } }
+      { $set: { memorizedDate: daysAgo(1), lastReviewedDate: daysAgo(1) } },
     );
 
     const day2 = await request(app).get('/api/progress/today').set('Authorization', auth);
@@ -560,7 +560,7 @@ describe('Progress API — spaced repetition', () => {
 
     // The page is stored as half-memorized (segments), not fully memorized.
     const p1 = await UserProgress.findOne({ userId: user._id, pageNumber: 1 });
-    assert.deepEqual(p1.toObject().segments.map(s => ({ from: s.from, to: s.to })), [{ from: '1:1', to: '1:4' }]);
+    assert.deepEqual(p1.toObject().segments.map((s) => ({ from: s.from, to: s.to })), [{ from: '1:1', to: '1:4' }]);
 
     // Switch to a whole-page plan; back-date so today's count resets.
     await User.updateOne({ _id: user._id }, { $set: { dailyNewPages: 1 } });
@@ -640,7 +640,7 @@ describe('Progress API — spaced repetition', () => {
 
     // Page 1's partial segment survives — NOT silently promoted to a full page.
     const p1 = await UserProgress.findOne({ userId: user._id, pageNumber: 1 });
-    assert.deepEqual(p1.toObject().segments.map(s => ({ from: s.from, to: s.to })), [{ from: '1:1', to: '1:4' }]);
+    assert.deepEqual(p1.toObject().segments.map((s) => ({ from: s.from, to: s.to })), [{ from: '1:1', to: '1:4' }]);
     // Page 5 stays a full page.
     const p5 = await UserProgress.findOne({ userId: user._id, pageNumber: 5 });
     assert.ok(!p5.segments || p5.segments.length === 0);

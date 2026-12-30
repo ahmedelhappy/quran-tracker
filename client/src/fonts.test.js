@@ -1,8 +1,8 @@
 // @vitest-environment node
 // (it reads files next to it: under jsdom import.meta.url is not a file: URL)
-import { describe, expect, it } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { describe, expect, it } from 'vitest';
 
 // A url() in fonts.css that points at no file only costs a warning at build
 // time ("didn't resolve at build time, it will remain unchanged to be resolved

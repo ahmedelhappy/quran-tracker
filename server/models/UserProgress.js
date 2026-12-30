@@ -24,7 +24,7 @@ const userProgressSchema = new mongoose.Schema({
   userId: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'User',
-    required: true
+    required: true,
   },
   pageNumber: {
     type: Number,
@@ -38,20 +38,20 @@ const userProgressSchema = new mongoose.Schema({
   status: {
     type: String,
     enum: ['not_started', 'memorized'],
-    default: 'not_started'
+    default: 'not_started',
   },
   memorizedDate: {
     type: Date,
-    default: null
+    default: null,
   },
   lastReviewedDate: {
     type: Date,
-    default: null
+    default: null,
   },
   reviewCount: {
     type: Number,
     default: 0,
-    min: 0
+    min: 0,
   },
   // Sub-page memorization. Absent/empty ⇒ the whole page is memorized (every
   // pre-Stage-5 document is still valid with no migration). Present ⇒ only these
@@ -74,7 +74,7 @@ const userProgressSchema = new mongoose.Schema({
   // (unmarkPageComplete's legacy branch) and dates getAllProgress, so it is stamped
   // from the same clock the controllers read: a test that pins the clock gets
   // documents made "today" by that clock, not by the wall.
-  timestamps: { currentTime: () => clock.now() }
+  timestamps: { currentTime: () => clock.now() },
 });
 
 // Compound index: each user can only have one record per page

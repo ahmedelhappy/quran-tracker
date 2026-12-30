@@ -1,6 +1,6 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { lazy, Suspense } from 'react';
 import { render, screen, cleanup, fireEvent } from '@testing-library/react';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import ErrorBoundary from './ErrorBoundary';
 
 // The full-screen fallback reads its text from i18n; the defaults stand in.

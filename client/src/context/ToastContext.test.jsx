@@ -1,7 +1,7 @@
-import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, screen, cleanup, fireEvent, within } from '@testing-library/react';
-import { ToastProvider } from './ToastContext';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 import { useToast } from '../hooks/useToast';
+import { ToastProvider } from './ToastContext';
 
 // Translation keys stand in for the text, so the test needs no locale files.
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key) => key }) }));
