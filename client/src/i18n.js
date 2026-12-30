@@ -1,11 +1,11 @@
 import i18n from 'i18next';
-import { initReactI18next } from 'react-i18next';
 import LanguageDetector from 'i18next-browser-languagedetector';
+import { initReactI18next } from 'react-i18next';
+import arUrl from './locales/ar.json?url';
+import enUrl from './locales/en.json?url';
+import { toArabicDigits } from './utils/formatNumber';
 import { storage } from './utils/safeStorage';
 import { reloadForStaleBuild } from './utils/staleChunkReload';
-import { toArabicDigits } from './utils/formatNumber';
-import enUrl from './locales/en.json?url';
-import arUrl from './locales/ar.json?url';
 
 // Each language is a file of its own (a hashed JSON file in /assets/), fetched
 // when it is first needed: at start only the active one (the other is ~20 KB

@@ -1,82 +1,94 @@
-import { useState, useEffect, useSyncExternalStore } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import { TimerContext } from '../hooks/useTimer';
+import { chimeUnlocked, playChime, unlockChime } from '../services/chime';
 import { TimerStore } from '../services/timer/timerStore';
-import { playChime, unlockChime, chimeUnlocked } from '../services/chime';
+import { setTitlePrefix } from '../utils/documentTitle';
 import { partSeparator, toArabicDigits } from '../utils/formatNumber';
 import { listen } from '../utils/listen';
 import { liveReadout } from '../utils/timerCore';
-// The readout in front of the tab title; the page title behind it is the
-// route's own (utils/documentTitle.js keeps the two apart).
-import { setTitlePrefix } from '../utils/documentTitle';
 
-// What a phase end says, aloud and in a notification.
-const phaseMessageKey = ({ done, kind }) => {
+// What the end of a phase says, aloud and in a notification.
+const messageKeyOf = ({ done, kind }) => {
   if (done) return 'timer.ended.done';
   return kind === 'focus' ? 'timer.ended.focus' : 'timer.ended.break';
 };
 
-// The app-wide timer (see services/timer/timerStore.js). Above the router, so the one
-// timer outlives every route change — the Library and the Dashboard show the
-// same run.
-export function TimerProvider({ children }) {
-  const { t, i18n } = useTranslation();
-  const [store] = useState(() => new TimerStore());
-  const [liveMessage, setLiveMessage] = useState('');
-  const isArabic = i18n.language === 'ar';
+const canNotify = () => typeof Notification !== 'undefined' && Notification.permission === 'granted';
 
-  useEffect(() => store.attach(), [store]);
+const notify = (title, body) => {
+  try {
+    const notification = new Notification(title, { body, tag: 'quran-timer', icon: '/icon-192.png' });
+    notification.onclick = () => {
+      window.focus();
+      notification.close();
+    };
+  } catch { /* some mobile browsers notify only from a service worker */ }
+};
 
-  // Every tab announces a phase end to its own screen reader; the ONE tab that
-  // won the claim plays the chime, and notifies if the reader is elsewhere.
-  useEffect(() => store.onEvent((e) => {
-    const message = t(phaseMessageKey(e));
-    if (e.type === 'phaseEnd') {
-      // Cleared first so the same words twice in a row are still read out.
-      setLiveMessage('');
-      requestAnimationFrame(() => setLiveMessage(message));
+// Every tab tells its own screen reader of the end of a phase (the message this answers). The ONE tab that won the claim
+// plays the chime, and notifies when the reader is elsewhere.
+function useAnnouncements(store) {
+  const { t } = useTranslation();
+  const [message, setMessage] = useState('');
+  useEffect(() => store.onEvent((event) => {
+    const { type, done, settings } = event;
+    const text = t(messageKeyOf(event));
+    if (type === 'phaseEnd') {
+      // Emptied first, so that the same words twice in a row are read out twice.
+      setMessage('');
+      requestAnimationFrame(() => setMessage(text));
       return;
     }
-    if (e.type !== 'announce') return;
-    if (e.settings.chime) playChime({ kind: e.done ? 'end' : 'phase', volume: e.settings.volume });
-    if (e.settings.notify && document.visibilityState === 'hidden'
-      && typeof Notification !== 'undefined' && Notification.permission === 'granted') {
-      try {
-        const n = new Notification(t('timer.notifyTitle'), { body: message, tag: 'quran-timer', icon: '/icon-192.png' });
-        n.onclick = () => { window.focus(); n.close(); };
-      } catch { /* some mobile browsers only notify from a service worker */ }
-    }
+    if (settings.chime) playChime({ kind: done ? 'end' : 'phase', volume: settings.volume });
+    if (settings.notify && document.visibilityState === 'hidden' && canNotify()) notify(t('timer.notifyTitle'), text);
   }), [store, t]);
+  return message;
+}
 
-  // After a reload the countdown is still running but the audio is locked again
-  // (autoplay policy). The reader's next click or key press anywhere unlocks it,
-  // so the end can still chime.
+// After a reload the countdown goes on, but the sound is locked again (the browser's autoplay policy). The reader's next
+// press of anything unlocks it, so that the end can still chime.
+function useChimeAfterReload(store) {
   const hasRun = useSyncExternalStore(store.subscribe, () => store.getState().timer.run != null);
   useEffect(() => {
     if (!hasRun || chimeUnlocked()) return undefined;
-    const unlock = () => { unlockChime(); stopListening(); };
+    const unlock = () => {
+      unlockChime();
+      stopListening();
+    };
     const stopListening = listen(window, { pointerdown: unlock, keydown: unlock }, true);
     return stopListening;
   }, [hasRun]);
+}
 
-  // Optional: the running time at the front of the tab title.
-  const wantsTitle = useSyncExternalStore(store.subscribe, () => store.getSettings().titleTime);
-  const title = useSyncExternalStore(
-    wantsTitle ? store.subscribeLive : store.subscribe,
-    () => {
-      if (!wantsTitle) return '';
-      const r = liveReadout(store.getState(), store.getNow());
-      if (!r) return '';
-      return r.status === 'done' ? `⏰ ${t('timer.ended.short')}` : `${r.which === 'timer' ? '⏳' : '⏱'} ${isArabic ? toArabicDigits(r.text) : r.text}`;
-    },
-  );
-  useEffect(() => { setTitlePrefix(title ? `${title}${partSeparator(isArabic)}` : ''); }, [title, isArabic]);
+// The running time in front of the tab's title, for whoever asked for it. The title behind it is the page's own
+// (utils/documentTitle.js keeps the two apart).
+function useTimeInTitle(store) {
+  const { t, i18n } = useTranslation();
+  const isArabic = i18n.language === 'ar';
+  const isWanted = useSyncExternalStore(store.subscribe, () => store.getSettings().titleTime);
+  const time = useSyncExternalStore(isWanted ? store.subscribeLive : store.subscribe, () => {
+    const live = isWanted && liveReadout(store.getState(), store.getNow());
+    if (!live) return '';
+    if (live.status === 'done') return `⏰ ${t('timer.ended.short')}`;
+    return `${live.which === 'timer' ? '⏳' : '⏱'} ${isArabic ? toArabicDigits(live.text) : live.text}`;
+  });
+  useEffect(() => { setTitlePrefix(time ? `${time}${partSeparator(isArabic)}` : ''); }, [time, isArabic]);
   useEffect(() => () => setTitlePrefix(''), []);
+}
 
+// The app's one timer (services/timer/timerStore.js). It is above the router, so it outlives every change of page: the
+// Library and the Dashboard show the same run.
+export function TimerProvider({ children }) {
+  const [store] = useState(() => new TimerStore());
+  useEffect(() => store.attach(), [store]);
+  useChimeAfterReload(store);
+  useTimeInTitle(store);
+  const message = useAnnouncements(store);
   return (
-    <TimerContext.Provider value={store}>
+    <TimerContext value={store}>
       {children}
-      <div className="sr-only" role="status" aria-live="assertive" aria-atomic="true">{liveMessage}</div>
-    </TimerContext.Provider>
+      <div className="sr-only" role="status" aria-live="assertive" aria-atomic="true">{message}</div>
+    </TimerContext>
   );
 }

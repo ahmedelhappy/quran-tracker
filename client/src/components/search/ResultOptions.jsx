@@ -1,8 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import { FiBookOpen, FiFile, FiLayers } from 'react-icons/fi';
 import { SURAH_BY_NUMBER, surahName } from '../../data/surahPages';
-import { useFmtNum } from '../../hooks/useFmtNum';
 import { VERSES_SHOWN } from '../../hooks/search/useSearchResults';
+import { useFmtNum } from '../../hooks/useFmtNum';
 import { ordOf, pageOfOrd, verseOfOrd } from '../../utils/verseIndex';
 import ErrorNotice from '../ErrorNotice';
 import SearchOption, { GroupHead } from './SearchOption';

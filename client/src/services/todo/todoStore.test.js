@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { localBackend } from './localBackend';
 import { MAX_TODOS } from './limits';
+import { localBackend } from './localBackend';
 import { TodoStore, todoStoreFor } from './todoStore';
 
 const settled = () => new Promise((resolve) => { setTimeout(resolve, 0); });

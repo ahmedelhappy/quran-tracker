@@ -18,8 +18,8 @@ import { JUZ_RANGES } from '../data/juzRanges';
 import { PAGE_FIRST_AYAH } from '../data/pageAyahStarts';
 import { TOTAL_PAGES, TOTAL_AYAHS } from '../data/quran';
 import { RUB_BOUNDARIES } from '../data/rubBoundaries';
-import { ordOf, ordOfKey, keyOfOrd, ayahCount } from './verseIndex';
 import { round1 } from './formatNumber';
+import { ordOf, ordOfKey, keyOfOrd, ayahCount } from './verseIndex';
 
 // Global ayah number each rub opens on, in reading order.
 const RUB_START_ORDS = RUB_BOUNDARIES.map(ordOfKey);

@@ -1,5 +1,5 @@
-import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 import { ReaderContext } from '../../hooks/reader/readerContext';
 import { fetchTafsir, findTafsirRun } from '../../services/tafsir';
 import TafsirPanel from './TafsirPanel';

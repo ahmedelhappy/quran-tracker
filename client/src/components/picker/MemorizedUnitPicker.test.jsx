@@ -1,8 +1,8 @@
-import { describe, it, expect, vi, afterEach } from 'vitest';
 import { useState, useEffect } from 'react';
 import { render, screen, cleanup, fireEvent } from '@testing-library/react';
-import MemorizedUnitPicker from './MemorizedUnitPicker';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 import { coverageFromProgress, hizbOrdRange, rubOrdRange, coverageOf } from '../../utils/unitRanges';
+import MemorizedUnitPicker from './MemorizedUnitPicker';
 
 // Translation keys stand in for the text, so the test needs no locale files. The
 // share on a tile is a number in a sentence, so that one is written out.

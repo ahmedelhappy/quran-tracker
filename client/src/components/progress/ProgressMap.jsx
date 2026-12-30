@@ -1,5 +1,5 @@
-import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
 import { JUZ_RANGES } from '../../data/juzRanges';
 import { SURAH_PAGES, surahName } from '../../data/surahPages';
 import { useFmtNum } from '../../hooks/useFmtNum';

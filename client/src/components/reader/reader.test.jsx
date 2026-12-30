@@ -1,11 +1,11 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ReaderContext } from '../../hooks/reader/readerContext';
+import { ordOf } from '../../utils/verseIndex';
 import DockedActions from './actions/DockedActions';
 import LineActions from './actions/LineActions';
 import PageFoot from './PageFoot';
 import RecitationSettings from './recitation/RecitationSettings';
-import { ordOf } from '../../utils/verseIndex';
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key, vars) => (vars ? `${key} ${Object.values(vars).join(' ')}` : key), i18n: { language: 'en', dir: () => 'ltr' } }),

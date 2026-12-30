@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vitest';
 import vm from 'node:vm';
+import { describe, it, expect } from 'vitest';
 import { splitChatLinks, splitBold, safeAppPath, unboldLinks } from './chatLinks';
 
 // The regex unboldLinks replaced. Kept here only as the reference its output is

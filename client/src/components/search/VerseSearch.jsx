@@ -1,10 +1,10 @@
 import { useEffect, useId, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FiCornerDownLeft, FiSearch, FiX } from 'react-icons/fi';
-import { useDialog } from '../../hooks/useDialog';
-import { useFmtNum } from '../../hooks/useFmtNum';
 import { useRecentOptions } from '../../hooks/search/useRecentOptions';
 import { useSearchResults } from '../../hooks/search/useSearchResults';
+import { useDialog } from '../../hooks/useDialog';
+import { useFmtNum } from '../../hooks/useFmtNum';
 import InfoHint from '../InfoHint';
 import Button from '../ui/Button';
 import IconButton from '../ui/IconButton';

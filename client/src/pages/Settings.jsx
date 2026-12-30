@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { useSearchParams } from 'react-router-dom';
 import EditProgressModal from '../components/settings/EditProgressModal';
 import PlanSettings from '../components/settings/PlanSettings';
 import PreferencesSettings from '../components/settings/PreferencesSettings';

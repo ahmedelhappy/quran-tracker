@@ -1,6 +1,6 @@
-import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { FiFlag } from 'react-icons/fi';
+import { Link } from 'react-router-dom';
 import { TOTAL_PAGES } from '../../data/quran';
 import { useFmtNum } from '../../hooks/useFmtNum';
 import { round1 } from '../../utils/formatNumber';

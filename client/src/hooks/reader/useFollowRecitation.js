@@ -1,8 +1,8 @@
 import { useEffect, useRef } from 'react';
 import { TOTAL_AYAHS } from '../../data/quran';
 import { decodePageFont } from '../../services/mushaf/pageFonts';
-import { fetchMushafPage } from '../../services/mushaf/pages';
 import { holdPrefetch, setPrefetchFocus, stopPrefetch } from '../../services/mushaf/pagePrefetch';
+import { fetchMushafPage } from '../../services/mushaf/pages';
 import { keyOfOrd, ordOfKey, pageOfOrd } from '../../utils/verseIndex';
 
 // Who leads, the reader or the recitation: what a page turn does to the picked verse, and how

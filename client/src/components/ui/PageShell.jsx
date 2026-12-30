@@ -1,5 +1,5 @@
-import Navbar from '../navbar/Navbar';
 import Footer from '../Footer';
+import Navbar from '../navbar/Navbar';
 
 // What every signed-in page sits in: the bar, one main landmark at one width,
 // the footer. Only the reader lays itself out (it is full-bleed).

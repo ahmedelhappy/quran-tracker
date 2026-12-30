@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
-import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { useLocation } from 'react-router-dom';
 import { setTitleBase } from '../utils/documentTitle';
 
 // Every route's tab title (L-09). Before, every page — the public Library and

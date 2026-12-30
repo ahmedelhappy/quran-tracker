@@ -1,5 +1,6 @@
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
+import { REPEAT_COUNTS, SPEEDS, VERSE_COUNTS } from '../../../data/readerOptions';
 import { RECITERS, RECITER_STYLES } from '../../../data/reciters';
 import { useReaderContext } from '../../../hooks/reader/readerContext';
 import { useFmtNum } from '../../../hooks/useFmtNum';
@@ -9,7 +10,6 @@ import SurahOptions from '../../SurahOptions';
 import Button from '../../ui/Button';
 import Segmented from '../../ui/Segmented';
 import { selectCls } from '../../ui/styles';
-import { REPEAT_COUNTS, SPEEDS, VERSE_COUNTS } from '../../../data/readerOptions';
 import ReciterPicker from './ReciterPicker';
 
 // A list beside its name has little width, so the words get more of it.

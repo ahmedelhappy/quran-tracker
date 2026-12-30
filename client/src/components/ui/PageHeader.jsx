@@ -1,5 +1,5 @@
-import InfoHint from '../InfoHint';
 import { useTranslation } from 'react-i18next';
+import InfoHint from '../InfoHint';
 
 // The same first line on every page: the one h1, a hint that says what the page
 // is for, and what can be done to the page as a whole at the other end.

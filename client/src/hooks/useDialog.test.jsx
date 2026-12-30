@@ -1,7 +1,7 @@
-import { describe, it, expect, afterEach, vi } from 'vitest';
 import { useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
 import { render, screen, cleanup, fireEvent, act } from '@testing-library/react';
+import { createPortal } from 'react-dom';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import { useDialog } from './useDialog';
 
 // A page with a trigger, a dialog with three controls, and the things a modal

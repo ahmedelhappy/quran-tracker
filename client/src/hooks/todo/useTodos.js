@@ -1,8 +1,8 @@
 import { useEffect, useSyncExternalStore } from 'react';
-import { useAuth } from '../useAuth';
 import { localBackend } from '../../services/todo/localBackend';
 import { serverBackend } from '../../services/todo/serverBackend';
 import { todoStoreFor } from '../../services/todo/todoStore';
+import { useAuth } from '../useAuth';
 
 const WAITING = { items: [], status: 'loading' };
 const UNVERIFIED = { items: [], status: 'unverified' };

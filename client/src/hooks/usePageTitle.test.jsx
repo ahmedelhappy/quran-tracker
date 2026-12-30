@@ -1,12 +1,12 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { render, cleanup, act } from '@testing-library/react';
-import { MemoryRouter, useNavigate } from 'react-router-dom';
 import i18n from 'i18next';
 import { I18nextProvider, initReactI18next } from 'react-i18next';
-import en from '../locales/en.json';
+import { MemoryRouter, useNavigate } from 'react-router-dom';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import ar from '../locales/ar.json';
-import { usePageTitle, PAGE_TITLE_KEYS, syncCanonical } from './usePageTitle';
+import en from '../locales/en.json';
 import { setTitlePrefix } from '../utils/documentTitle';
+import { usePageTitle, PAGE_TITLE_KEYS, syncCanonical } from './usePageTitle';
 
 const inst = i18n.createInstance();
 await inst.use(initReactI18next).init({

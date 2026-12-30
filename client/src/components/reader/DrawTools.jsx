@@ -1,9 +1,9 @@
 import { useTranslation } from 'react-i18next';
 import { FiCheck, FiRotateCcw, FiRotateCw, FiTrash2 } from 'react-icons/fi';
+import { DRAW_TOOLS, INK_COLORS } from '../../data/readerOptions';
 import InfoHint from '../InfoHint';
 import Button from '../ui/Button';
 import IconButton from '../ui/IconButton';
-import { DRAW_TOOLS, INK_COLORS } from '../../data/readerOptions';
 
 // The drawing tools: what to draw with, in what colour, and undo, redo, clear and
 // done. `docked` fills the phone's bottom bar; otherwise it is a small panel the

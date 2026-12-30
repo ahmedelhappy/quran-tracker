@@ -1,9 +1,9 @@
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useAuth } from './useAuth';
+import { switchLanguage } from '../i18n';
 import { authAPI } from '../services/api';
 import { storage } from '../utils/safeStorage';
-import { switchLanguage } from '../i18n';
+import { useAuth } from './useAuth';
 
 // The app's one way to change its language. switchLanguage (i18n.js) fetches the
 // language's strings first and switches only once they are here, remembering the

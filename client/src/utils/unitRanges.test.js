@@ -1,11 +1,11 @@
 import { describe, it, expect } from 'vitest';
 import { TOTAL_PAGES, TOTAL_AYAHS } from '../data/quran';
-import { ordOf, ordOfKey, keyOfOrd, verseOfOrd, pageOfOrd, ayahCount, clampOrd } from './verseIndex';
 import {
   juzOrdRange, rubOrdRange, hizbOrdRange, surahOrdRange, unitOrdRange, pageOrdRange, mergeOrdRanges, coverageOf,
   toVerseKeyRanges, subtractOrdRanges, fullyCoveredPages, splitCoverageForSave, coverageFromProgress, pressedOf,
   shareOf, shareOfUnit, pagesCovered, statusOfShare, toggleOrdRange, withWholePages,
 } from './unitRanges';
+import { ordOf, ordOfKey, keyOfOrd, verseOfOrd, pageOfOrd, ayahCount, clampOrd } from './verseIndex';
 
 describe('verseIndex — one number per verse', () => {
   it('maps verse keys to global ayah numbers and back', () => {

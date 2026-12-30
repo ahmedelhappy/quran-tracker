@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { useSearchParams } from 'react-router-dom';
 import { storage } from '../utils/safeStorage';
 
 const SETTLE_MS = 350; // for the layout to come to rest before anything is spotlighted

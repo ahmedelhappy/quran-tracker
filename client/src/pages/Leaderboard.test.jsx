@@ -1,7 +1,7 @@
-import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, screen, cleanup, fireEvent, within } from '@testing-library/react';
-import Leaderboard from './Leaderboard';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 import { authAPI, leaderboardAPI } from '../services/api';
+import Leaderboard from './Leaderboard';
 
 const auth = { user: { displayName: '', leaderboardOptIn: false }, updateUser: vi.fn() };
 const showToast = vi.fn();

@@ -1,15 +1,15 @@
 import { useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { authAPI } from '../services/api';
-import { usePasswordResetAvailable } from '../hooks/usePasswordResetAvailable';
-import { useHeadMeta } from '../hooks/useHeadMeta';
-import { apiErrorMessage } from '../utils/apiError';
+import { Link, useLocation } from 'react-router-dom';
 import AuthCard from '../components/AuthCard';
 import Button from '../components/ui/Button';
 import Field from '../components/ui/Field';
 import { inputCls, linkCls } from '../components/ui/styles';
+import { useHeadMeta } from '../hooks/useHeadMeta';
+import { usePasswordResetAvailable } from '../hooks/usePasswordResetAvailable';
+import { authAPI } from '../services/api';
+import { apiErrorMessage } from '../utils/apiError';
 
 // Asks the server to email a reset link (H-06). Every accepted request gets the
 // same neutral confirmation, whether or not the address has an account — the

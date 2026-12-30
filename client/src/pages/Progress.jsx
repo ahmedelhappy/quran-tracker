@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { useSearchParams } from 'react-router-dom';
 import ErrorNotice from '../components/ErrorNotice';
 import Activity from '../components/progress/Activity';
 import Badges from '../components/progress/Badges';

@@ -1,12 +1,12 @@
 import { useTranslation } from 'react-i18next';
 import { FiBookOpen, FiEdit3, FiHeadphones } from 'react-icons/fi';
-import Navbar from '../components/navbar/Navbar';
+import TaskRow from '../components/dashboard/TaskRow';
 import Footer from '../components/Footer';
+import Navbar from '../components/navbar/Navbar';
 import Button from '../components/ui/Button';
 import Disclosure from '../components/ui/Disclosure';
 import ProgressBar from '../components/ui/ProgressBar';
 import { cardCls } from '../components/ui/styles';
-import TaskRow from '../components/dashboard/TaskRow';
 import { useFmtNum } from '../hooks/useFmtNum';
 
 // The sample day in the hero: real pages, drawn by the dashboard's own rows.

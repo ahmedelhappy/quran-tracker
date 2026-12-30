@@ -1,9 +1,9 @@
-import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, screen, cleanup, fireEvent } from '@testing-library/react';
+import { describe, it, expect, vi, afterEach } from 'vitest';
+import { authAPI } from '../../services/api';
 import EditProgressModal from './EditProgressModal';
 import LeaderboardCard from './LeaderboardCard';
 import PasswordCard from './PasswordCard';
-import { authAPI } from '../../services/api';
 
 const showToast = vi.fn();
 const auth = { user: { displayName: '', leaderboardOptIn: false }, updateUser: vi.fn(), changePassword: vi.fn() };

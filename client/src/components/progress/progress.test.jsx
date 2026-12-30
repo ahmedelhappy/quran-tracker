@@ -1,10 +1,10 @@
-import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, screen, cleanup, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
+import { describe, it, expect, vi, afterEach } from 'vitest';
+import { coverageFromProgress } from '../../utils/unitRanges';
 import Badges from './Badges';
 import ProgressMap from './ProgressMap';
 import Summary from './Summary';
-import { coverageFromProgress } from '../../utils/unitRanges';
 
 // Translation keys stand in for the text, with the values they are given.
 vi.mock('react-i18next', () => ({

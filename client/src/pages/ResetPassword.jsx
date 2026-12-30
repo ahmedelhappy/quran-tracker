@@ -1,20 +1,20 @@
 import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { authAPI } from '../services/api';
-import { useAuth } from '../hooks/useAuth';
-import { useFormError } from '../hooks/useFormError';
-import { useHeadMeta } from '../hooks/useHeadMeta';
-import { useToast } from '../hooks/useToast';
-import { apiErrorMessage } from '../utils/apiError';
-import { newPasswordError } from '../utils/passwordRules';
-import { reportError } from '../utils/reportError';
+import { Link, useNavigate } from 'react-router-dom';
 import AuthCard from '../components/AuthCard';
 import NewPasswordFields from '../components/NewPasswordFields';
 import Button from '../components/ui/Button';
 import FormError from '../components/ui/FormError';
 import { linkCls } from '../components/ui/styles';
+import { useAuth } from '../hooks/useAuth';
+import { useFormError } from '../hooks/useFormError';
+import { useHeadMeta } from '../hooks/useHeadMeta';
+import { useToast } from '../hooks/useToast';
+import { authAPI } from '../services/api';
+import { apiErrorMessage } from '../utils/apiError';
+import { newPasswordError } from '../utils/passwordRules';
+import { reportError } from '../utils/reportError';
 
 // The emailed link is /reset-password#token=… (H-06). The token is in the
 // fragment, which the browser sends to no server — not the static host, not

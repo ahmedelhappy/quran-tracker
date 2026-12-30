@@ -1,8 +1,8 @@
 // @vitest-environment node
 // (pure logic over a file read from disk — no DOM needed.)
-import { describe, it, expect, beforeAll } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { describe, it, expect, beforeAll } from 'vitest';
 import { buildSearchEngine } from './quranSearch';
 
 // The committed index the Library lazy-loads (public/data/search-index.json).

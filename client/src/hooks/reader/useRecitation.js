@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { TOTAL_AYAHS } from '../../data/quran';
+import { SPEEDS } from '../../data/readerOptions';
 import { resolveReciterId } from '../../data/reciters';
 import { createWarmer, WARM_AHEAD } from '../../services/recitation/cdnWarmUp';
 import { watchHandover } from '../../services/recitation/handover';
@@ -6,8 +8,6 @@ import { measureVerse } from '../../services/recitation/verseEdges';
 import { VersePlayer } from '../../services/recitation/versePlayer';
 import { afterVerse, verseToPrepare } from '../../utils/recitationOrder';
 import { keyOfOrd, ordOfKey } from '../../utils/verseIndex';
-import { SPEEDS } from '../../data/readerOptions';
-import { TOTAL_AYAHS } from '../../data/quran';
 import { useLatest } from '../useLatest';
 import { useStored } from '../useStored';
 import { useRepeat } from './useRepeat';

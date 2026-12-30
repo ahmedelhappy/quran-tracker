@@ -4,10 +4,9 @@ import { DailyVerse, DayNews, StreakPill } from '../components/dashboard/DayNote
 import ExtraCard from '../components/dashboard/ExtraCard';
 import PlanSection from '../components/dashboard/PlanSection';
 import ProgressCard from '../components/dashboard/ProgressCard';
-import { startDashboardTour } from '../services/tour/dashboardTour';
 import HowToMemorizeModal from '../components/HowToMemorizeModal';
-import TimeTool from '../components/timer/TimeTool';
 import { TimerSummary } from '../components/timer/TimerSummary';
+import TimeTool from '../components/timer/TimeTool';
 import TodoList from '../components/todo/TodoList';
 import TodoSummary from '../components/todo/TodoSummary';
 import PageHeader from '../components/ui/PageHeader';
@@ -19,6 +18,7 @@ import { useTodayPlan } from '../hooks/dashboard/useTodayPlan';
 import { useAuth } from '../hooks/useAuth';
 import { useGuidedTour } from '../hooks/useGuidedTour';
 import { BELOW_LG, useMediaQuery } from '../hooks/useMediaQuery';
+import { startDashboardTour } from '../services/tour/dashboardTour';
 
 export default function Dashboard() {
   const { t } = useTranslation();

@@ -1,8 +1,8 @@
-import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
 import { act, renderHook, waitFor, cleanup } from '@testing-library/react';
-import { useBookmarks } from './useBookmarks';
+import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
 import { bookmarksAPI } from '../../services/api';
 import { reportError, reportLoadFailure } from '../../utils/reportError';
+import { useBookmarks } from './useBookmarks';
 
 const showToast = vi.fn();
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key) => key, i18n: { language: 'en' } }) }));

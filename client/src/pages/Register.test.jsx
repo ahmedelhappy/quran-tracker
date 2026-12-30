@@ -1,6 +1,6 @@
-import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, screen, cleanup, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 import Register from './Register';
 
 vi.mock('../hooks/useAuth', () => ({ useAuth: () => ({ register: vi.fn() }) }));

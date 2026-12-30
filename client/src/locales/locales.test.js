@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import en from './en.json';
 import ar from './ar.json';
+import en from './en.json';
 
 // i18n.js gives Arabic NO fallback language (loading English next to Arabic would
 // undo the per-language chunks), so a key missing from ar.json would show as the

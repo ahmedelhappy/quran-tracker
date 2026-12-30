@@ -1,9 +1,9 @@
-import { describe, it, expect, vi, afterEach } from 'vitest';
 import { AxiosError, CanceledError } from 'axios';
 import i18n from 'i18next';
-import { apiErrorMessage } from './apiError';
-import en from '../locales/en.json';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 import ar from '../locales/ar.json';
+import en from '../locales/en.json';
+import { apiErrorMessage } from './apiError';
 
 // A real i18next instance over the real locale files, so the test sees exactly
 // the strings a reader would.

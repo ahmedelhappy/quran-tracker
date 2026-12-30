@@ -4,9 +4,9 @@ import { useAuth } from '../../hooks/useAuth';
 import { useToast } from '../../hooks/useToast';
 import { authAPI } from '../../services/api';
 import Disclosure from '../ui/Disclosure';
+import { cardCls } from '../ui/styles';
 import Switch from '../ui/Switch';
 import WholeNumber from '../ui/WholeNumber';
-import { cardCls } from '../ui/styles';
 import CycleStart from './CycleStart';
 
 const RECENT_MAX = 20;

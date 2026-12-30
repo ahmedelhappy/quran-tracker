@@ -1,5 +1,5 @@
-import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
 
 const linkCls = 'inline-flex items-center min-h-6 pointer-coarse:min-h-11 hover:text-ink underline-offset-4 hover:underline transition-colors';
 

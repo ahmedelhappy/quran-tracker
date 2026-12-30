@@ -1,8 +1,8 @@
 import { StrictMode } from 'react';
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, cleanup, act } from '@testing-library/react';
-import { AuthProvider } from './AuthContext';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { useAuth } from '../hooks/useAuth';
+import { AuthProvider } from './AuthContext';
 
 const api = vi.hoisted(() => ({ getMe: vi.fn(), login: vi.fn(), updateProfile: vi.fn() }));
 const session = vi.hoisted(() => ({ token: 'stored' }));

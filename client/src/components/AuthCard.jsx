@@ -1,6 +1,6 @@
 import Footer from './Footer';
-import Logo from './Logo';
 import LanguageToggle from './LanguageToggle';
+import Logo from './Logo';
 import { cardCls } from './ui/styles';
 
 // The one frame of the pages about getting in: sign in, sign up, and the two

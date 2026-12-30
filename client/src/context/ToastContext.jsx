@@ -1,9 +1,9 @@
 import { useState, useCallback, useEffect, useRef, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FiCheckCircle, FiAlertCircle, FiInfo, FiX } from 'react-icons/fi';
-import { ToastContext } from '../hooks/useToast';
 import Button from '../components/ui/Button';
 import IconButton from '../components/ui/IconButton';
+import { ToastContext } from '../hooks/useToast';
 
 // One calm card for every message; the icon and its colour say which kind.
 const STYLES = {

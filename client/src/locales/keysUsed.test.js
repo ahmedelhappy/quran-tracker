@@ -1,9 +1,9 @@
 // @vitest-environment node
 // (it reads the source tree from disk: under jsdom import.meta.url is not a file: URL)
-import { describe, expect, it } from 'vitest';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { describe, expect, it } from 'vitest';
 import en from './en.json';
 
 // Every string in the locale files must be used somewhere, and every key the

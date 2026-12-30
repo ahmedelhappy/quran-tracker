@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import en from './locales/en.json';
 import ar from './locales/ar.json';
+import en from './locales/en.json';
 
 // The language files are fetched (i18n.js). `failing` makes every request for
 // that language fail, the way a dropped connection or a stale deploy's 404 does;

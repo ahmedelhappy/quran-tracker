@@ -1,9 +1,9 @@
 // @vitest-environment node
 // (it reads the source tree from disk: under jsdom import.meta.url is not a file: URL)
-import { describe, expect, it } from 'vitest';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { describe, expect, it } from 'vitest';
 
 // reportLoadFailure(error, what) and reportError(error, context) take the error
 // FIRST. A call with the two swapped still runs — the Library's span-verse load

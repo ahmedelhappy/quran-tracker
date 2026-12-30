@@ -13,9 +13,9 @@
 // failure the caller falls back to the offline curated quotes in the locale files.
 
 import { dayOfYear, utcDate } from '../utils/dates';
+import { fetchJSON } from '../utils/fetchWithTimeout';
 import { toArabicDigits } from '../utils/formatNumber';
 import { storage } from '../utils/safeStorage';
-import { fetchJSON } from '../utils/fetchWithTimeout';
 
 const ALQURAN_API = 'https://api.alquran.cloud/v1';
 
