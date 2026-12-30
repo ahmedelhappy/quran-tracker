@@ -1,6 +1,5 @@
-import { toArabicDigits } from '../services/quranApi';
 import { SURAH_BY_NUMBER } from '../data/surahPages';
-import { joinParts } from './formatNumber';
+import { joinParts, toArabicDigits } from './formatNumber';
 
 // A task page that spans more than one surah. Such tasks show the PAGE NUMBER
 // ONLY (no surah names, no verse ranges) — the page number already carries the

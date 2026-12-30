@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { FiCheck, FiSearch, FiX } from 'react-icons/fi';
 import IconButton from './ui/IconButton';
 import { inputCls, selectCls } from './ui/styles';
-import { RECITERS, RECITER_STYLES, getReciter } from '../services/quranApi';
+import { RECITERS, RECITER_STYLES, getReciter } from '../data/reciters';
 import { storage } from '../utils/safeStorage';
 
 const RECENTS_KEY = 'recentReciters';

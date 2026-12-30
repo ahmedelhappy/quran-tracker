@@ -1,6 +1,6 @@
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
-import { RECITERS, RECITER_STYLES } from '../../services/quranApi';
+import { RECITERS, RECITER_STYLES } from '../../data/reciters';
 import { SURAH_PAGES } from '../../data/surahPages';
 import { ayahCount, ordOf, pageOfOrd, verseOfOrd } from '../../utils/verseIndex';
 import ReciterPicker from '../ReciterPicker';

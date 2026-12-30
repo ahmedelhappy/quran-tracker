@@ -1,5 +1,5 @@
-import { ayahWarmMethod, getAyahAudioUrl } from './quranApi';
-import { fetchWithTimeout } from '../utils/fetchWithTimeout';
+import { fetchWithTimeout } from '../../utils/fetchWithTimeout';
+import { verseFile, warmUpMethod } from './files';
 
 // Warming the audio CDN's edge ahead of the recitation.
 //
@@ -14,7 +14,7 @@ import { fetchWithTimeout } from '../utils/fetchWithTimeout';
 //    access-control-allow-origin, and nothing in the page can then tell a 502 from a 200. So
 //    there is no condition to loop on, only a fixed number of touches.
 //  - One touch is usually NOT enough: a cold file turned 200 between its 2nd and 8th request.
-//  - For the CDN it is a HEAD (ayahWarmMethod). A whole-file GET turned out to be harmful: the
+//  - For the CDN it is a HEAD (files.js). A whole-file GET turned out to be harmful: the
 //    CDN answers a fetch gzip-encoded, and the <audio> element later played that cached copy
 //    CUT SHORT, by up to a quarter of the verse. A HEAD warms the edge just as well and leaves
 //    nothing behind.
@@ -26,11 +26,11 @@ const REMEMBERED = 800; // a long sitting must not grow the set for ever
 // One request, and nothing else. Bounded to the headers' arrival, so one the edge never answers
 // is let go instead of holding a connection for minutes.
 export const touchVerse = (reciter, ord) => {
-  fetchWithTimeout(getAyahAudioUrl(reciter, ord), { mode: 'no-cors', method: ayahWarmMethod(reciter) })
+  fetchWithTimeout(verseFile(reciter, ord), { mode: 'no-cors', method: warmUpMethod(reciter) })
     .catch(() => { /* a failed warm-up is a no-op by design */ });
 };
 
-export const createEdgeWarmer = () => {
+export const createWarmer = () => {
   const warmed = new Set();
   let generation = 0;
 

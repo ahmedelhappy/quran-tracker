@@ -1,8 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import { FiSliders } from 'react-icons/fi';
+import { getReciter } from '../../data/reciters';
 import { useReaderContext } from '../../hooks/reader/readerContext';
 import { useFmtNum } from '../../hooks/useFmtNum';
-import { getReciter } from '../../services/quranApi';
 import { TOTAL_AYAHS } from '../../utils/verseIndex';
 import Button from '../ui/Button';
 import IconButton from '../ui/IconButton';

@@ -10,8 +10,8 @@ import ReaderDialogs from '../components/reader/ReaderDialogs';
 import { CompactDock, SelfTestBar, WideDock } from '../components/reader/ReaderDock';
 import { ReaderPanel, ReaderSheets } from '../components/reader/ReaderPanel';
 import { FindBar, SearchBox } from '../components/reader/ReaderSearch';
-import ReaderTafsir from '../components/reader/ReaderTafsir';
 import RecitationAudio from '../components/reader/RecitationAudio';
+import TafsirPanel from '../components/tafsir/TafsirPanel';
 import { ReaderContext } from '../hooks/reader/readerContext';
 import { useReader } from '../hooks/reader/useReader';
 
@@ -83,7 +83,7 @@ export default function Library() {
                 <RegionFallback className="shadow-lg" onRetry={reset} onDismiss={tafsir.close} />
               </div>
             )}>
-              <ReaderTafsir />
+              <TafsirPanel />
             </ErrorBoundary>
           )}
 

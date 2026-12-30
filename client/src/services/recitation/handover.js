@@ -1,5 +1,5 @@
-import { getLeadingSilenceMs } from './quranApi';
-import { matchesDuration, peekVerseEdges } from './verseEdges';
+import { getReciter } from '../../data/reciters';
+import { edgesOf, matchesDuration } from './verseEdges';
 
 // The hand-over: starting the next verse in time to be HEARD on time.
 //
@@ -133,8 +133,8 @@ export const watchHandover = (player, { nextOrd, tight, onLetGo }) => {
     // The edges of the two files, only if they were measured on these very files. Unknown
     // counts as no silence at all.
     const known = (edges, file) => (matchesDuration(edges, file.duration) ? edges : null);
-    const mine = known(peekVerseEdges(reciter, ord), el);
-    const theirs = known(peekVerseEdges(reciter, next), idleEl);
+    const mine = known(edgesOf(reciter, ord), el);
+    const theirs = known(edgesOf(reciter, next), idleEl);
 
     // `duration` is the browser's estimate, and on a file without a Xing header it counts the
     // trailing ID3 tag as audio (8 to 32 ms too long). The measured length counts frames.
@@ -146,7 +146,7 @@ export const watchHandover = (player, { nextOrd, tight, onLetGo }) => {
     const byNow = performance.now() + ((endPosition - el.currentTime) * 1000) / rate;
     if (Math.abs(end - byNow) > MAX_DISAGREEMENT_MS) return null;
 
-    const floor = getLeadingSilenceMs(reciter);
+    const floor = getReciter(reciter).silenceMs ?? 0;
     const zeros = TRUST_LEADING_ZEROS
       ? Math.min(theirs ? theirs.headZerosMs : floor, floor + ENCODER_SPREAD_MS, ENCODER_MAX_MS)
       : 0;

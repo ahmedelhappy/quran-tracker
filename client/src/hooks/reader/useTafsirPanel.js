@@ -1,15 +1,15 @@
 import { useState } from 'react';
-import { readSavedTafsirWidth } from '../../components/tafsirWidth';
+import { getEdition } from '../../data/tafsirEditions';
 import { fetchMushafPage, peekMushafPage } from '../../services/mushaf/pages';
-import { TAFSIR_EDITIONS } from '../../services/quranApi';
 import { verseButton } from '../../utils/mushafDom';
 import { reportLoadFailure } from '../../utils/reportError';
 import { storage } from '../../utils/safeStorage';
+import { savedWidth } from '../../utils/tafsirWidth';
 import { keyOfOrd, ordOfKey, pageOfOrd, verseOfOrd } from '../../utils/verseIndex';
 import { useDialog } from '../useDialog';
 import { useStored } from '../useStored';
 
-const knownEdition = (id) => (TAFSIR_EDITIONS.some((e) => e.id === id) ? id : TAFSIR_EDITIONS[0].id);
+const knownEdition = (id) => getEdition(id).id;
 
 // The tafsir panel. It FOLLOWS the picked verse without sharing its life: picking another verse
 // moves it there, and letting go of the verse, or starting to draw, leaves it on the one it had.
@@ -19,7 +19,7 @@ const knownEdition = (id) => (TAFSIR_EDITIONS.some((e) => e.id === id) ? id : TA
 export function useTafsirPanel({ layout, selection, verses, activePage, closeOthers }) {
   const { tafsirOpen: isOpen, setTafsirOpen: setIsOpen } = layout;
   const [edition, setEdition] = useStored('tafsirEdition', knownEdition);
-  const [width, setWidth] = useState(readSavedTafsirWidth);
+  const [width, setWidth] = useState(savedWidth);
   const picked = selection.verseKey;
 
   // The verse it is on, for when nothing is picked. Closing it is the one thing that forgets it.

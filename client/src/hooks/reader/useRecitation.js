@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { createEdgeWarmer, WARM_AHEAD } from '../../services/audioEdge';
-import { watchHandover } from '../../services/handover';
-import { resolveReciterId } from '../../services/quranApi';
-import { verseEdges } from '../../services/verseEdges';
-import { VersePlayer } from '../../services/versePlayer';
+import { resolveReciterId } from '../../data/reciters';
+import { createWarmer, WARM_AHEAD } from '../../services/recitation/cdnWarmUp';
+import { watchHandover } from '../../services/recitation/handover';
+import { measureVerse } from '../../services/recitation/verseEdges';
+import { VersePlayer } from '../../services/recitation/versePlayer';
 import { afterVerse, verseToPrepare } from '../../utils/recitationOrder';
 import { keyOfOrd, ordOfKey, TOTAL_AYAHS } from '../../utils/verseIndex';
 import { SPEEDS } from '../../components/reader/options';
@@ -21,7 +21,7 @@ const knownRate = (text) => (SPEEDS.includes(parseFloat(text)) ? parseFloat(text
 // A verse is a global ayah number (1 to 6236), not a place on the page: a passage can end two
 // pages later, and plain listening runs past the page break. The page follows the recitation
 // (useFollowRecitation), never the other way round. The <audio> pair itself is `player`
-// (services/versePlayer.js), drawn by RecitationAudio.
+// (services/recitation/versePlayer.js), drawn by RecitationAudio.
 //
 //   verses             those on screen
 //   selectedVerseKey   the picked verse, and
@@ -35,14 +35,14 @@ export function useRecitation({ verses, selectedVerseKey, pickedSpan }) {
   // the default.
   const [reciter, setReciter] = useStored('reciter', resolveReciterId);
   const [rate, setRate] = useStored('playbackRate', knownRate);
-  // The pause between verses: 'natural' as recorded, 'tight' trimmed (services/handover.js).
+  // The pause between verses: 'natural' as recorded, 'tight' trimmed (services/recitation/handover.js).
   const [pauseStyle, setPauseStyle] = useStored('versePause', (text) => (text === 'tight' ? 'tight' : 'natural'));
   const { repeat, setRepeat } = useRepeat({ verses, selectedVerseKey });
 
   const [player] = useState(() => new VersePlayer({
     buffering: setBuffering, failed: setFailed, stopped: () => setIsPlaying(false),
   }));
-  const [warmer] = useState(createEdgeWarmer);
+  const [warmer] = useState(createWarmer);
   useLayoutEffect(() => { player.sync({ ord: playingOrd, playing: isPlaying, reciter, rate }); });
 
   // Set when the READER turns the page while the recitation plays. It keeps sounding, but it
@@ -66,9 +66,9 @@ export function useRecitation({ verses, selectedVerseKey, pickedSpan }) {
   const prepared = isPlaying ? verseToPrepare(repeat, playingOrd) : null;
   useEffect(() => {
     if (playingOrd == null || !isPlaying) return;
-    verseEdges(reciter, playingOrd);
+    measureVerse(reciter, playingOrd);
     if (prepared == null || prepared === playingOrd) return;
-    verseEdges(reciter, prepared);
+    measureVerse(reciter, prepared);
     player.prepare(prepared);
   }, [player, playingOrd, isPlaying, prepared, reciter]);
   useEffect(() => {

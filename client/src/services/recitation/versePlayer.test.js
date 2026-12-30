@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { VersePlayer } from './versePlayer'
 
-vi.mock('./audioEdge', () => ({ touchVerse: vi.fn() }))
-vi.mock('./quranApi', () => ({
-  getAyahAudioUrl: (reciter, ord) => `cdn/${reciter}/${ord}`,
-  getFallbackAyahAudioUrl: (reciter, key) => (reciter === 'only-cdn' ? null : `second/${reciter}/${key}`),
+vi.mock('./cdnWarmUp', () => ({ touchVerse: vi.fn() }))
+vi.mock('./files', () => ({
+  verseFile: (reciter, ord) => `cdn/${reciter}/${ord}`,
+  secondVerseFile: (reciter, ord) => (reciter === 'only-cdn' ? null : `second/${reciter}/${ord}`),
 }))
 
 // An <audio> element as far as the player can tell. `answer` is what play() does.

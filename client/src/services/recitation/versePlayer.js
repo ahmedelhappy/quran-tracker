@@ -1,6 +1,5 @@
-import { getAyahAudioUrl, getFallbackAyahAudioUrl } from './quranApi';
-import { touchVerse } from './audioEdge';
-import { keyOfOrd } from '../utils/verseIndex';
+import { touchVerse } from './cdnWarmUp';
+import { secondVerseFile, verseFile } from './files';
 
 // The recitation's two <audio> elements, by turns: while one plays, the other loads the verse
 // that comes next, so the change of verse costs no fetch and no decode. That is what removes
@@ -25,7 +24,7 @@ const RETRIES_PRELOAD = 3;
 const RETRY_MS = 400;
 // A few files the CDN cannot serve at all, however often it is asked. For the verse the reader
 // is waiting on, there is then one more road: the same recording from a second source
-// (getFallbackAyahAudioUrl), with a short budget of its own. The CDN stays first for every
+// (files.js), with a short budget of its own. The CDN stays first for every
 // load, and a preload never goes there: nobody is waiting on it.
 const RETRIES_SECOND_SOURCE = 2;
 const STALL_MS = 2500;
@@ -50,7 +49,7 @@ export class VersePlayer {
     this.now = { ord: null, playing: false, reciter: null, rate: 1 };
     this.lastProgress = 0; // when the active element last proved it was moving
 
-    // The hand-over (services/handover.js). `early` is the next verse once it has been started
+    // The hand-over (handover.js). `early` is the next verse once it has been started
     // ahead of the end of this one, until that end makes it the current one. `starting` is a
     // start being timed, `startDelays` how long the last ones took from play() to sound on this
     // device. `canOverlap` goes false for the session if the platform pauses one element
@@ -91,8 +90,7 @@ export class VersePlayer {
     this.held[i] = { ord, status: 'loading' };
     const { reciter } = this.now;
     const retry = this.retries[i];
-    el.src = (retry.ord === ord && retry.secondSource && getFallbackAyahAudioUrl(reciter, keyOfOrd(ord)))
-      || getAyahAudioUrl(reciter, ord);
+    el.src = (retry.ord === ord && retry.secondSource && secondVerseFile(reciter, ord)) || verseFile(reciter, ord);
     this.applyRate(el);
     el.load();
     this.applyRate(el); // and once more after, for an engine that resets it anyway
@@ -157,7 +155,7 @@ export class VersePlayer {
       return;
     }
     if (!waitedOn) return;
-    if (!retry.secondSource && getFallbackAyahAudioUrl(this.now.reciter, keyOfOrd(ord))) {
+    if (!retry.secondSource && secondVerseFile(this.now.reciter, ord)) {
       Object.assign(retry, { tries: 0, secondSource: true });
       this.on.buffering(true);
       this.loadAgain(i, ord, 0); // at once: the waiting has been done already
