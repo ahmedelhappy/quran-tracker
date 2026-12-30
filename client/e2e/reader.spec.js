@@ -170,6 +170,7 @@ test('two pages are read side by side, and turned together', async ({ page, requ
   await page.locator('aside').getByRole('button', { name: '2 pages' }).click();
   // 49 and 50 are one spread, the odd page on the right.
   await expect(verse(page, '2:283')).toBeVisible();
+  await expect(verse(page, '3:2')).toHaveCount(1); // while the page turns, the one it leaves is there too
   const [right, left] = [await verse(page, '2:283').boundingBox(), await verse(page, '3:2').boundingBox()];
   expect(right.x).toBeGreaterThan(left.x);
   await page.keyboard.press('ArrowLeft');
