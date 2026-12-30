@@ -36,13 +36,13 @@ address, not the visitor's.
 | 1 | **Vercel** | Hosts the web client (HTML, JS, CSS, the self-hosted fonts, the verse-search index) | Every visitor's IP, User-Agent, requested URL, request headers (Vercel's own request logs) | Browser | `client/vercel.json:1-16` (rewrites, headers, CSP); fonts in `client/public/fonts/`; index fetched from `/data/search-index.json` (`client/src/services/quranSearch.js:26`) |
 | 2 | **Render** | Hosts the API (`quran-tracker-api.onrender.com`) | Every API request: IP, User-Agent, method + path, the JWT, request bodies (account data, progress, notes, chat messages) in transit. App logs: method, path, status, time, size (`morgan('dev')`, no IP, no body) | Browser | `render.yaml:5-16`; CSP `connect-src` `client/vercel.json:16`; `server/app.js:23` |
 | 3 | **MongoDB Atlas** | Database for all account data | Everything in "What is stored" below | API | `server/server.js:33` (`MONGODB_URI`; Atlas per `CLAUDE.md` → Environment) |
-| 4 | **Groq** (US) | Answers the in-app assistant | The fixed system prompt + app guide; the plan summary; the conversation (see below). Not the name, email, account id, display name, IP or any date | API | `server/controllers/chatController.js:56` (context), `:289` (client), `:306` (call); `server/package.json:29` |
-| 5 | **api.quran.com** (Quran Foundation, v4) | Mushaf page data (word glyph codes, lines, verse text) | Visitor IP, User-Agent, origin; which page is opened | Browser | `client/src/services/mushafApi.js:20`, `:247` |
-| 6 | **api.alquran.cloud** (Islamic Network) | Daily verse; tafsir al-Muyassar / al-Jalalayn per page; page text | Visitor IP, User-Agent, origin; which page/verse | Browser | `client/src/services/quranApi.js:5`, `:256`; `client/src/services/dailyVerse.js:19`, `:88` |
-| 7 | **cdn.islamic.network** (Islamic Network) | Per-ayah recitation audio (and HEAD warm-ups) | Visitor IP, User-Agent, origin; which reciter and ayah | Browser (`<audio>` + fetch) | `client/src/services/quranApi.js:6`, `:163`, `:178` |
-| 8 | **everyayah.com** | Per-ayah recitation audio; audio edges read via CORS | Visitor IP, User-Agent, origin; which reciter and ayah | Browser | `client/src/services/quranApi.js:7`, `:143`, `:170` |
-| 9 | **cdn.jsdelivr.net** (jsDelivr, serving GitHub repo `spa5k/tafsir_api`) | Per-ayah tafsir (Ibn Kathir, as-Sa'di, al-Baghawi, al-Qurtubi, at-Tabari, I'rab, Aysar fallback) | Visitor IP, User-Agent, origin; which tafsir and ayah | Browser | `client/src/services/quranApi.js:8`, `:320` |
-| 10 | **newapi.hefzmoyaser.net** (Hefz Moyaser) | Aysar at-Tafasir per ayah | Visitor IP, User-Agent, origin; which ayah | Browser | `client/src/services/quranApi.js:15`, `:335` |
+| 4 | **Groq** (US) | Answers the in-app assistant | The fixed system prompt + app guide; the plan summary; the conversation (see below). Not the name, email, account id, display name, IP or any date | API | `server/chat/prompt.js` (what the context says), `server/chat/model.js:22-23` (client and call); `server/package.json:29` |
+| 5 | **api.quran.com** (Quran Foundation, v4) | Mushaf page data (word glyph codes, lines, verse text) | Visitor IP, User-Agent, origin; which page is opened | Browser | `client/src/services/mushaf/verses.js:6` |
+| 6 | **api.alquran.cloud** (Islamic Network) | Daily verse; tafsir al-Muyassar / al-Jalalayn per page | Visitor IP, User-Agent, origin; which page/verse | Browser | `client/src/services/tafsir.js:9`; `client/src/services/dailyVerse.js:20` |
+| 7 | **cdn.islamic.network** (Islamic Network) | Per-ayah recitation audio (and HEAD warm-ups) | Visitor IP, User-Agent, origin; which reciter and ayah | Browser (`<audio>` + fetch) | `client/src/services/recitation/files.js:6`; `client/src/services/recitation/cdnWarmUp.js` |
+| 8 | **everyayah.com** | Per-ayah recitation audio; audio edges read via CORS | Visitor IP, User-Agent, origin; which reciter and ayah | Browser | `client/src/services/recitation/files.js:7`; `client/src/services/recitation/verseEdges.js` |
+| 9 | **cdn.jsdelivr.net** (jsDelivr, serving GitHub repo `spa5k/tafsir_api`) | Per-ayah tafsir (Ibn Kathir, as-Sa'di, al-Baghawi, al-Qurtubi, at-Tabari, I'rab, Aysar fallback) | Visitor IP, User-Agent, origin; which tafsir and ayah | Browser | `client/src/services/tafsir.js:10` |
+| 10 | **newapi.hefzmoyaser.net** (Hefz Moyaser) | Aysar at-Tafasir per ayah | Visitor IP, User-Agent, origin; which ayah | Browser | `client/src/services/tafsir.js:15` |
 | — | **Fonts** | **Self-hosted** on Vercel since phase 5 (M-09): UI fonts and the Quran fonts. No font host is contacted; Google Fonts is no longer used | Nothing beyond row 1 | — | `client/src/fonts.css:1-3`; `client/public/fonts/`; CSP `font-src 'self'` (`client/vercel.json:16`) |
 | — | **GitHub** | Source hosting and CI (GitHub Actions) only. CI runs on an in-memory database with no secrets; no user data | None | — | `.github/workflows/ci.yml:13` (read-only permissions), `:37` |
 | — | **Analytics / error tracking** | **None.** No analytics, tag manager, Sentry or similar is loaded; `reportError.js` only logs to the console | None | — | grep for analytics/gtag/sentry/posthog/plausible finds only the comment at `client/src/utils/reportError.js:8-11` |
@@ -55,15 +55,15 @@ the policy doesn't list. Nothing else is contacted.
 ### What goes to Groq (after this phase)
 
 Built per request in `server/controllers/chatController.js` from
-`buildProgressSummary` (`server/controllers/progressController.js`):
+`buildProgressSummary` (`server/services/progressStats.js`):
 
 - the fixed instructions and the app guide (`server/chat/appGuide.md`) — the same for everyone;
 - the plan: daily goal, review intensity, app language (EN/AR), pages memorized / left /
   percentage, current streak (a number), whether today is a rest day or new memorization
   is paused, today's new page or verse range, today's review page numbers, the suggested
   extra page;
-- the conversation: the client sends at most the last 6 turns
-  (`client/src/components/Chatbot.jsx:82-85`), the server accepts at most 10, each
+- the conversation: the client sends at most the last 6 messages
+  (`client/src/hooks/useConversation.js:4-9`), the server accepts at most 10, each
   rebuilt as `{role, content}`, user turns ≤ 2,000 characters.
 
 **Not sent:** name, email, account id, display name, password or its hash, IP address,

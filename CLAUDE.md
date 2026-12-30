@@ -29,7 +29,7 @@ session that stops (context limit, crash, closed tab) can be resumed from the re
   push before stopping. A new session told to "continue" starts from that row.
 - **Finishing**: set the row to `— delivered`, list every commit and the check results
   (server tests, client lint/build/tests, e2e counts), then open the PR.
-- **Checks** before every push: `cd server && npm test`; `cd client && npm run lint &&
+- **Checks** before every push: `cd server && npm run lint && npm test`; `cd client && npm run lint &&
   npm run build && npm test`; the Playwright e2e suite when UI behaviour changed.
 - Do not stop to ask the owner questions mid-run unless the prompt says to; record the
   question in the row or in `docs/TODO.md` and continue with what does not depend on it.
@@ -50,7 +50,7 @@ quran-tracker/
 └── docs/     # audit, plan, code guide, feature map, legal drafts (docs/legal/)
 ```
 
-Node is pinned to 24.19.0 (`.nvmrc`, and Volta in both package.json files); `engines` accepts `^22.22.2 || ^24.15.0`. CI (`.github/workflows/ci.yml`) runs the server tests, lint, Vitest, a production build and the Playwright flows.
+Node is pinned to 24.19.0 (`.nvmrc`, and Volta in both package.json files); `engines` accepts `^22.22.2 || ^24.15.0`. CI (`.github/workflows/ci.yml`) runs lint and tests on both sides, a production build and the Playwright flows.
 
 ## Commands
 
@@ -59,6 +59,7 @@ Node is pinned to 24.19.0 (`.nvmrc`, and Volta in both package.json files); `eng
 npm run dev       # nodemon hot-reload (development)
 npm start         # node server.js (production; needs MONGODB_URI and JWT_SECRET)
 npm test          # node --test: integration tests on an in-memory MongoDB (mongodb-memory-server)
+npm run lint      # ESLint, with limits on size and complexity
 npm run seed:demo -- --uri <mongodb-uri>   # seed a demo account with sample progress
 ```
 mongodb-memory-server fetches its mongod binary in its postinstall (`npm ci`), or on the first test run if that was skipped; `MONGOMS_SYSTEM_BINARY` points it at a local one instead. It never reads `MONGODB_URI`.
@@ -99,7 +100,17 @@ End-to-end (all optional): `PW_CHROME_PATH` (use an installed Chrome instead of 
 
 ## Architecture
 
+Both sides are layers with one direction, and the lint holds the sizes (300 code lines a file;
+a function 60 on the server and 130 on the client; complexity 15 and 20). A rule is a plain function with a test
+beside it; look for the shared way of doing something before writing another.
+
 ### Backend
+
+`routes/` → `controllers/` (thin: read the request, call a service, answer) → `services/` (the work:
+queries and rules) → `utils/` (plain helpers) and `models/`. Every controller is wrapped in `handle()`
+(`middleware/handle.js`), so none has a `try/catch`: a service refuses by throwing an `HttpError`
+(`utils/httpError.js`: `badRequest`, `notFound`, `conflict`), and anything else thrown is logged and
+answered as a 500.
 
 **Entry point**: `server/server.js` checks the required env, connects to MongoDB and starts the app from `server/app.js`; `utils/shutdown.js` closes the HTTP server and Mongo on SIGTERM/SIGINT (Render deploys). `app.js` applies an error-code guard, morgan (not in tests), a CORS allow-list, `express.json`, helmet, compression and the trust-proxy setting (`utils/trustProxy.js`); exposes `GET /health` (no database); applies a general `/api` rate limiter; and mounts seven route groups:
 - `/api/auth` → `routes/authRoutes.js` (register, login, config, forgot/reset password, me, profile, password, account)
@@ -119,18 +130,28 @@ Unknown routes answer a JSON 404. **Every API error carries a stable `code`** (`
 
 Deleting an account removes every collection's data for that user (a test checks every model that references `User`).
 
-**Core business logic** lives in `controllers/progressController.js`:
-- `getTodayTasks` — new pages up to `dailyNewPages` counted from `planStartDate` (a 0.5 plan is half a page every active day), skipped on rest days or while paused; reviews are a *recent* bucket (the newest pages since the plan started) plus a *cycle* through everything memorized, whose size comes from `reviewIntensity` (pages / 14, 10 or 7 days, up to 40 a day; Hafiz 40–87) or a fixed `cycleReviewCount`. A GET writes nothing
-- `checkIn` — the streak check-in the dashboard sends after showing the plan
-- `markPageComplete` / `unmarkPageComplete` — mark a page (or half-page segment) memorized or reviewed and update the streak (UTC dates); undo restores it
-- `completeOnboarding` — one all-or-nothing request: whole pages, sub-page verse ranges and the plan. If it cannot put its rows back after a failure it answers `ONBOARDING_PARTIAL`; a deleted account gets 401
-- `updateMemorized` (PUT, replace — removals need `confirmRemoval`, else 409 `CONFIRM_REMOVAL`), `changeMemorized` (PATCH, add/remove named pages), `updateUnits` (PUT, by Juz/Hizb/¼-Hizb/Surah/page/verse range)
+**Core business logic** is in `services/`:
+- `dayPlan.js` — the ONE place a day is decided, and pure: `planToday(user, rows, now)`. New pages up to `dailyNewPages` counted in calendar days from `planStartDate` (a 0.5 plan is half a page every active day), none while paused; reviews are a *recent* bucket (the newest pages since the plan started) plus a *cycle* through everything memorized, whose size comes from `reviewIntensity` (pages / 14, 10 or 7 days, up to 40 a day; Hafiz 40–87) or a fixed `cycleReviewCount`. The dashboard, the streak check-in and the assistant all read it. The order of new pages is `memorizationOrder.js`
+- `today.js` (`GET /today`; writes nothing), `weekPlan.js`, `estimate.js`, `progressStats.js`
+- `completions.js` — a page (or half-page segment) memorized or reviewed, and undone; `streaks.js` moves the streak (UTC dates), the check-in included
+- `onboarding.js` — one all-or-nothing request: whole pages, sub-page verse ranges and the plan. If it cannot put its rows back after a failure it answers `ONBOARDING_PARTIAL`; a deleted account gets 401
+- `memorizedPages.js` — PUT `/memorized` (replace; removals need `confirmRemoval`, else 409 `CONFIRM_REMOVAL`), PATCH (add/remove named pages), PUT `/units` (by Juz/Hizb/¼-Hizb/Surah/page/verse range). `utils/segments.js` has the arithmetic of partly memorized pages
+- `annotations.js`, `annotationBatch.js`, `drawings.js`, `leaderboard.js`; the assistant is `chat/` (prompt, model, app guide)
 
 **Auth**: JWTs carry a millisecond `iatMs`; changing or resetting the password stamps `passwordChangedAt`, which ends every older session. Password reset is built but **off by default** (`utils/passwordReset.js`, `utils/mailer.js`); `GET /api/auth/config` tells the client whether to offer it.
 
-**Date handling**: all date comparisons use `YYYY-MM-DD` strings in UTC (`utils/clock.js` lets tests move "today").
+**Date handling**: all date comparisons use `YYYY-MM-DD` strings in UTC (`utils/dates.js`; `utils/clock.js` lets tests move "today").
 
 ### Frontend
+
+**The layers of `client/src/`**, each using those before it and never those after it (the lint refuses it):
+`data` (tables) → `utils` (plain functions) → `services` (what talks to something outside React: the API,
+storage, audio, gestures) → `hooks` (state and effects) → `components` → `context` (providers) → `pages`.
+
+**One way to do a common thing**: `useLoad` (read when a screen opens), `utils/listen.js` (listeners), `useDismiss.js`
+(a press outside, Escape), `useDialog` (modals), `useFormError`, `usePlacement` (floating boxes), `useStored` (a setting in
+localStorage), `useStateFor(owner, initial)` (state that belongs to the page on screen, an answer or an account, and starts
+over with it: never clear state with `if (seen !== x) set(…)` while rendering, React can lose it in a transition).
 
 **Entry point**: `client/src/main.jsx` → `App.jsx`, wrapped in a root `ErrorBoundary`.
 
@@ -138,11 +159,13 @@ Deleting an account removes every collection's data for that user (a test checks
 - Public: `/`, `/about`, `/login`, `/register`, `/forgot-password`, `/reset-password`, `/library` (the mushaf reads without an account; anything that saves to one is hidden behind a sign-in nudge)
 - Protected (via `ProtectedRoute`): `/dashboard`, `/onboarding`, `/progress`, `/settings`, `/leaderboard`
 
-After login, if `user.onboardingComplete === false`, the app redirects to `/onboarding`.
+After login, if `user.onboardingComplete === false`, the app redirects to `/onboarding` (`hasPlan` on `ProtectedRoute`). The guards are in `components/routing/`.
 
-**State management**: React Context — `context/AuthContext.jsx` (user, `login`, `logout`, `updateUser`; token in `localStorage` under `'token'`), `ThemeContext.jsx`, `ToastContext.jsx` (toasts at the top of the screen, in an alert/status region), `TimerContext.jsx`. The context files export only their providers; the hooks (`useAuth`, `useTheme`, `useToast`) live in `hooks/` so Fast Refresh works. UI language (EN/AR) is `react-i18next` (`src/i18n.js`): each locale is a lazily fetched JSON file (`src/locales/`), preloaded by a small script `vite.config.js` adds to `index.html`; Arabic sets `dir="rtl"`. Every user-visible string goes in both `en.json` and `ar.json`.
+**State management**: React Context — `context/AuthContext.jsx` (user, `login`, `logout`, `updateUser`, from `hooks/auth/useSession.js`; token in `localStorage` under `'token'`), `ThemeContext.jsx`, `ToastContext.jsx` (toasts at the top of the screen, in an alert/status region), `TimerContext.jsx`. The context files export only their providers; the hooks (`useAuth`, `useTheme`, `useToast`) live in `hooks/` so Fast Refresh works. UI language (EN/AR) is `react-i18next` (`src/i18n.js`): each locale is a lazily fetched JSON file (`src/locales/`), preloaded by a small script `vite.config.js` adds to `index.html`; Arabic sets `dir="rtl"`. Every user-visible string goes in both `en.json` and `ar.json`.
 
-**HTTP and errors**: `services/api.js` — Axios with the Bearer token, 20 s timeouts for reads and 60 s for writes. `services/quranApi.js` and `services/mushafApi.js` fetch Quran content from outside hosts through `utils/fetchWithTimeout.js` (`NetworkError`, `RequestTimeoutError`). Every load failure goes through `utils/reportError.js` (`reportLoadFailure`; `reportError` is the one hook for an error service) and shows an error with Retry, never an empty "none yet". `components/ErrorBoundary.jsx` wraps regions; its function-children form keeps throws in that region's render inside the boundary.
+**HTTP and errors**: `services/api.js` — Axios with the Bearer token, 20 s timeouts for reads and 60 s for writes. `services/mushaf/` (the printed pages and their fonts), `services/recitation/` (audio) and `services/tafsir.js` fetch Quran content from outside hosts through `utils/fetchWithTimeout.js` (`NetworkError`, `RequestTimeoutError`). Every load failure goes through `utils/reportError.js` (`reportLoadFailure`; `reportError` is the one hook for an error service) and shows an error with Retry, never an empty "none yet". `components/ErrorBoundary.jsx` wraps regions; its function-children form keeps throws in that region's render inside the boundary.
+
+**Outside React, as classes in `services/`**: the timer (`timer/timerStore.js`), the to-do list (`todo/`, shown before it is confirmed), the zoom (`zoom/pageZoom.js`), the ink (`inkBook.js`), the recitation's player (`recitation/versePlayer.js`).
 
 **Shared pieces worth knowing**: `utils/safeStorage.js` (every localStorage key goes through its registry), `hooks/useDialog.js` (focus, trap, Escape, inert background for every modal and sheet), `utils/shortcutKeys.js` (shortcut matching by `e.code` or `e.key`, and the switch that turns single-key shortcuts off), `hooks/usePageTitle.js` + `client/siteMeta.js` (titles and share cards), self-hosted UI fonts (`src/fonts.css`), recharts loaded only with the charts, security headers and a report-only CSP in `client/vercel.json` (its `connect-src`/`media-src` name the API and the Quran and audio hosts — update it when either changes).
 
@@ -150,15 +173,15 @@ After login, if `user.onboardingComplete === false`, the app redirects to `/onbo
 - **Colours are names** in `src/index.css` (`text-ink`, `bg-surface`, `border-line`, `brand`, `review`, `danger`…), measured for contrast in both themes. No raw palette classes, no `dark:` twins for a colour. Text sizes are rem: `text-ui` 15 px, `text-caption` 13 px, and Tailwind's own; nothing under 12 px.
 - **Shared parts** in `components/ui/` (`PageShell`, `Card`, `Button`, `IconButton`, `Segmented`, `Modal`, `Field`, `Disclosure`, `ChoiceList`, `NumberInput`…): use one before writing another. One primary button per card or bar. Every control is at least 24 px, 44 px under a finger (`pointer-coarse:`).
 - **Plan questions** (`components/plan/`) are the same parts in Onboarding and Settings. Each Settings tab is a file in `components/settings/`, each Progress card one in `components/progress/`.
-- **The reader** (`components/reader/`): the page gets the window; one bar at the bottom shows one set of controls at a time (recitation, a selected verse, drawing, a self-test); the tools are a side panel from `lg` up and two sheets ("Go to", "Tools") below it. `Library.jsx` owns the state and passes it to both.
+- **The reader**: the page gets the window; one bar at the bottom shows one set of controls at a time (recitation, a selected verse, drawing, a self-test); the tools are a side panel from `lg` up and two sheets ("Go to", "Tools") below it. Its state is `hooks/reader/useReader.js`, which puts one hook a concern together and hands the result out as a context (`useReaderContext`); `Library.jsx` is only the layout. The parts are in `components/reader/` (`bar/`, `panel/`, `actions/`, `recitation/`), the printed page in `components/mushaf/`.
 - **Navigation** (`components/NewPage.jsx`): a new path starts at the top with focus on its heading, Back returns to the same place (`hooks/useKeptState.js` for how the page was being looked at).
 - **Words**: short and plain, one name for one thing in both languages (verse, not ayah; rest day; public name; Undo), no em dashes, hints behind the small "i" rather than on the page.
 
 **Pages**:
-- `Dashboard.jsx` — today's new pages and reviews first; beside them progress, the timer and the to-do; "This week"
+- `Dashboard.jsx` — today's new pages and reviews first; beside them progress, the timer and the to-do; "This week" (`hooks/dashboard/`, `components/dashboard/`)
 - `Progress.jsx` — pages memorized and the projected finish, the map (Juz, surah or page), new pages day by day, badges
-- `Library.jsx` — the 604-page mushaf reader: per-verse audio (many reciters, repeat), tafsir (`components/TafsirPanel.jsx`), bookmarks (`hooks/useBookmarks.js`), highlights/notes/hard flags/free ink, verse search, self-tests
-- `Onboarding.jsx` — choose what is memorized (`components/MemorizedUnitPicker.jsx`, shared with the Settings progress editor) and the plan
+- `Library.jsx` — the 604-page mushaf reader: per-verse audio (many reciters, repeat), tafsir (`components/tafsir/`), bookmarks (`hooks/bookmarks/`), highlights/notes/hard flags/free ink, verse search, self-tests
+- `Onboarding.jsx` — choose what is memorized (`components/picker/MemorizedUnitPicker.jsx`, shared with the progress editor) and the plan (`hooks/useOnboarding.js`, `components/onboarding/`)
 - `Settings.jsx` — three tabs: Plan (`?tab=memorization`), Profile (`?tab=profile`), Preferences (`?tab=appearance`)
 - `Leaderboard.jsx`, `About.jsx`, `Landing.jsx`, `Login.jsx`, `Register.jsx`, `ForgotPassword.jsx`, `ResetPassword.jsx`
 
