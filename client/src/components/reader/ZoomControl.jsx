@@ -2,7 +2,6 @@ import { useRef, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FiMinimize2, FiZoomIn, FiZoomOut } from 'react-icons/fi';
 import { useEscape, usePressOutside } from '../../hooks/useDismiss';
-import { useFmtNum } from '../../hooks/useFmtNum';
 import { ZOOM_MAX, ZOOM_MIN } from '../../utils/zoomLevel';
 import IconButton from '../ui/IconButton';
 
@@ -10,9 +9,8 @@ import IconButton from '../ui/IconButton';
 // these again and not the reader.
 function useLevel(zoom) {
   const { t } = useTranslation();
-  const fmtNum = useFmtNum();
   const level = useSyncExternalStore(zoom.subscribe, zoom.getLevel);
-  return { level, isZoomed: level > ZOOM_MIN, percent: t('common.percent', { n: fmtNum(Math.round(level * 100)) }) };
+  return { level, isZoomed: level > ZOOM_MIN, percent: t('common.percent', { n: Math.round(level * 100) }) };
 }
 
 // Smaller, the level, larger, back to the fit. On a touch screen it is the only way to zoom the page: a

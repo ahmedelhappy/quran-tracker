@@ -22,7 +22,7 @@ export const PAGE_TITLE_KEYS = {
 };
 
 // "Settings · Quran Tracker"; the home page carries the full tagline.
-export const pageTitle = (pathname, t) => {
+const pageTitle = (pathname, t) => {
   const key = PAGE_TITLE_KEYS[pathname] ?? PAGE_TITLE_KEYS['/'];
   return key === PAGE_TITLE_KEYS['/'] ? t(key) : `${t(key)} · ${t('titles.app')}`;
 };

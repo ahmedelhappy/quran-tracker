@@ -75,7 +75,7 @@ export default function DurationPicker() {
               key={minutes}
               isOn={isOn}
               aria-pressed={isOn}
-              aria-label={t('timer.presetLabel', { count: minutes, n: fmtNum(minutes) })}
+              aria-label={t('timer.presetLabel', { count: minutes, n: minutes })}
               onClick={() => { setIsCustomOpen(false); store.setDuration(minutes * MINUTE); }}
             >
               {fmtNum(minutes)}

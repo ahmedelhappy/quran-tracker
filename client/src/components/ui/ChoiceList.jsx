@@ -1,3 +1,5 @@
+const COLUMNS = { 1: '', 2: 'sm:grid-cols-2', 3: 'sm:grid-cols-3' };
+
 // One choice out of a few that each need a few words of explanation: a plain
 // radio group (real radio inputs, so the arrow keys and "2 of 4" come free),
 // drawn as rows of one list. `meta` is a short value at the row's end.
@@ -6,7 +8,7 @@ export default function ChoiceList({ name, label, options, value, onChange, colu
     <div
       role="radiogroup"
       aria-label={label}
-      className={`grid gap-2 ${columns === 3 ? 'sm:grid-cols-3' : columns === 2 ? 'sm:grid-cols-2' : ''} ${className}`}
+      className={`grid gap-2 ${COLUMNS[columns]} ${className}`}
     >
       {options.map(({ value: v, label: text, description, meta }) => {
         const on = v === value;

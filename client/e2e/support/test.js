@@ -27,7 +27,7 @@ const uniqueEmail = (label) => `e2e-${label}-${process.pid}-${Date.now()}-${coun
 // offline, so no flow depends on a third party being up. The app already has a
 // fallback for each of those. Used for every context a flow opens, including a
 // second user's.
-export const isolate = async (context, baseURL) => {
+const isolate = async (context, baseURL) => {
   await context.route('**/*', (route) => {
     const url = route.request().url()
     if (url.startsWith(baseURL) || url.startsWith(`http://127.0.0.1:${API_PORT}/`)) return route.continue()

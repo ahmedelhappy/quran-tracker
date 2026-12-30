@@ -6,8 +6,8 @@ import { SURAH_PAGES } from '../data/surahPages';
 
 // ── New pages ────────────────────────────────────────────────────────────────
 export const PAGE_CHOICES = [0.5, 1, 2, 5];
-export const PAGES_MIN = 0.5;
-export const PAGES_MAX = 10;
+const PAGES_MIN = 0.5;
+const PAGES_MAX = 10;
 // A typed number of pages as the plan can hold it: halves, 0.5 to 10. null when
 // it is not a number in that range.
 export const parsePages = (text) => {

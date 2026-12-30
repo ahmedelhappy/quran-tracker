@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent } from 'react';
-import { DRAW_TOOLS } from '../../components/reader/options';
+import { DRAW_TOOLS } from '../../data/readerOptions';
 import { listen } from '../../utils/listen';
 import { isModalUp, isTyping } from '../../utils/mushafDom';
 import { isShortcutKey, singleKeyShortcutsOn } from '../../utils/shortcutKeys';

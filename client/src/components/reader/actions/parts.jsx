@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { FiChevronLeft, FiChevronRight, FiPause, FiSlash, FiX } from 'react-icons/fi';
 import IconButton from '../../ui/IconButton';
-import { HIGHLIGHT_COLORS } from '../options';
+import { HIGHLIGHT_COLORS } from '../../../data/readerOptions';
 import { PRESSED } from './covers';
 
 // What the bars of a pick have in common (`actions`: hooks/reader/usePickActions.js).

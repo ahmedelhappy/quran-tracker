@@ -4,7 +4,6 @@ import { FiPlus } from 'react-icons/fi';
 import { useTodoActions } from '../../hooks/todo/useTodoActions';
 import { useTodos } from '../../hooks/todo/useTodos';
 import { useAuth } from '../../hooks/useAuth';
-import { useFmtNum } from '../../hooks/useFmtNum';
 import { MAX_TODO_TEXT } from '../../services/todo/limits';
 import IconButton from '../ui/IconButton';
 import { inputCls } from '../ui/styles';
@@ -89,7 +88,6 @@ function NoItems({ status, onRetryLoad }) {
 // height its box allows, and the items scroll between the field above them and the count below.
 export default function TodoList({ variant = 'sidebar' }) {
   const { t } = useTranslation();
-  const fmtNum = useFmtNum();
   const { items, status, isLocal, store } = useTodos();
   const actions = useTodoActions({ items, store });
   const [announcement, setAnnouncement] = useState('');
@@ -108,7 +106,7 @@ export default function TodoList({ variant = 'sidebar' }) {
             items={items}
             actions={actions}
             hintId={hintId}
-            onMoved={(place) => setAnnouncement(t('todo.moved', { pos: fmtNum(place), total: fmtNum(items.length) }))}
+            onMoved={(place) => setAnnouncement(t('todo.moved', { pos: place, total: items.length }))}
             focusField={() => inputRef.current}
           />
         ) : <NoItems status={status} onRetryLoad={() => store?.retry().catch(() => {})} />}
@@ -116,7 +114,7 @@ export default function TodoList({ variant = 'sidebar' }) {
 
       {items.length > 0 && (
         <div className="flex items-center justify-between gap-2 min-h-7 text-caption text-muted">
-          <span>{left ? t('todo.left', { n: fmtNum(left) }) : t('todo.allDone')}</span>
+          <span>{left ? t('todo.left', { n: left }) : t('todo.allDone')}</span>
           {left < items.length && <QuietButton onClick={actions.clearCompleted}>{t('todo.clearCompleted')}</QuietButton>}
         </div>
       )}

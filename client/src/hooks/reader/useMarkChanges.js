@@ -1,7 +1,6 @@
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { apiErrorMessage } from '../../utils/apiError';
-import { useFmtNum } from '../useFmtNum';
 import { useToast } from '../useToast';
 
 const MAX_OPS = 300;        // the most verses the server changes at once (MAX_BATCH_OPS)
@@ -11,7 +10,6 @@ const UNDO_TOAST_MS = 6000; // how long "saved, Undo" stays; its time stands sti
 // history, and is confirmed with an Undo button, the touch screen's Ctrl+Z.
 export function useMarkChanges({ annotations, history, noteRead }) {
   const { t } = useTranslation();
-  const fmtNum = useFmtNum();
   const { showToast } = useToast();
   const [saving, setSaving] = useState(false);
   const busyRef = useRef(false); // one change, undo or redo at a time
@@ -59,7 +57,7 @@ export function useMarkChanges({ annotations, history, noteRead }) {
     if (busyRef.current) return false;
     noteRead();
     if (ops.length > MAX_OPS) {
-      showToast(t('library.span.tooMany', { max: fmtNum(MAX_OPS) }), 'error');
+      showToast(t('library.span.tooMany', { max: MAX_OPS }), 'error');
       return false;
     }
     try {

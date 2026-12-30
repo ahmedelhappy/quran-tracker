@@ -1,5 +1,11 @@
 import InfoHint from '../InfoHint';
 
+function LineBelow({ id, help, error }) {
+  if (error) return <p id={`${id}-error`} role="alert" className="mt-1.5 text-sm text-danger-ink">{error}</p>;
+  if (typeof help === 'string') return <p id={`${id}-help`} className="mt-1.5 text-sm text-muted">{help}</p>;
+  return help;
+}
+
 // A form row: the label above, what is needed below it, and the problem in place
 // of that once there is one. The input itself points at the two lines, by the ids
 // they get here (aria-describedby={`${id}-error`} or `${id}-help`). `help` is text,
@@ -16,11 +22,7 @@ export default function Field({ id, label, hint, aside, help, error, children, c
         {aside}
       </div>
       {children}
-      {error
-        ? <p id={`${id}-error`} role="alert" className="mt-1.5 text-sm text-danger-ink">{error}</p>
-        : typeof help === 'string'
-          ? <p id={`${id}-help`} className="mt-1.5 text-sm text-muted">{help}</p>
-          : help}
+      <LineBelow id={id} help={help} error={error} />
     </div>
   );
 }

@@ -110,8 +110,8 @@ function Intervals() {
           <p className="w-full text-caption text-muted">
             {t('timer.adv.intervalsSummary', {
               focus: fmtNum(formatDuration(timer.duration)),
-              brk: fmtNum(intervals.breakMin),
-              n: fmtNum(intervals.rounds),
+              brk: intervals.breakMin,
+              n: intervals.rounds,
             })}
           </p>
         </div>

@@ -85,7 +85,7 @@ const accountOf = (token) => {
 // after a password change), otherwise the token it was made under. A save that
 // is still pending when another tab signs in as someone else must go to the
 // account it belongs to — never ride along on the new session's token (M-08).
-export const tokenForWriteBy = (boundToken) => {
+const tokenForWriteBy = (boundToken) => {
   if (!boundToken) return sessionToken;
   if (sessionToken && accountOf(sessionToken) === accountOf(boundToken)) return sessionToken;
   return boundToken;

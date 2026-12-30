@@ -13,11 +13,11 @@ export function useVerseNames() {
   return useMemo(() => {
     const line = (...parts) => joinParts(parts, isArabic);
     const surah = (number) => surahName(number, isArabic);
-    const verseNumber = (number) => t('library.verseLabel', { n: fmtNum(number) });
+    const verseNumber = (number) => t('library.verseLabel', { n: number });
     // "Al-Baqarah · Verse 255", for any verse of the Quran.
     const verse = ({ surahNumber, ayahNumber }) => line(surah(surahNumber), verseNumber(ayahNumber));
     const ord = (number) => (verseOfOrd(number) ? verse(verseOfOrd(number)) : '');
-    const pageNumber = (page) => t('library.pageInfoLabel', { n: fmtNum(page) });
+    const pageNumber = (page) => t('library.pageInfoLabel', { n: page });
     // Every surah on a page, in reading order: the short ones near the end share one.
     const surahsOfPage = (page) =>
       line(...SURAH_PAGES.filter((s) => s.start <= page && page <= s.end).map((s) => surah(s.number)));
@@ -29,8 +29,8 @@ export function useVerseNames() {
       ord,
       ofKey: (verseKey) => ord(ordOfKey(verseKey)),
       // How a verse is announced to a screen reader.
-      spoken: (v) => t('library.verseAria', { surah: surah(v.surahNumber), ayah: fmtNum(v.ayahNumber) }),
-      verses: (count) => t('library.span.verses', { count, n: fmtNum(count) }),
+      spoken: (v) => t('library.verseAria', { surah: surah(v.surahNumber), ayah: v.ayahNumber }),
+      verses: (count) => t('library.span.verses', { count, n: count }),
       // "Ya-Sin 41–46", or "Ya-Sin 83 – As-Saffat 3" across surahs.
       span: ({ startOrd, endOrd }) => {
         const [a, b] = [verseOfOrd(startOrd), verseOfOrd(endOrd)];

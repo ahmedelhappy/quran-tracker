@@ -4,6 +4,25 @@ import i18n from '../i18n';
 import { reportError } from '../utils/reportError';
 import { buttonCls } from './ui/styles';
 
+const say = (key, english) => i18n.t(key, { defaultValue: english });
+
+function CrashScreen() {
+  return (
+    <div dir={i18n.dir()} className="min-h-screen bg-canvas flex items-center justify-center px-6">
+      <div className="max-w-md w-full text-center bg-surface rounded-2xl border border-line p-8">
+        <span className="mx-auto mb-4 w-12 h-12 rounded-full bg-danger-soft text-danger-ink inline-flex items-center justify-center">
+          <FiAlertTriangle className="w-6 h-6" aria-hidden="true" />
+        </span>
+        <h1 className="text-xl font-semibold text-ink mb-1">{say('errorBoundary.title', 'Something went wrong')}</h1>
+        <p className="text-ui text-ink-2 mb-6 leading-relaxed">{say('errorBoundary.message', 'Reloading the page usually fixes it.')}</p>
+        <button type="button" onClick={() => window.location.reload()} className={buttonCls()}>
+          {say('errorBoundary.reload', 'Reload page')}
+        </button>
+      </div>
+    </div>
+  );
+}
+
 // Top-level error boundary. If a render error escapes the app, show a friendly,
 // bilingual recovery screen instead of a blank white page. Error boundaries must
 // be class components, so this reads translations from the i18n instance directly
@@ -58,32 +77,7 @@ class ErrorBoundary extends Component {
     }
     const { fallback } = this.props;
     if (typeof fallback === 'function') return fallback({ error: this.state.error, reset: this.reset });
-    if (fallback) return fallback;
-
-    const t = (key, fallback) => i18n.t(key, { defaultValue: fallback });
-    const isRtl = i18n.dir() === 'rtl';
-
-    return (
-      <div
-        dir={isRtl ? 'rtl' : 'ltr'}
-        className="min-h-screen bg-canvas flex items-center justify-center px-6"
-      >
-        <div className="max-w-md w-full text-center bg-surface rounded-2xl border border-line p-8">
-          <span className="mx-auto mb-4 w-12 h-12 rounded-full bg-danger-soft text-danger-ink inline-flex items-center justify-center">
-            <FiAlertTriangle className="w-6 h-6" aria-hidden="true" />
-          </span>
-          <h1 className="text-xl font-semibold text-ink mb-1">
-            {t('errorBoundary.title', 'Something went wrong')}
-          </h1>
-          <p className="text-ui text-ink-2 mb-6 leading-relaxed">
-            {t('errorBoundary.message', 'Reloading the page usually fixes it.')}
-          </p>
-          <button type="button" onClick={() => window.location.reload()} className={buttonCls()}>
-            {t('errorBoundary.reload', 'Reload page')}
-          </button>
-        </div>
-      </div>
-    );
+    return fallback ?? <CrashScreen />;
   }
 }
 

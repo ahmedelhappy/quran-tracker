@@ -2,7 +2,6 @@ import { useTranslation } from 'react-i18next';
 import { FiBookmark, FiEdit2, FiEye, FiEyeOff } from 'react-icons/fi';
 import { juzOfPage } from '../../data/juzRanges';
 import { useReaderContext } from '../../hooks/reader/readerContext';
-import { useFmtNum } from '../../hooks/useFmtNum';
 import IconButton from '../ui/IconButton';
 
 const TOOL = 'text-review-ink! hover:bg-black/5! dark:hover:bg-white/10!';
@@ -49,7 +48,6 @@ function Tools({ page }) {
 // tools are on the Juz's inner side; a phone has them in its Tools sheet.
 export default function PageHead({ page }) {
   const { t } = useTranslation();
-  const fmtNum = useFmtNum();
   const { signedIn, names, layout, bookmarks } = useReaderContext();
   const hasTools = signedIn && layout.isWide;
   return (
@@ -60,7 +58,7 @@ export default function PageHead({ page }) {
       </span>
       <span className="shrink-0 flex items-center gap-1">
         {hasTools && <Tools page={page} />}
-        <span className={hasTools ? 'ms-1' : ''}>{t('library.juzInfoLabel', { n: fmtNum(juzOfPage(page)) })}</span>
+        <span className={hasTools ? 'ms-1' : ''}>{t('library.juzInfoLabel', { n: juzOfPage(page) })}</span>
       </span>
     </div>
   );

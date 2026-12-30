@@ -18,15 +18,14 @@ const pageOfJump = ({ type, page, surahNumber, ayahNumber }) => {
 
 function JumpOption({ list, index, jump }) {
   const { t, i18n } = useTranslation();
-  const fmtNum = useFmtNum();
   const Icon = JUMP_ICONS[jump.type];
   const surah = surahName(jump.surahNumber, i18n.language === 'ar');
   const title = {
-    verse: () => t('library.search.jump.verse', { surah, ayah: fmtNum(jump.ayahNumber) }),
-    surah: () => t('library.search.jump.surah', { surah, n: fmtNum(jump.surahNumber) }),
-    page: () => t('library.search.jump.page', { n: fmtNum(jump.page) }),
-    juz: () => t('library.search.jump.juz', { n: fmtNum(jump.juz) }),
-    hizb: () => t('library.search.jump.hizb', { n: fmtNum(jump.hizb) }),
+    verse: () => t('library.search.jump.verse', { surah, ayah: jump.ayahNumber }),
+    surah: () => t('library.search.jump.surah', { surah, n: jump.surahNumber }),
+    page: () => t('library.search.jump.page', { n: jump.page }),
+    juz: () => t('library.search.jump.juz', { n: jump.juz }),
+    hizb: () => t('library.search.jump.hizb', { n: jump.hizb }),
   }[jump.type]();
   return (
     <SearchOption list={list} index={index} className="flex items-start gap-3 py-2.5">
@@ -34,7 +33,7 @@ function JumpOption({ list, index, jump }) {
       <span className="flex-1 min-w-0 text-ui font-medium text-ink">{title}</span>
       {jump.type !== 'page' && (
         <span className="mt-0.5 text-caption text-muted shrink-0">
-          {t('library.search.pageShort', { n: fmtNum(pageOfJump(jump)) })}
+          {t('library.search.pageShort', { n: pageOfJump(jump) })}
         </span>
       )}
     </SearchOption>
@@ -49,13 +48,13 @@ function VerseOption({ list, index, verse: { ord, places } }) {
     <SearchOption list={list} index={index} className="search-row flex flex-col gap-0.5 py-2.5">
       <span className="w-full flex items-center gap-2 text-caption">
         <span className="font-medium text-ink">
-          {t('library.search.verseRef', { surah: surahName(surahNumber, i18n.language === 'ar'), ayah: fmtNum(ayahNumber) })}
+          {t('library.search.verseRef', { surah: surahName(surahNumber, i18n.language === 'ar'), ayah: ayahNumber })}
         </span>
-        <span className="text-muted">{t('library.search.pageShort', { n: fmtNum(pageOfOrd(ord)) })}</span>
+        <span className="text-muted">{t('library.search.pageShort', { n: pageOfOrd(ord) })}</span>
         {places.length > 1 && (
           <span
             className="ms-auto px-1.5 rounded-md bg-review-soft text-review-ink font-medium"
-            title={t('library.search.inThisVerse', { count: places.length, n: fmtNum(places.length) })}
+            title={t('library.search.inThisVerse', { count: places.length, n: places.length })}
           >
             ×{fmtNum(places.length)}
           </span>
@@ -68,7 +67,6 @@ function VerseOption({ list, index, verse: { ord, places } }) {
 
 function Verses({ list }) {
   const { t } = useTranslation();
-  const fmtNum = useFmtNum();
   const { choices, jumps, verses, hiddenCount, occurrenceCount, verseCount } = list;
   const nextCount = Math.min(hiddenCount, VERSES_SHOWN);
   return (
@@ -76,8 +74,8 @@ function Verses({ list }) {
       <GroupHead className="flex items-center justify-between gap-2">
         <span aria-hidden="true">{t('library.search.verses')}</span>
         <span>
-          {t('library.search.occurrences', { count: occurrenceCount, n: fmtNum(occurrenceCount) })}
-          {' '}{t('library.search.inVerses', { count: verseCount, n: fmtNum(verseCount) })}
+          {t('library.search.occurrences', { count: occurrenceCount, n: occurrenceCount })}
+          {' '}{t('library.search.inVerses', { count: verseCount, n: verseCount })}
         </span>
       </GroupHead>
       {verses.map((verse, i) => <VerseOption key={verse.ord} list={list} index={jumps.length + i} verse={verse} />)}
@@ -88,7 +86,7 @@ function Verses({ list }) {
           data-testid="search-more"
           className="flex justify-center py-2.5 text-sm font-semibold text-brand-ink"
         >
-          {t('library.search.showMore', { count: nextCount, n: fmtNum(nextCount), total: fmtNum(hiddenCount) })}
+          {t('library.search.showMore', { count: nextCount, n: nextCount, total: hiddenCount })}
         </SearchOption>
       )}
     </div>

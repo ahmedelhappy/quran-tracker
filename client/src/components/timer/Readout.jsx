@@ -1,6 +1,5 @@
 import { useTranslation } from 'react-i18next';
 import { FiBell } from 'react-icons/fi';
-import { useFmtNum } from '../../hooks/useFmtNum';
 import { useTimerState, useTimerValue } from '../../hooks/useTimer';
 import { elapsedOf, phaseAt, readoutOf } from '../../utils/timerCore';
 import { useReadout } from './useReadout';
@@ -26,7 +25,6 @@ function Time({ mode, isDone }) {
 // "Focus 2 of 4" / "Break 1 of 3" under an interval countdown.
 function PhaseLabel() {
   const { t } = useTranslation();
-  const fmtNum = useFmtNum();
   const state = useTimerState();
   const line = useTimerValue(({ timer: { run } }, _settings, now) => {
     if (!run || run.plan.length < 2) return '';
@@ -38,7 +36,7 @@ function PhaseLabel() {
   const [kind, n, total] = line.split('|');
   return (
     <p className="text-caption text-muted">
-      {t(`timer.phase.${kind}`, { n: fmtNum(n), total: fmtNum(total) })}
+      {t(`timer.phase.${kind}`, { n: Number(n), total: Number(total) })}
     </p>
   );
 }

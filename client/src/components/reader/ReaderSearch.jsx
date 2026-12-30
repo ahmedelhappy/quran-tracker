@@ -1,7 +1,6 @@
 import { lazy, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useReaderContext } from '../../hooks/reader/readerContext';
-import { useFmtNum } from '../../hooks/useFmtNum';
 import { removeRecentPage } from '../../services/recentPages';
 import { isChunkLoadError } from '../../utils/staleChunkReload';
 import { verseOfOrd } from '../../utils/verseIndex';
@@ -16,7 +15,6 @@ const VerseSearch = lazy(() => import('../search/VerseSearch'));
 // While a search is stepped through, its bar takes the navbar's place (SearchFindBar says why).
 export function FindBar() {
   const { t } = useTranslation();
-  const fmtNum = useFmtNum();
   const { names, search, stage: { findBarRef } } = useReaderContext();
   const { query, occurrences, index } = search.find;
   const { surahNumber, ayahNumber } = verseOfOrd(occurrences[index].ord);
@@ -27,13 +25,12 @@ export function FindBar() {
       index={index}
       total={occurrences.length}
       announce={t('library.search.bar.announce', {
-        i: fmtNum(index + 1), n: fmtNum(occurrences.length), surah: names.surah(surahNumber), ayah: fmtNum(ayahNumber),
+        i: index + 1, n: occurrences.length, surah: names.surah(surahNumber), ayah: ayahNumber,
       })}
       onNext={() => search.step(1)}
       onPrev={() => search.step(-1)}
       onDone={search.end}
       onEdit={() => search.open()}
-      fmtNum={fmtNum}
     />
   );
 }

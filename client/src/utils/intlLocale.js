@@ -12,7 +12,7 @@
 //   - nu-arab: Arabic-Indic digits, as the rest of the Arabic interface uses
 //     (formatNumber.toArabicDigits).
 // English is 'en-US'.
-export const AR_LOCALE = 'ar-u-ca-gregory-nu-arab';
-export const EN_LOCALE = 'en-US';
+const AR_LOCALE = 'ar-u-ca-gregory-nu-arab';
+const EN_LOCALE = 'en-US';
 
 export const intlLocale = (isArabic) => (isArabic ? AR_LOCALE : EN_LOCALE);

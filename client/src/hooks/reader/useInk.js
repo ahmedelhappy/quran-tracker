@@ -4,7 +4,6 @@ import { annotationsAPI, getSessionToken } from '../../services/api';
 import { InkBook } from '../../services/inkBook';
 import { apiErrorMessage } from '../../utils/apiError';
 import { listen } from '../../utils/listen';
-import { useFmtNum } from '../useFmtNum';
 import { useLatest } from '../useLatest';
 import { useToast } from '../useToast';
 
@@ -14,7 +13,6 @@ const inkStepsOf = (pages) => (step) => step.type === 'ink' && pages.includes(st
 // annotations, the undo history and the life of the tab. Answers the book and what it holds.
 export function useInk({ isOn, visiblePages, annotations, history }) {
   const { t } = useTranslation();
-  const fmtNum = useFmtNum();
   const { showToast } = useToast();
   const [strokes, setStrokes] = useState({}); // page → strokes
   const latest = useLatest({
@@ -33,7 +31,7 @@ export function useInk({ isOn, visiblePages, annotations, history }) {
     },
     failed: (error) => showToast(apiErrorMessage(error, t, 'library.draw.saveFailed'), 'error'),
     // The toasts outlive the reader, so this can still be said after it is gone.
-    lost: (page) => showToast(t('library.draw.lostOnLeave', { n: fmtNum(page) }), 'error'),
+    lost: (page) => showToast(t('library.draw.lostOnLeave', { n: page }), 'error'),
   });
   const [book] = useState(() => new InkBook(annotationsAPI, {
     changed: setStrokes,

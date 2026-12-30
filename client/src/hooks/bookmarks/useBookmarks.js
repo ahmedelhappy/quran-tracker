@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next';
 import { bookmarksAPI } from '../../services/api';
 import { apiErrorMessage } from '../../utils/apiError';
 import { bookmarkFrom, inOrder, unnamedOn } from '../../utils/bookmarks';
-import { useFmtNum } from '../useFmtNum';
 import { useToast } from '../useToast';
 import { confirmText } from './confirmText';
 import { useBookmarkList } from './useBookmarkList';
@@ -19,7 +18,6 @@ const isConflict = (error) => error.response?.status === 409;
 //   rowRef(id)            for a row of the list, so that the focus can go back to one of its buttons
 export function useBookmarks({ signedIn, targetPage, noteRead }) {
   const { t } = useTranslation();
-  const fmtNum = useFmtNum();
   const { showToast } = useToast();
   const { list, setList, isFailed, reload } = useBookmarkList(signedIn);
   const [draft, setDraft] = useState('');
@@ -31,7 +29,7 @@ export function useBookmarks({ signedIn, targetPage, noteRead }) {
   const change = (id, changes) => setList((now) => now.map((b) => (b._id === id ? { ...b, ...changes } : b)));
   // A 409: the name is taken on that page or, for one without a name, the page has an unnamed bookmark.
   const sayTaken = (label, page) =>
-    showToast(label ? t('library.bookmarks.duplicateName') : t('library.bookmarks.unnamedTaken', { n: fmtNum(page) }), 'error');
+    showToast(label ? t('library.bookmarks.duplicateName') : t('library.bookmarks.unnamedTaken', { n: page }), 'error');
   const sayFailed = () => showToast(t('common.error'), 'error');
   const sayRestored = (isBack) =>
     showToast(t(isBack ? 'library.bookmarks.restored' : 'library.bookmarks.restoreFailed'), isBack ? 'success' : 'error');
@@ -57,7 +55,7 @@ export function useBookmarks({ signedIn, targetPage, noteRead }) {
     try {
       await create(targetPage, label);
       setDraft('');
-      showToast(t('library.bookmarks.added', { n: fmtNum(targetPage) }), 'success');
+      showToast(t('library.bookmarks.added', { n: targetPage }), 'success');
       return true;
     } catch (error) {
       if (isConflict(error)) sayTaken(label, targetPage);
@@ -121,7 +119,7 @@ export function useBookmarks({ signedIn, targetPage, noteRead }) {
       const res = await bookmarksAPI.update(bookmark._id, { pageNumber: page, ...(isReplacing && { replace: true }) });
       const { replaced } = res.data;
       arrive(bookmarkFrom(res), replaced?._id);
-      showToast(t('library.bookmarks.moved', { n: fmtNum(page) }), 'success', {
+      showToast(t('library.bookmarks.moved', { n: page }), 'success', {
         action: { label: t('library.bookmarks.restore'), onClick: () => undoMove(bookmark, replaced) },
       });
     } catch (error) {
@@ -158,7 +156,7 @@ export function useBookmarks({ signedIn, targetPage, noteRead }) {
       if (kind === 'remove') remove(bookmark);
       else move(bookmark, page, kind === 'replace');
     },
-    ...(asking && confirmText(asking, { t, fmtNum })),
+    ...(asking && confirmText(asking, t)),
   };
 
   return {

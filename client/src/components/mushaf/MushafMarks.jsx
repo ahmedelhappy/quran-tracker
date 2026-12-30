@@ -1,6 +1,5 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useFmtNum } from '../../hooks/useFmtNum';
 import { marginMarks } from '../../utils/marginMarks';
 import { LINES_PER_PAGE } from '../../utils/printedLines';
 import Tooltip from '../Tooltip';
@@ -19,14 +18,13 @@ const STACK_STEP = 26; // px between marks that share a line, scaled with the fr
 // level up, directly in `.mushaf-frame`, they hang past the border like the print.
 export default function MushafMarks({ pageData, outerEdge, rubBefore }) {
   const { t } = useTranslation();
-  const fmtNum = useFmtNum();
   // The ornamental first spread isn't a 15-line grid, so it carries no margin marks.
   const marks = useMemo(() => (pageData.ornamental ? [] : marginMarks(pageData, rubBefore)), [pageData, rubBefore]);
   if (!marks.length) return null;
   return (
     <div className="mushaf-marks" dir="rtl">
       {marks.map(({ key, line, kind, label, name, n, place, count }) => {
-        const said = t(`library.marks.${name}`, n && { n: fmtNum(n) });
+        const said = t(`library.marks.${name}`, n && { n });
         const offset = (place - (count - 1) / 2) * STACK_STEP;
         return (
           <div

@@ -6,7 +6,7 @@ import { measureVerse } from '../../services/recitation/verseEdges';
 import { VersePlayer } from '../../services/recitation/versePlayer';
 import { afterVerse, verseToPrepare } from '../../utils/recitationOrder';
 import { keyOfOrd, ordOfKey } from '../../utils/verseIndex';
-import { SPEEDS } from '../../components/reader/options';
+import { SPEEDS } from '../../data/readerOptions';
 import { TOTAL_AYAHS } from '../../data/quran';
 import { useLatest } from '../useLatest';
 import { useStored } from '../useStored';

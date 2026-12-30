@@ -1,4 +1,3 @@
-import { forwardRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FiSearch, FiChevronLeft, FiChevronRight } from 'react-icons/fi';
 import Button from '../ui/Button';
@@ -25,10 +24,7 @@ import IconButton from '../ui/IconButton';
 // Keys, while focus is in the bar (it takes focus when a result is picked):
 // Enter = next, Shift+Enter = previous, Escape = Done. F3 / Shift+F3 work from
 // anywhere on the page (the reader handles those).
-const SearchFindBar = forwardRef(function SearchFindBar(
-  { query, index, total, announce, onNext, onPrev, onDone, onEdit, fmtNum },
-  ref,
-) {
+export default function SearchFindBar({ ref, query, index, total, announce, onNext, onPrev, onDone, onEdit }) {
   const { t } = useTranslation();
 
   const onKeyDown = (e) => {
@@ -68,7 +64,7 @@ const SearchFindBar = forwardRef(function SearchFindBar(
         <div className="flex items-center shrink-0" dir="ltr">
           <IconButton data-testid="search-next" icon={FiChevronLeft} label={t('library.search.bar.next')} placement="bottom" onClick={onNext} disabled={total < 2} />
           <span className="min-w-14 text-center text-sm font-medium tabular-nums text-ink" data-testid="search-position">
-            {t('library.search.bar.position', { i: fmtNum(index + 1), n: fmtNum(total) })}
+            {t('library.search.bar.position', { i: index + 1, n: total })}
           </span>
           <IconButton data-testid="search-prev" icon={FiChevronRight} label={t('library.search.bar.prev')} placement="bottom" onClick={onPrev} disabled={total < 2} />
         </div>
@@ -78,6 +74,4 @@ const SearchFindBar = forwardRef(function SearchFindBar(
       <span className="sr-only" aria-live="polite">{announce}</span>
     </div>
   );
-});
-
-export default SearchFindBar;
+}

@@ -3,7 +3,7 @@ import { recordRecentPage } from '../services/recentPages';
 import { listen } from '../utils/listen';
 
 // How long a page has to stay in front of the reader to count as read.
-export const DWELL_MS = 8000;
+const DWELL_MS = 8000;
 // A burst of clicks on one page writes the list once, not once per click.
 const INTERACTION_REFRESH_MS = 15000;
 

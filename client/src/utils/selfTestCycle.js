@@ -8,8 +8,10 @@
 // `concealed` is the pressed WORD's own state, not the verse's: after a drag-reveal
 // stopped mid-verse the verse is partly shown, and a press on a still-hidden word
 // of it has to reveal before anything else.
-export const hideModeStep = ({ concealed, selected }) =>
-  concealed ? 'reveal' : selected ? 'hide' : 'select';
+export const hideModeStep = ({ concealed, selected }) => {
+  if (concealed) return 'reveal';
+  return selected ? 'hide' : 'select';
+};
 
 // A press counts as SECONDARY — the one that reaches through the ink while annotating —
 // when it is the right button, or a primary-button mouse press with Ctrl held:

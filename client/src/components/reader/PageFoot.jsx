@@ -7,7 +7,6 @@ import { useFmtNum } from '../../hooks/useFmtNum';
 // under.
 function FootButton({ icon, className = '', iconClassName = '', page, children, ...rest }) {
   const { t } = useTranslation();
-  const fmtNum = useFmtNum();
   const Icon = icon;
   return (
     <button
@@ -17,7 +16,7 @@ function FootButton({ icon, className = '', iconClassName = '', page, children, 
     >
       <Icon className={`w-4 h-4 shrink-0 ${iconClassName}`} aria-hidden="true" />
       {children}
-      {page && <> <span className="sr-only">{t('library.pageInfoLabel', { n: fmtNum(page) })}</span></>}
+      {page && <> <span className="sr-only">{t('library.pageInfoLabel', { n: page })}</span></>}
     </button>
   );
 }
@@ -26,7 +25,6 @@ function FootButton({ icon, className = '', iconClassName = '', page, children, 
 // (useMemorizedPages).
 function MemorizedButton({ page }) {
   const { t } = useTranslation();
-  const fmtNum = useFmtNum();
   const { memorized } = useReaderContext();
   if (memorized.load === 'error') {
     return (
@@ -40,7 +38,7 @@ function MemorizedButton({ page }) {
   const share = isDone ? memorized.partial.get(page) : undefined;
   const isWhole = isDone && share === undefined;
   const state = () => {
-    if (share !== undefined) return t('library.foot.partly', { pct: fmtNum(Math.round(share * 100)) });
+    if (share !== undefined) return t('library.foot.partly', { pct: Math.round(share * 100) });
     return t(isWhole ? 'library.foot.done' : 'library.foot.mark');
   };
   return (

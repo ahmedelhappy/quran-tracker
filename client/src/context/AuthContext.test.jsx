@@ -20,7 +20,7 @@ const Probe = () => {
   const { user, loading, login } = useAuth();
   return (
     <>
-      <p data-testid="state">{loading ? 'waiting' : user ? user.name : 'nobody'}</p>
+      <p data-testid="state">{loading ? 'waiting' : user?.name ?? 'nobody'}</p>
       <button type="button" onClick={() => login('a@b.c', 'pw')}>log in</button>
     </>
   );

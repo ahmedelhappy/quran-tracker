@@ -125,7 +125,7 @@ export const formatDuration = (ms, { roundUp = false } = {}) => {
 
 // The wall-clock time in the reader's language and their 12/24-hour choice.
 // Arabic gets Arabic-Indic digits (intlLocale asks for `nu-arab`) and ص / م.
-export const formatClock = (now, { isArabic = false, hour24 = false, seconds = true } = {}) =>
+const formatClock = (now, { isArabic = false, hour24 = false, seconds = true } = {}) =>
   new Date(now).toLocaleTimeString(intlLocale(isArabic), {
     hour: hour24 ? '2-digit' : 'numeric',
     minute: '2-digit',

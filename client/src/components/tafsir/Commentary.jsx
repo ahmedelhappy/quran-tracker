@@ -1,6 +1,5 @@
 import { useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useFmtNum } from '../../hooks/useFmtNum';
 import { useLoad } from '../../hooks/useLoad';
 import { fetchTafsir, findTafsirRun } from '../../services/tafsir';
 import ErrorNotice from '../ErrorNotice';
@@ -16,13 +15,12 @@ export const CommentarySkeleton = () => (
 // never costs the reader any waiting.
 function PassageNote({ edition, verse, text }) {
   const { t, i18n } = useTranslation();
-  const fmtNum = useFmtNum();
   const read = useCallback(() => findTafsirRun(edition, verse, text), [edition, verse, text]);
   const { data: run } = useLoad(read, 'how far a tafsir reaches');
   if (!run || run.from === run.to) return null;
   return (
     <p data-testid="tafsir-run" dir={i18n.dir()} className="rounded-xl bg-subtle px-3.5 py-2.5 text-caption text-ink-2">
-      {t('library.tafsirCovers', { from: fmtNum(run.from), to: fmtNum(run.to) })}
+      {t('library.tafsirCovers', { from: run.from, to: run.to })}
     </p>
   );
 }

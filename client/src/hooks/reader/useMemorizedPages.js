@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { TOTAL_PAGES } from '../../data/quran';
 import { progressAPI } from '../../services/api';
-import { useFmtNum } from '../useFmtNum';
 import { useStateFor } from '../useStateFor';
 import { useToast } from '../useToast';
 
@@ -35,7 +34,6 @@ const firstNotIn = (pages) => {
 // (H-02). Until it is 'ready' the ticks are off and say why; 'error' offers a retry.
 export function useMemorizedPages({ signedIn, authLoading, landOn, onUse }) {
   const { t } = useTranslation();
-  const fmtNum = useFmtNum();
   const { showToast } = useToast();
   const [progress, setProgress] = useStateFor(signedIn, NOTHING); // signing out in another tab ends it
   const [saving, setSaving] = useState(false);
@@ -103,7 +101,7 @@ export function useMemorizedPages({ signedIn, authLoading, landOn, onUse }) {
     setProgress((prev) => ({ ...prev, pages: new Set(prev.pages).add(page) }));
     try {
       await progressAPI.changeMemorized({ add: [page] });
-      showToast(t('library.markedToast', { n: fmtNum(page) }), 'success');
+      showToast(t('library.markedToast', { n: page }), 'success');
     } catch {
       setProgress((prev) => withPage(prev, page, false));
       showToast(t('common.error'), 'error');
@@ -117,14 +115,14 @@ export function useMemorizedPages({ signedIn, authLoading, landOn, onUse }) {
     if (progress.pages.has(page) && !isPartial(page)) {
       // Only this page: replacing the whole set refused the untick whenever this view was old.
       change(page, false, () => progressAPI.changeMemorized({ remove: [page] }), [
-        t('library.unmarkedToast', { n: fmtNum(page) }), 'success',
+        t('library.unmarkedToast', { n: page }), 'success',
         { action: { label: t('library.history.undo'), onClick: () => restore(page) } },
       ]);
     } else {
       // wholePage: this button means the whole page, even when a half-page plan serves half of it
       // today.
       change(page, true, () => progressAPI.markComplete({ pageNumber: page, type: 'new', wholePage: true }), [
-        t('library.markedToast', { n: fmtNum(page) }), 'success',
+        t('library.markedToast', { n: page }), 'success',
       ]);
     }
   };
