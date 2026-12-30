@@ -1,4 +1,4 @@
-import { startTour } from './tour';
+import { startTour } from './startTour';
 
 // The first look at the Dashboard: what today asks for, how to tick it off, and
 // where the plan is changed. Four stops, a sentence each. A stop that is not on

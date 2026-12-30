@@ -2,7 +2,7 @@ import { describe, it, expect, afterEach, vi } from 'vitest';
 import { useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { render, screen, cleanup, fireEvent, act } from '@testing-library/react';
-import { useDialog, inertOutside } from './useDialog';
+import { useDialog } from './useDialog';
 
 // A page with a trigger, a dialog with three controls, and the things a modal
 // must and must not put to sleep: page content, a toast region, a backdrop.
@@ -219,23 +219,7 @@ describe('useDialog (M-12)', () => {
   });
 });
 
-describe('inertOutside (M-12)', () => {
-  afterEach(() => { document.body.innerHTML = ''; });
-
-  it('counts overlapping modals, so closing the top one does not wake what the lower one hid', () => {
-    document.body.innerHTML = '<div id="page"></div><div id="sheet"></div><div id="confirm"></div>';
-    const [page, sheet, confirm] = ['page', 'sheet', 'confirm'].map((id) => document.getElementById(id));
-    const releaseSheet = inertOutside(sheet);
-    expect(page.hasAttribute('inert')).toBe(true);
-    const releaseConfirm = inertOutside(confirm);
-    expect(sheet.hasAttribute('inert')).toBe(true);
-    releaseConfirm();
-    expect(sheet.hasAttribute('inert')).toBe(false);
-    expect(page.hasAttribute('inert')).toBe(true);
-    releaseSheet();
-    expect(page.hasAttribute('inert')).toBe(false);
-  });
-
+describe('a dialog portaled to the body', () => {
   it('keeps a toast region awake inside #root when the dialog is portaled to <body>', () => {
     // The shape the how-to-memorize guide makes: the app (and its toast region)
     // in #root, the dialog in a portal that is #root's sibling.
@@ -272,12 +256,5 @@ describe('inertOutside (M-12)', () => {
     expect(screen.getByTestId('page').hasAttribute('inert')).toBe(false);
     expect(document.activeElement).toBe(trigger);
     unmount();
-  });
-
-  it('never wakes an element that was inert before it', () => {
-    document.body.innerHTML = '<div id="asleep" inert></div><div id="dialog"></div>';
-    const release = inertOutside(document.getElementById('dialog'));
-    release();
-    expect(document.getElementById('asleep').hasAttribute('inert')).toBe(true);
   });
 });

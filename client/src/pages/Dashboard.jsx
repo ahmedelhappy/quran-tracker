@@ -4,7 +4,7 @@ import { DailyVerse, DayNews, StreakPill } from '../components/dashboard/DayNote
 import ExtraCard from '../components/dashboard/ExtraCard';
 import PlanSection from '../components/dashboard/PlanSection';
 import ProgressCard from '../components/dashboard/ProgressCard';
-import { startDashboardTour } from '../components/dashboardTour';
+import { startDashboardTour } from '../services/tour/dashboardTour';
 import HowToMemorizeModal from '../components/HowToMemorizeModal';
 import TimeTool from '../components/timer/TimeTool';
 import { TimerSummary } from '../components/timer/TimerSummary';

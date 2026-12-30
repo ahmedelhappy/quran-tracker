@@ -1,4 +1,4 @@
-import { startTour } from './tour';
+import { startTour } from './startTour';
 
 // The first look at the reader, four short stops: finding a page, what a verse can
 // do, marking the page as known, and where the rest is (the recitation's bar on a

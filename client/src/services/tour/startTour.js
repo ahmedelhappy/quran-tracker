@@ -14,7 +14,7 @@ import { rememberTourTarget, tidyTourTarget, releaseTourTarget, tidyTourPopover 
 // a wide screen has. Such steps are skipped, so a tour never spotlights an empty
 // rectangle.
 const isVisible = (el) => !!el && el.getClientRects().length > 0;
-export const hasTarget = (sel) => isVisible(document.querySelector(sel));
+const hasTarget = (sel) => isVisible(document.querySelector(sel));
 
 // Keep the highlighted target centered in the viewport so driver measures the popover
 // against on-screen geometry — no manual scrolling needed. Two parts:

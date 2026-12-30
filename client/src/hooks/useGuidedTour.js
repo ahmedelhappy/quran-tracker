@@ -10,7 +10,7 @@ const SETTLE_MS = 350; // for the layout to come to rest before anything is spot
 //
 //   ready      what the tour points at is on screen
 //   seenKey    where "it was seen" is remembered
-//   start({ t, onDone })   starts it, and answers driver.js's instance (components/tour.js)
+//   start({ t, onDone })   starts it, and answers driver.js's instance (services/tour/startTour.js)
 //   onBefore() puts on screen what a stop needs
 // Answers whether it is running, and `owns()`, the same for code that runs outside of drawing.
 export function useGuidedTour({ ready, seenKey, start, onBefore }) {

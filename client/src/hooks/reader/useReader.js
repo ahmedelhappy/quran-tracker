@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { startLibraryTour } from '../../components/libraryTour';
+import { startLibraryTour } from '../../services/tour/libraryTour';
 import { ordOfKey } from '../../utils/verseIndex';
 import { useAuth } from '../useAuth';
 import { useBookmarks } from '../bookmarks/useBookmarks';
