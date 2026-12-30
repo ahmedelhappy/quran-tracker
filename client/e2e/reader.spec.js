@@ -1,15 +1,9 @@
 // The reader itself: its one bar at the bottom, and what a phone and a computer each
-// do with it. (Highlights and notes: library-annotations.spec.js; the keyboard:
-// keyboard.spec.js.)
-import { test, expect, createAccount, signIn } from './support/test.js';
-
-const verse = (page, key) => page.locator(`[data-verse-key="${key}"][data-word-position="1"]`);
-const isPhone = (testInfo) => testInfo.project.name === 'mobile';
-const openReader = async (page, request, label, onboard = { dailyNewPages: 1 }) => {
-  await signIn(page, await createAccount(request, { label, onboard }));
-  await page.goto('/library?page=50');
-  await expect(verse(page, '3:2')).toBeVisible();
-};
+// do with it. (Highlights, notes and ink: library-annotations.spec.js; the keyboard:
+// keyboard.spec.js; listening, searching, the tafsir and testing yourself have files of
+// their own.)
+import { test, expect } from './support/test.js';
+import { isPhone, openReader, verse } from './support/reader.js';
 
 test('on a phone the page comes first, and finding a page and the tools are sheets', async ({ page, request }, testInfo) => {
   test.skip(!isPhone(testInfo), 'a computer has the panel beside the page');
@@ -145,4 +139,43 @@ test('drawing that was switched off stays off when a slow save comes in', async 
   await saved;
   await page.waitForTimeout(300);
   await expect(drawing).toHaveCount(0);
+});
+
+test('the page is zoomed around the pointer, stays so over a turn, and is fitted again', async ({ page, request }, testInfo) => {
+  test.skip(isPhone(testInfo), 'a pinch is the phone\'s own');
+  await openReader(page, request, 'reader-zoom');
+  const canvas = page.locator('.mushaf-canvas');
+  const widthOf = async () => (await canvas.boundingBox()).width;
+  const fitted = await widthOf();
+
+  const { x, y, width, height } = await canvas.boundingBox();
+  await page.mouse.move(x + width / 2, y + height / 2);
+  await page.keyboard.down('Control');
+  await page.mouse.wheel(0, -240);
+  await page.keyboard.up('Control');
+  await expect.poll(widthOf).toBeGreaterThan(fitted * 1.1);
+  const zoomed = await widthOf();
+
+  await page.keyboard.press('PageDown');
+  await expect(verse(page, '3:10')).toBeAttached();
+  expect(await widthOf()).toBeCloseTo(zoomed, 0);
+  await page.getByTestId('zoom-toggle').click();
+  await page.getByRole('button', { name: 'Fit the page' }).click();
+  await expect.poll(widthOf).toBeCloseTo(fitted, 0);
+});
+
+test('two pages are read side by side, and turned together', async ({ page, request }, testInfo) => {
+  test.skip(isPhone(testInfo), 'there is no room for two');
+  await openReader(page, request, 'reader-spread');
+  await page.locator('aside').getByRole('button', { name: '2 pages' }).click();
+  // 49 and 50 are one spread, the odd page on the right.
+  await expect(verse(page, '2:283')).toBeVisible();
+  const [right, left] = [await verse(page, '2:283').boundingBox(), await verse(page, '3:2').boundingBox()];
+  expect(right.x).toBeGreaterThan(left.x);
+  await page.keyboard.press('ArrowLeft');
+  await expect(page).toHaveURL(/page=51/);
+  await page.keyboard.press('ArrowRight');
+  await expect(page).toHaveURL(/page=49/);
+  await page.locator('aside').getByRole('button', { name: '1 page' }).click();
+  await expect(verse(page, '3:2')).toHaveCount(0);
 });

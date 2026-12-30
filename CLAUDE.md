@@ -73,7 +73,7 @@ npm test          # Vitest + React Testing Library (jsdom)
 npm run test:e2e  # Playwright: builds the client, starts the real API on an in-memory MongoDB, runs e2e/
 npm run preview   # serve the production build
 ```
-`npx playwright install chromium webkit` once before the e2e flows. They run on three projects (Chromium, WebKit, a Pixel 7 phone); `e2e/support/` holds the stack (`api-server.cjs`, `web-server.js`) and the shared fixtures (`test.js`).
+`npx playwright install chromium webkit` once before the e2e flows. They run on three projects (Chromium, WebKit, a Pixel 7 phone); `e2e/support/` holds the stack (`api-server.cjs`, `web-server.js`), the shared fixtures (`test.js`) and what the reader's flows share (`reader.js`: a page to open, a verse to press, a silent recitation). Nothing outside the app can be reached from a flow; one that needs an outside answer gives it itself.
 
 ## Environment
 
