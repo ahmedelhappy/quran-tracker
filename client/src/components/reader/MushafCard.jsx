@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FiAlertCircle } from 'react-icons/fi';
 import { juzOfPage } from '../../data/juzRanges';
@@ -7,9 +7,10 @@ import { useReaderContext } from '../../hooks/reader/readerContext';
 import { mushafFontFamily } from '../../services/mushaf/pageFonts';
 import { peekMushafPage } from '../../services/mushaf/pages';
 import { pageMarks } from '../../utils/pageMarks';
-import MushafDrawLayer from '../MushafDrawLayer';
-import MushafMarks from '../MushafMarks';
-import MushafPage from '../MushafPage';
+import InkCanvas from '../mushaf/InkCanvas';
+import MushafMarks from '../mushaf/MushafMarks';
+import MushafPage from '../mushaf/MushafPage';
+import TextNotes from '../mushaf/TextNotes';
 import Flip from './Flip';
 import { PageFoot, PageHead } from './PageFurniture';
 
@@ -62,7 +63,7 @@ export default function MushafCard({ pageData }) {
               {/* Beside the text, not in it: its grid clips what overflows, and ink reaches into the
                   margins. */}
               <PageInk page={page} marks={own} />
-              <MushafMarks pageData={pageData} outerEdge={page % 2 === 0 ? 'left' : 'right'} prevLastRub={lastQuarterBefore(page)} />
+              <MushafMarks pageData={pageData} outerEdge={page % 2 === 0 ? 'left' : 'right'} rubBefore={lastQuarterBefore(page)} />
             </div>
           </div>
         </div>
@@ -140,25 +141,23 @@ function PageText({ pageData, marks }) {
       <MushafPage
         pageData={pageData}
         fontFamily={mushafFontFamily(page)}
-        selectedVerseKey={selection.verseKey}
-        playingVerseKey={recitation.recitedKey}
-        concealMode={selfTest.concealing}
-        isConcealed={selfTest.isConcealed}
-        onSelectVerse={picking.tap}
-        onRevealVerse={selfTest.revealVerse}
-        onRevealThrough={selfTest.revealThrough}
-        onHideVerse={selfTest.hideVerse}
-        highlightFor={colorOf}
-        noteVerses={noteVerses}
-        hardVerses={hardVerses}
-        onOpenNote={marking.on || !marks ? null : (verseKey) => note.open(page, verseKey)}
-        noteIndicatorLabel={t('library.annotations.noteIndicator')}
-        inRange={picked.isInBand}
-        verseLabel={names.spoken}
-        onVerseContextMenu={marking.on ? null : picking.showActions}
-        onVerseActionsKey={marking.on ? null : picking.showActionsFromKey}
-        verseActionsHint={t('library.verseActionsKeyHint')}
-        searchHitFor={search.hitFor}
+        selfTest={selfTest}
+        reading={{
+          selectedKey: selection.verseKey,
+          playingKey: recitation.recitedKey,
+          isInBand: picked.isInBand,
+          hitOf: search.hitFor,
+          nameOf: names.spoken,
+          onSelect: picking.tap,
+          onMenu: marking.on ? null : picking.showActions,
+          onActionsKey: marking.on ? null : picking.showActionsFromKey,
+          actionsHint: t('library.verseActionsKeyHint'),
+        }}
+        marks={{
+          colorOf, noteVerses, hardVerses,
+          noteLabel: t('library.annotations.noteIndicator'),
+          onOpenNote: marking.on || !marks ? null : (verseKey) => note.open(page, verseKey),
+        }}
       />
     </Flip>
   );
@@ -166,24 +165,35 @@ function PageText({ pageData, marks }) {
 
 // While drawing, every page on screen shows its working copy; otherwise the drawing as it is saved.
 function PageInk({ page, marks }) {
-  const { t } = useTranslation();
   const { marksVisible, drawing, picking, labels } = useReaderContext();
+  const { tool, color, width, isOn, strokes, takesInk, draw } = drawing;
+  const [editing, setEditing] = useState(null); // the text note being written
+  const isActive = isOn && takesInk(page);
+  if (!marksVisible && !isActive) return null;
   return (
-    <MushafDrawLayer
-      strokes={(drawing.isOn && drawing.strokes[page]) || marks.ink}
-      active={drawing.isOn && drawing.takesInk(page)}
-      visible={marksVisible}
-      tool={drawing.tool}
-      color={drawing.color}
-      width={drawing.width}
-      onStrokesChange={(strokes) => drawing.draw(page, strokes)}
-      textNotes={marks.texts}
-      onCreateText={(...label) => labels.create(page, ...label)}
-      onUpdateText={(id, patch) => labels.update(page, id, patch)}
-      onDeleteText={(id) => labels.remove(page, id)}
-      onReadText={labels.read}
-      placeholder={t('library.draw.textPlaceholder')}
-      onSecondaryPress={picking.secondary}
-    />
+    <>
+      <InkCanvas
+        strokes={(isOn && strokes[page]) || marks.ink}
+        isActive={isActive}
+        tool={tool}
+        color={color}
+        width={width}
+        onChange={(next) => draw(page, next)}
+        onPlaceText={(x, y) => setEditing({ x, y })}
+        onSecondaryPress={picking.secondary}
+      />
+      <TextNotes
+        notes={marks.texts}
+        isActive={isActive}
+        color={color}
+        editing={editing}
+        setEditing={setEditing}
+        onCreate={(...note) => labels.create(page, ...note)}
+        onUpdate={(id, changes) => labels.update(page, id, changes)}
+        onDelete={(id) => labels.remove(page, id)}
+        onRead={labels.read}
+        onSecondaryPress={picking.secondary}
+      />
+    </>
   );
 }

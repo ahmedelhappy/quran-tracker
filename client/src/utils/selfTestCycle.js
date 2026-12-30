@@ -1,8 +1,8 @@
 // The hide-all self-test's per-verse cycle, in one place.
 //
 // Pressing a verse walks it through three steps: reveal → select → hide (+ deselect).
-// A plain click runs it from MushafPage; while annotating, the ink layer covers the
-// words and a RIGHT-click runs it instead (see MushafDrawLayer's secondary press).
+// A plain click runs it (hooks/mushaf/useWordPresses.js); while drawing, the ink covers the
+// words and a RIGHT-click runs it instead (InkCanvas's secondary press).
 // Both ask this function which step is next, so there is only ever one ladder.
 //
 // `concealed` is the pressed WORD's own state, not the verse's: after a drag-reveal

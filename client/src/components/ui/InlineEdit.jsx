@@ -1,11 +1,13 @@
 import { useEffect, useRef } from 'react';
 
 // A text edited where it stands: Enter saves, Escape cancels, leaving the field saves. It opens with
-// the focus, all of the text selected.
+// the focus and, unless `selectsAll` is off, all of the text selected.
 //   onDone(text | null, byKeyboard)   once; null: cancelled. Finished from the keyboard, the focus has
 //                                     nowhere to go and is the caller's to place.
-export default function InlineEdit({ text, onDone, ...rest }) {
-  const ref = useRef(null);
+//   ref                               the field, for a button beside it that saves by blurring it
+export default function InlineEdit({ text = '', selectsAll = true, onDone, ref: givenRef, ...rest }) {
+  const ownRef = useRef(null);
+  const ref = givenRef ?? ownRef;
   const isFinished = useRef(false);
   const finish = (result, byKeyboard) => {
     if (isFinished.current) return; // Enter also takes the field away, which blurs it
@@ -14,8 +16,8 @@ export default function InlineEdit({ text, onDone, ...rest }) {
   };
   useEffect(() => {
     ref.current?.focus();
-    ref.current?.select();
-  }, []);
+    if (selectsAll) ref.current?.select();
+  }, [ref, selectsAll]);
   return (
     <input
       ref={ref}

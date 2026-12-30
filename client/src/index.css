@@ -274,7 +274,7 @@ html[lang='ar'] { --tracking-tight: 0em; }
    container-query transform. Text + frame scale as one rigid block, so a line
    can never overflow the frame at any viewport width — the printed-mushaf model.
    The internal width is sized to the widest *normal* line in the book (~16× the
-   font); the single rare wider line (p443) is shrunk to fit by MushafPage. */
+   font); the single rare wider line (p443) is shrunk to fit by useFittedLines. */
 /* Reserves a proportional margin gutter around the canvas for the printed
    mushaf's outer ornaments (see MushafMarks). A PERCENTAGE (not a flat px
    value) so the reserved space scales with the card exactly like the canvas
@@ -541,7 +541,7 @@ html[lang='ar'] { --tracking-tight: 0em; }
 
 /* Verse-level states are FLAT TINTS spanning the whole verse — one band, not a
    ring around every word (which read as a row of separate rectangles). Words in a
-   run square off their shared edges and MushafPage rounds only the run's two ends,
+   run square off their shared edges and MushafLine rounds only the run's two ends,
    so a verse that wraps is capped correctly on each line.
    SELECTED is the deep brand green and carries the most weight: it is the one the
    reader put there, and the actions and the tafsir hang off it. PLAYING is a pale
@@ -877,7 +877,7 @@ html[lang='ar'] { --tracking-tight: 0em; }
 }
 
 /* Blur (not hide) a concealed word during self-test so its shape stays a cue.
-   Which words are concealed is computed per-word in MushafPage (the hovered
+   Which words are concealed is computed per-word in useWordPresses (the hovered
    5-word WINDOW peeks in 'hide' mode / blurs in 'cover' mode); the smooth
    transition makes the window glide as the cursor slides along the line. */
 .mushaf-concealed {

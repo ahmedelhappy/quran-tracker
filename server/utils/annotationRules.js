@@ -24,7 +24,7 @@ const MAX_DRAWING_BYTES = 64 * 1024;
 // Drawings and free text are placed in the page's own fixed space, the one its 15 lines are
 // laid out in, never in screen pixels. The space reaches past the 524×800 text box into the
 // margins, so people can write beside the text. The margins are those of the client's overlay
-// (MushafDrawLayer): keep the two in step.
+// (client/src/utils/inkShapes.js): keep the two in step.
 const TEXT_BOX = { width: 524, height: 800 };
 const MARGIN = { x: 52, y: 34 };
 

@@ -1,7 +1,7 @@
 // A page's drawing as a list of strokes: comparing two of them, and merging two edits.
 
 // Strokes have no ids, so one is known by its content. Coordinates are rounded to 0.1 on both
-// sides (MushafDrawLayer and the server), so the same stroke compares equal.
+// sides (inkShapes.js and the server), so the same stroke compares equal.
 const strokeKey = (s) => JSON.stringify([s.tool, s.color, s.width, s.points]);
 
 // Whether two drawings hold the same strokes, in any order.
