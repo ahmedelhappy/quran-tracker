@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import ErrorBoundary from '../components/ErrorBoundary';
 import { RegionFallback } from '../components/ErrorNotice';
-import Navbar from '../components/Navbar';
+import Navbar from '../components/navbar/Navbar';
 import DrawMenu from '../components/reader/DrawMenu';
 import NoteSheet from '../components/reader/NoteSheet';
 import PageStage from '../components/reader/PageStage';

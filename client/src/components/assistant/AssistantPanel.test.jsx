@@ -4,11 +4,11 @@ import { MemoryRouter } from 'react-router-dom';
 
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key) => key }) }));
 const sendMessage = vi.fn();
-vi.mock('../services/api', () => ({ chatAPI: { sendMessage: (...args) => sendMessage(...args) } }));
+vi.mock('../../services/api', () => ({ chatAPI: { sendMessage: (...args) => sendMessage(...args) } }));
 
-const { default: Chatbot } = await import('./Chatbot');
-const { AssistantProvider } = await import('../context/AssistantContext');
-const { useAssistant } = await import('../hooks/useAssistant');
+const { default: AssistantPanel } = await import('./AssistantPanel');
+const { AssistantProvider } = await import('../../context/AssistantContext');
+const { useAssistant } = await import('../../hooks/useAssistant');
 
 // Stands in for the header, where the assistant's button is (Navbar).
 const HeaderButton = () => {
@@ -16,7 +16,7 @@ const HeaderButton = () => {
   return <button ref={buttonRef} onClick={() => setOpen(!open)}>open the assistant</button>;
 };
 const renderAssistant = () => render(
-  <MemoryRouter><AssistantProvider><HeaderButton /><Chatbot /></AssistantProvider></MemoryRouter>
+  <MemoryRouter><AssistantProvider><HeaderButton /><AssistantPanel /></AssistantProvider></MemoryRouter>
 );
 
 const openAndAsk = () => {
@@ -26,7 +26,7 @@ const openAndAsk = () => {
   fireEvent.click(screen.getByRole('button', { name: 'chatbot.send' }));
 };
 
-describe('Chatbot retry (M-14)', () => {
+describe('asking the assistant again (M-14)', () => {
   beforeEach(() => {
     cleanup();
     sendMessage.mockReset();
@@ -59,7 +59,7 @@ describe('Chatbot retry (M-14)', () => {
   });
 });
 
-describe('Chatbot keyboard and screen reader (M-12)', () => {
+describe('the assistant with a keyboard and a screen reader (M-12)', () => {
   beforeEach(() => {
     cleanup();
     sendMessage.mockReset();

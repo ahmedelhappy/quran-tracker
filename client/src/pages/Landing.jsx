@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { FiBookOpen, FiEdit3, FiHeadphones } from 'react-icons/fi';
-import Navbar from '../components/Navbar';
+import Navbar from '../components/navbar/Navbar';
 import Footer from '../components/Footer';
 import Button from '../components/ui/Button';
 import Disclosure from '../components/ui/Disclosure';

@@ -2,9 +2,9 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, cleanup } from '@testing-library/react';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import ProtectedRoute from './ProtectedRoute';
-import { useAuth } from '../hooks/useAuth';
+import { useAuth } from '../../hooks/useAuth';
 
-vi.mock('../hooks/useAuth', () => ({ useAuth: vi.fn() }));
+vi.mock('../../hooks/useAuth', () => ({ useAuth: vi.fn() }));
 // Translation keys stand in for the text, so the test needs no locale files.
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key) => key }) }));
 
