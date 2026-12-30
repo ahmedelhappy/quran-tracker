@@ -1,4 +1,5 @@
 import { useId, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { FiAlertTriangle } from 'react-icons/fi';
 import { useDialog } from '../hooks/useDialog';
@@ -15,6 +16,9 @@ import { buttonCls } from './ui/styles';
 // inert, and focus goes back to whatever had it before. Keys never leak out to
 // page-level shortcuts — the Library turns pages on the arrow keys, which must
 // not fire behind a dialog.
+//
+// It is drawn in <body>, like Modal. Asked over a phone's sheet, it belongs to a page
+// that is asleep under that sheet (inert): drawn there, it could be seen and not answered.
 const ConfirmModal = ({ isOpen, onClose, onConfirm, title, message, confirmText, isDanger = false, icon }) => {
   const { t } = useTranslation();
   const messageId = useId();
@@ -25,7 +29,7 @@ const ConfirmModal = ({ isOpen, onClose, onConfirm, title, message, confirmText,
 
   const Icon = icon ?? (isDanger ? FiAlertTriangle : null);
 
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
       <div data-dialog-keep className="absolute inset-0 bg-black/50" onClick={onClose} />
       <div
@@ -51,7 +55,8 @@ const ConfirmModal = ({ isOpen, onClose, onConfirm, title, message, confirmText,
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 };
 
