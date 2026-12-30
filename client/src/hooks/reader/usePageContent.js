@@ -17,30 +17,24 @@ const loadPage = async (page) => {
 // state, no await, no extra commit. Only otherwise are they fetched, with the old page left on
 // screen meanwhile.
 export function usePageContent({ visiblePages, ready }) {
-  const [pages, setPages] = useState([]);
   const [retries, setRetries] = useState(0);
   const wanted = `${visiblePages.join(',')}|${retries}`;
-  const [arrived, setArrived] = useState(null);
+  // The pages, with what they are the answer to.
+  const [arrived, setArrived] = useState({ to: null, pages: [] });
   const [failed, setFailed] = useState(null);
-  if (ready && arrived !== wanted) {
+  const { pages } = arrived;
+  const hasArrived = arrived.to === wanted;
+  if (ready && !hasArrived) {
     const inMemory = takeReadyPages(visiblePages);
-    if (inMemory) {
-      setArrived(wanted);
-      setPages(inMemory);
-    }
+    if (inMemory) setArrived({ to: wanted, pages: inMemory });
   }
-  const hasArrived = arrived === wanted;
   const hasFailed = !hasArrived && failed === wanted;
 
   useEffect(() => {
     if (!ready || hasArrived) return;
     let cancelled = false;
     Promise.all(visiblePages.map(loadPage)).then(
-      (datas) => {
-        if (cancelled) return;
-        setPages(datas);
-        setArrived(wanted);
-      },
+      (datas) => { if (!cancelled) setArrived({ to: wanted, pages: datas }); },
       (error) => {
         reportLoadFailure(error, `mushaf pages ${visiblePages.join(', ')}`);
         if (!cancelled) setFailed(wanted);
@@ -79,6 +73,7 @@ export function usePageContent({ visiblePages, ready }) {
   return {
     pages, verses, pageOrders,
     hasArrived, hasFailed, loading: !hasArrived && !hasFailed,
+    isReady: hasArrived && verses.length > 0, // something to recite
     retry: useCallback(() => setRetries((n) => n + 1), []),
   };
 }

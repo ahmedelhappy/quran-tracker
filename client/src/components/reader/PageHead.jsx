@@ -47,7 +47,7 @@ function Tools({ page }) {
 
 // What a printed mushaf has above its text: the surah, and the Juz in the corner. On a computer the page's own
 // tools are on the Juz's inner side; a phone has them in its Tools sheet.
-export default function PageHead({ page, verses }) {
+export default function PageHead({ page }) {
   const { t } = useTranslation();
   const fmtNum = useFmtNum();
   const { signedIn, names, layout, bookmarks } = useReaderContext();
@@ -56,7 +56,7 @@ export default function PageHead({ page, verses }) {
     <div className="flex items-center justify-between gap-2 min-h-8 mb-1 px-2 text-caption font-medium text-review-ink select-none" dir="rtl">
       <span className="min-w-0 flex items-center gap-1.5">
         {bookmarks.pages.has(page) && <FiBookmark className="w-3.5 h-3.5 shrink-0 text-brand-ink fill-current" role="img" aria-label={t('library.bookmarks.marked')} />}
-        <span className="truncate">{names.surahsOf(verses)}</span>
+        <span className="truncate">{names.surahsOfPage(page)}</span>
       </span>
       <span className="shrink-0 flex items-center gap-1">
         {hasTools && <Tools page={page} />}

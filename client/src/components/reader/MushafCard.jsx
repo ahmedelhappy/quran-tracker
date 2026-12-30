@@ -19,7 +19,7 @@ const NO_MARKS = pageMarks([]);
 // text and the page's number below it, like the print.
 export default function MushafCard({ pageData }) {
   const { nav, annotations, marksVisible, drawing, markedPages } = useReaderContext();
-  const { page, verses } = pageData;
+  const { page } = pageData;
   const list = annotations.of(page);
   const own = useMemo(() => pageMarks(list), [list]);
   return (
@@ -30,7 +30,7 @@ export default function MushafCard({ pageData }) {
     >
       <div className="relative flex flex-col px-2 pt-1.5 pb-1 sm:px-4 sm:pt-2 sm:pb-1.5">
         <MarksNotice page={page} />
-        <PageHead page={page} verses={verses} />
+        <PageHead page={page} />
         {/* The page is a fixed size, scaled to fit the column. The turn happens INSIDE the frame, so
             the frame never moves. `.mushaf-canvas-frame` keeps a gutter around the canvas for the
             margin marks, which hang past the frame's border (MushafMarks, index.css). */}

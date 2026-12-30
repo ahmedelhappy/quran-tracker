@@ -18,6 +18,7 @@ export function useVerseNames() {
     const verse = ({ surahNumber, ayahNumber }) => line(surah(surahNumber), verseNumber(ayahNumber));
     const ord = (number) => (verseOfOrd(number) ? verse(verseOfOrd(number)) : '');
     const pageNumber = (page) => t('library.pageInfoLabel', { n: fmtNum(page) });
+    // Every surah on a page, in reading order: the short ones near the end share one.
     const surahsOfPage = (page) =>
       line(...SURAH_PAGES.filter((s) => s.start <= page && page <= s.end).map((s) => surah(s.number)));
     return {
@@ -38,8 +39,6 @@ export function useVerseNames() {
           ? `${from}–${fmtNum(b.ayahNumber)}`
           : `${from} – ${surah(b.surahNumber)} ${fmtNum(b.ayahNumber)}`;
       },
-      // Every surah on a page, in reading order: the short ones near the end share one.
-      surahsOf: (verses) => line(...new Set(verses.map((v) => surah(v.surahNumber)))),
       surahsOfPage,
       // An item of the hard list: the page, and the verse or its surahs.
       hardItem: ({ pageNumber: page, verseKey }) => {

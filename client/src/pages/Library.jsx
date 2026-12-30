@@ -3,13 +3,15 @@ import ErrorBoundary from '../components/ErrorBoundary';
 import { RegionFallback } from '../components/ErrorNotice';
 import Navbar from '../components/navbar/Navbar';
 import PickActions from '../components/reader/actions/PickActions';
+import CompactBar from '../components/reader/bar/CompactBar';
+import SelfTestBar from '../components/reader/bar/SelfTestBar';
+import WideBar from '../components/reader/bar/WideBar';
 import DrawMenu from '../components/reader/DrawMenu';
 import NoteSheet from '../components/reader/NoteSheet';
 import PageStage from '../components/reader/PageStage';
 import ReaderPanel from '../components/reader/panel/ReaderPanel';
 import ReaderSheets from '../components/reader/panel/ReaderSheets';
 import ReaderDialogs from '../components/reader/ReaderDialogs';
-import { CompactDock, SelfTestBar, WideDock } from '../components/reader/ReaderDock';
 import { FindBar, SearchBox } from '../components/reader/ReaderSearch';
 import RecitationAudio from '../components/reader/recitation/RecitationAudio';
 import TafsirPanel from '../components/tafsir/TafsirPanel';
@@ -70,7 +72,7 @@ export default function Library() {
             <PageStage />
             {layout.isWide && (
               <div className="sticky bottom-3 z-20 mt-auto pt-3">
-                <ErrorBoundary name="audio player" fallback={barFailed}><WideDock /></ErrorBoundary>
+                <ErrorBoundary name="audio player" fallback={barFailed}><WideBar /></ErrorBoundary>
               </div>
             )}
             {/* Outside the bar's boundary: these hold the playback, and Retry only redraws the
@@ -88,7 +90,7 @@ export default function Library() {
             </ErrorBoundary>
           )}
 
-          {!layout.isWide && <ErrorBoundary name="audio player" fallback={barFailed}><CompactDock /></ErrorBoundary>}
+          {!layout.isWide && <ErrorBoundary name="audio player" fallback={barFailed}><CompactBar /></ErrorBoundary>}
           {picked.menuShown && (
             <PickActions layout="popover" style={{ transform: `translate(${menu.position.x}px, ${menu.position.y}px)` }} />
           )}
