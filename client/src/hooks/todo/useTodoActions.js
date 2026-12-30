@@ -3,7 +3,7 @@ import { moved } from '../../utils/rowDrag';
 import { useFmtNum } from '../useFmtNum';
 import { useToast } from '../useToast';
 
-// What can be done to the list (`store`: services/todoStore.js). The list changes at once; a change
+// What can be done to the list (`store`: services/todo/todoStore.js). The list changes at once; a change
 // that fails is taken back by the store, and said here. Deleting offers Undo.
 export function useTodoActions({ items, store }) {
   const { t } = useTranslation();

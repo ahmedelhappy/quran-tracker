@@ -1,7 +1,7 @@
 import { useState, useEffect, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import { TimerContext } from '../hooks/useTimer';
-import { createTimerStore } from '../services/timerStore';
+import { TimerStore } from '../services/timer/timerStore';
 import { playChime, unlockChime, chimeUnlocked } from '../services/chime';
 import { partSeparator, toArabicDigits } from '../utils/formatNumber';
 import { listen } from '../utils/listen';
@@ -11,15 +11,17 @@ import { liveReadout } from '../utils/timerCore';
 import { setTitlePrefix } from '../utils/documentTitle';
 
 // What a phase end says, aloud and in a notification.
-const phaseMessageKey = (e) => (e.done ? 'timer.ended.done' : e.kind === 'focus' ? 'timer.ended.focus' : 'timer.ended.break');
+const phaseMessageKey = ({ done, kind }) => {
+  if (done) return 'timer.ended.done';
+  return kind === 'focus' ? 'timer.ended.focus' : 'timer.ended.break';
+};
 
-
-// The app-wide timer (see services/timerStore.js). Above the router, so the one
+// The app-wide timer (see services/timer/timerStore.js). Above the router, so the one
 // timer outlives every route change — the Library and the Dashboard show the
 // same run.
 export function TimerProvider({ children }) {
   const { t, i18n } = useTranslation();
-  const [store] = useState(createTimerStore);
+  const [store] = useState(() => new TimerStore());
   const [liveMessage, setLiveMessage] = useState('');
   const isArabic = i18n.language === 'ar';
 

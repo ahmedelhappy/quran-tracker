@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useRef, useSyncExternalStore } fr
 
 // Kept apart from TimerContext.jsx so that file exports only its provider
 // component (see useAuth.js for why). The context holds the one timer store
-// (services/timerStore.js); its value never changes, so reading it re-renders
+// (services/timer/timerStore.js); its value never changes, so reading it re-renders
 // nothing — each hook below subscribes to just the part it needs.
 export const TimerContext = createContext(null);
 

@@ -13,7 +13,7 @@ import TimerOptions from './TimerOptions';
 const MODES = ['stopwatch', 'timer', 'clock'];
 
 // The time tool: a stopwatch, a countdown and a clock over the app's ONE shared timer
-// (services/timerStore.js), so the reader's sidebar and the Dashboard's card are two views of the
+// (services/timer/timerStore.js), so the reader's sidebar and the Dashboard's card are two views of the
 // same run. Minimal by default: mode, readout, start / pause / reset and the countdown's presets,
 // with everything else behind "Options".
 //

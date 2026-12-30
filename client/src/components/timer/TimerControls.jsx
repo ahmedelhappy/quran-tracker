@@ -4,54 +4,45 @@ import { useTimerState, useTimerStore } from '../../hooks/useTimer';
 import { stopwatchStatus } from '../../utils/timerCore';
 import Button from '../ui/Button';
 
-const START_LABELS = { running: 'timer.pause', paused: 'timer.resume', idle: 'timer.start' };
+const START_LABELS = { idle: 'timer.start', running: 'timer.pause', paused: 'timer.resume' };
 
-// One main button; Reset joins it once there is something to reset.
-function StartStop({ status, onStart, onPause, onReset }) {
-  const { t } = useTranslation();
+// Start, pause or go on; and Reset, once there is something to reset.
+const startStop = (status, { start, pause, reset }) => {
   const isRunning = status === 'running';
-  return (
-    <>
-      <Button size="sm" className="flex-1" icon={isRunning ? FiPause : FiPlay} onClick={isRunning ? onPause : onStart}>
-        {t(START_LABELS[status])}
-      </Button>
-      {status !== 'idle' && (
-        <Button size="sm" variant="secondary" className="flex-1" icon={FiRotateCcw} onClick={onReset}>{t('timer.reset')}</Button>
-      )}
-    </>
-  );
-}
+  return {
+    main: { icon: isRunning ? FiPause : FiPlay, labelKey: START_LABELS[status], onPress: isRunning ? pause : start },
+    second: status === 'idle' ? null : { labelKey: 'timer.reset', onPress: reset },
+  };
+};
 
-// The buttons of the stopwatch or of the countdown (`countdown`: its status, utils/timerCore.js).
+const buttonsOf = ({ mode, countdown, stopwatch }, store) => {
+  if (mode === 'stopwatch') {
+    return startStop(stopwatchStatus(stopwatch), {
+      start: () => store.startStopwatch(), pause: () => store.pauseStopwatch(), reset: () => store.resetStopwatch(),
+    });
+  }
+  const reset = () => store.resetTimer();
+  if (countdown === 'done') {
+    return {
+      main: { icon: FiX, labelKey: 'timer.dismiss', onPress: reset },
+      second: { labelKey: 'timer.restart', onPress: () => { reset(); store.startTimer(); } },
+    };
+  }
+  return startStop(countdown, { start: () => store.startTimer(), pause: () => store.pauseTimer(), reset });
+};
+
+// The buttons of the stopwatch or of the countdown (`countdown`: its status, utils/timerCore.js). The same two are drawn
+// whatever they do at the moment, so that the one just pressed keeps the focus.
 export default function TimerControls({ mode, countdown }) {
   const { t } = useTranslation();
-  const store = useTimerStore();
   const { stopwatch } = useTimerState();
-  if (mode === 'stopwatch') {
-    return (
-      <StartStop
-        status={stopwatchStatus(stopwatch)}
-        onStart={() => store.startStopwatch()} onPause={() => store.pauseStopwatch()} onReset={() => store.resetStopwatch()}
-      />
-    );
-  }
-  if (countdown !== 'done') {
-    return (
-      <StartStop
-        status={countdown}
-        onStart={() => store.startTimer()} onPause={() => store.pauseTimer()} onReset={() => store.resetTimer()}
-      />
-    );
-  }
+  const { main, second } = buttonsOf({ mode, countdown, stopwatch }, useTimerStore());
   return (
     <>
-      <Button size="sm" className="flex-1" icon={FiX} onClick={() => store.resetTimer()}>{t('timer.dismiss')}</Button>
-      <Button
-        size="sm" variant="secondary" className="flex-1" icon={FiRotateCcw}
-        onClick={() => { store.resetTimer(); store.startTimer(); }}
-      >
-        {t('timer.restart')}
-      </Button>
+      <Button size="sm" className="flex-1" icon={main.icon} onClick={main.onPress}>{t(main.labelKey)}</Button>
+      {second && (
+        <Button size="sm" variant="secondary" className="flex-1" icon={FiRotateCcw} onClick={second.onPress}>{t(second.labelKey)}</Button>
+      )}
     </>
   );
 }

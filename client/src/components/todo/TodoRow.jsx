@@ -2,7 +2,7 @@ import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FiEdit2, FiX } from 'react-icons/fi';
 import { LuGripVertical } from 'react-icons/lu';
-import { MAX_TODO_TEXT } from '../../services/todoBackends';
+import { MAX_TODO_TEXT } from '../../services/todo/limits';
 import Tooltip from '../Tooltip';
 import InlineEdit from '../ui/InlineEdit';
 import { useTextDirection } from './useTextDirection';

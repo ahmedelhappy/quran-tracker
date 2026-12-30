@@ -1,10 +1,11 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import { useAuth } from '../useAuth';
-import { todoStoreFor } from '../../services/todoStore';
-import { serverBackend, localBackend } from '../../services/todoBackends';
+import { localBackend } from '../../services/todo/localBackend';
+import { serverBackend } from '../../services/todo/serverBackend';
+import { todoStoreFor } from '../../services/todo/todoStore';
 
-const WAITING = { items: [], status: 'loading', local: false };
-const UNVERIFIED = { items: [], status: 'unverified', local: false };
+const WAITING = { items: [], status: 'loading' };
+const UNVERIFIED = { items: [], status: 'unverified' };
 const noSubscribe = () => () => {};
 const waiting = () => WAITING;
 const unverifiedSnapshot = () => UNVERIFIED;
@@ -31,5 +32,5 @@ export function useTodos() {
   const waitingFor = unverified ? unverifiedSnapshot : waiting;
   const snapshot = useSyncExternalStore(store?.subscribe ?? noSubscribe, store?.getSnapshot ?? waitingFor);
   useEffect(() => store?.activate(), [store]);
-  return { ...snapshot, store };
+  return { ...snapshot, store, isLocal: !!store && !userId };
 }

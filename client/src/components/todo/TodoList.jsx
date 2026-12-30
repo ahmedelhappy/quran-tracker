@@ -5,7 +5,7 @@ import { useTodoActions } from '../../hooks/todo/useTodoActions';
 import { useTodos } from '../../hooks/todo/useTodos';
 import { useAuth } from '../../hooks/useAuth';
 import { useFmtNum } from '../../hooks/useFmtNum';
-import { MAX_TODO_TEXT } from '../../services/todoBackends';
+import { MAX_TODO_TEXT } from '../../services/todo/limits';
 import IconButton from '../ui/IconButton';
 import { inputCls } from '../ui/styles';
 import TodoRows from './TodoRows';
@@ -79,7 +79,7 @@ function NoItems({ status, onRetryLoad }) {
 }
 
 // "My to-do": a personal list in the reader's sidebar (a tab beside the timer) and on the Dashboard,
-// the SAME list in both (services/todoStore.js). Deliberately not called "tasks": on the Dashboard
+// the SAME list in both (services/todo/todoStore.js). Deliberately not called "tasks": on the Dashboard
 // that word is the daily memorization plan, which this has nothing to do with.
 //
 // Add with Enter; tick with the checkbox; edit by double-clicking the text or with the pencil; reorder
@@ -90,7 +90,7 @@ function NoItems({ status, onRetryLoad }) {
 export default function TodoList({ variant = 'sidebar' }) {
   const { t } = useTranslation();
   const fmtNum = useFmtNum();
-  const { items, status, local, store } = useTodos();
+  const { items, status, isLocal, store } = useTodos();
   const actions = useTodoActions({ items, store });
   const [announcement, setAnnouncement] = useState('');
   const inputRef = useRef(null);
@@ -120,7 +120,7 @@ export default function TodoList({ variant = 'sidebar' }) {
           {left < items.length && <QuietButton onClick={actions.clearCompleted}>{t('todo.clearCompleted')}</QuietButton>}
         </div>
       )}
-      {local && <p className="text-caption leading-snug text-muted">{t('todo.localNote')}</p>}
+      {isLocal && <p className="text-caption leading-snug text-muted">{t('todo.localNote')}</p>}
 
       <p id={hintId} className="sr-only">{t('todo.moveHint')}</p>
       <p className="sr-only" aria-live="polite">{announcement}</p>

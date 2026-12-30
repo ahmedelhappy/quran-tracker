@@ -55,8 +55,8 @@ export default function Dashboard() {
 
         <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-1 items-start min-w-0">
           <ProgressCard className="md:col-span-2 lg:col-span-1" loading={status === 'loading'} total={stats?.totalMemorized ?? null} juzList={today.juzList} hard={hard} />
-          {/* The same timer and the same list as in the reader's panel (services/timerStore.js,
-              services/todoStore.js): what is started there goes on here. */}
+          {/* The same timer and the same list as in the reader's panel (services/timer/timerStore.js,
+              services/todo/todoStore.js): what is started there goes on here. */}
           <ExtraCard title={t('timer.cardTitle')} summary={<TimerSummary />} storageKey="dashboardTimer" testId="dashboard-timer" name="dashboard timer">
             <TimeTool />
           </ExtraCard>

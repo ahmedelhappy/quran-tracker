@@ -270,7 +270,7 @@ export const annotationsAPI = {
 };
 
 // The personal to-do list ("My to-do" — not the daily plan's tasks). Signed-in
-// only: a visitor's list lives in localStorage (services/todoBackends.js), so a
+// only: a visitor's list lives in localStorage (services/todo/localBackend.js), so a
 // logged-out page never calls these.
 export const todosAPI = {
   list: () => API.get('/todos'),
