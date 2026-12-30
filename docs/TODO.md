@@ -82,7 +82,7 @@ _Last updated: 2026-12-30_
 ## Done
 - [x] Code quality (`refactor/code-quality`, 2026-12-30): the reader's 3,400-line component and
       the 1,300-line progress controller taken apart, layers and sizes held by the lint on both
-      sides, twenty bugs fixed on the way. It closes the remaining Library extractions
+      sides, 19 bugs fixed on the way. It closes the remaining Library extractions
 - [x] UI/UX overhaul (`ui/ux-overhaul`, 2026-12-29): every screen measured, redone and measured
       again, phone first; findings, fixes and results in
       [UI_UX_AUDIT_2026-12.md](UI_UX_AUDIT_2026-12.md). It closes the layout proposals of
