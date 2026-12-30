@@ -2,10 +2,10 @@ import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { useReaderContext } from '../../hooks/reader/readerContext';
 import { usePressOutside } from '../../hooks/useDismiss';
 import { listen } from '../../utils/listen';
+import { placeBeside } from '../../utils/placement';
 import DrawTools from './DrawTools';
 
-const GAP = 6;
-const MARGIN = 8;
+const GAP = 6; // px
 
 // The drawing tools, tied to the reader's drawing.
 export function DrawingTools({ docked = false }) {
@@ -28,16 +28,6 @@ export function DrawingTools({ docked = false }) {
   );
 }
 
-// Under the button and centred on it, above it when there is no room below, inside the window.
-const placeAt = (button, { offsetWidth: width, offsetHeight: height }) => {
-  const { top, bottom, left, width: buttonWidth } = button.getBoundingClientRect();
-  const below = bottom + GAP;
-  return {
-    top: below + height > window.innerHeight - MARGIN ? Math.max(MARGIN, top - GAP - height) : below,
-    left: Math.min(Math.max(left + buttonWidth / 2 - width / 2, MARGIN), window.innerWidth - width - MARGIN),
-  };
-};
-
 // The tools on a computer: they hang under the page's pencil. Folding them does NOT stop drawing:
 // the page keeps taking strokes, and the pencil brings them back.
 export default function DrawMenu() {
@@ -47,9 +37,11 @@ export default function DrawMenu() {
 
   const place = useCallback(() => {
     if (!pencilRef.current || !ref.current) return;
-    const next = placeAt(pencilRef.current, ref.current);
+    const { top, left } = placeBeside(
+      pencilRef.current.getBoundingClientRect(), ref.current.getBoundingClientRect(), { side: 'bottom', gap: GAP },
+    );
     // Most scrolls don't move the button: the same object keeps React from drawing again (M-10).
-    setPosition((prev) => (prev.top === next.top && prev.left === next.left ? prev : next));
+    setPosition((prev) => (prev.top === top && prev.left === left ? prev : { top, left }));
   }, [pencilRef]);
   useLayoutEffect(() => {
     place();
