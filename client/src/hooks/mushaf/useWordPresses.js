@@ -1,7 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { listen } from '../../utils/listen';
 import { hideModeStep } from '../../utils/selfTestCycle';
+import { useDelay } from '../useDelay';
 import { useMediaQuery } from '../useMediaQuery';
+import { useStateFor } from '../useStateFor';
 
 const COVERED_AHEAD = 5; // words
 const TAP_COVERS_MS = 2000;
@@ -23,23 +25,18 @@ const TAP_COVERS_MS = 2000;
 export function useWordPresses({ pageData, selfTest, selectedKey, onSelect }) {
   const { concealing: mode, isConcealed, revealVerse, revealThrough, hideVerse } = selfTest;
   const hasNoHover = useMediaQuery('(hover: none)');
-  const [hover, setHover] = useState(null);
-  const [tappedVerse, setTappedVerse] = useState(null);
-  const tapTimerRef = useRef(null);
+  // Another page or another test starts clean.
+  const owner = `${pageData.page}:${mode}`;
+  const [hover, setHover] = useStateFor(owner, null);
+  const [tappedVerse, setTappedVerse] = useStateFor(owner, null);
+  const uncovering = useDelay();
   const dragRef = useRef(null); // the mouse button is down: { hasMoved }
   const skipClickRef = useRef(false); // the click that ends a drag is not a press
 
-  // Another page or another test starts clean.
-  const [seen, setSeen] = useState({ page: pageData.page, mode });
-  if (seen.page !== pageData.page || seen.mode !== mode) {
-    setSeen({ page: pageData.page, mode });
-    setHover(null);
-    setTappedVerse(null);
-  }
   useEffect(() => () => {
-    clearTimeout(tapTimerRef.current);
+    uncovering.cancel();
     dragRef.current = null;
-  }, [pageData, mode]);
+  }, [pageData, mode, uncovering]);
 
   // The button can be let go anywhere.
   useEffect(() => {
@@ -51,9 +48,8 @@ export function useWordPresses({ pageData, selfTest, selectedKey, onSelect }) {
   }, []);
 
   const coverForAMoment = (verseKey) => {
-    clearTimeout(tapTimerRef.current);
     setTappedVerse(verseKey);
-    tapTimerRef.current = setTimeout(() => setTappedVerse(null), TAP_COVERS_MS);
+    uncovering.start(() => setTappedVerse(null), TAP_COVERS_MS);
   };
   const press = ({ verseKey, position, charType }) => {
     if (mode === 'hide') {

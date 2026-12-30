@@ -1,4 +1,7 @@
 import { useState } from 'react';
+import { useStateFor } from '../useStateFor';
+
+const COVERED = {};
 
 // The self-test. 'hide' blurs every word, and the reader uncovers the page in reading order;
 // 'cover' shows the text and blurs a window under the pointer; 'off' is ordinary reading.
@@ -9,12 +12,8 @@ import { useState } from 'react';
 // other is uncovered on both.
 export function useSelfTest({ pageOrders, currentPage, onUse, onHideVerse }) {
   const [style, setStyle] = useState('off');
-  const [marks, setMarks] = useState({}); // page → index of the last word uncovered
-  const [marksFor, setMarksFor] = useState(currentPage);
-  if (marksFor !== currentPage) { // a new page starts covered
-    setMarksFor(currentPage);
-    setMarks({});
-  }
+  // page → index of the last word uncovered; a new page starts covered
+  const [marks, setMarks] = useStateFor(currentPage, COVERED);
 
   // A word sits on one page only.
   const findWord = (verseKey, position) => {
@@ -41,7 +40,7 @@ export function useSelfTest({ pageOrders, currentPage, onUse, onHideVerse }) {
     concealing: style === 'off' ? null : style,
     started: Object.values(marks).some((mark) => mark >= 0),
     // Switching style starts a clean test.
-    setStyle: (next) => { setStyle(next); setMarks({}); },
+    setStyle: (next) => { setStyle(next); setMarks(COVERED); },
 
     isConcealed: (verseKey, position) => {
       const word = style === 'hide' && findWord(verseKey, position);
@@ -63,6 +62,6 @@ export function useSelfTest({ pageOrders, currentPage, onUse, onHideVerse }) {
       if (word) setMarks((prev) => (word.index > (prev[word.page] ?? -1) ? { ...prev, [word.page]: word.index } : prev));
     },
     revealAll: () => setMarks(Object.fromEntries([...pageOrders].map(([page, order]) => [page, order.total - 1]))),
-    hideAll: () => setMarks({}),
+    hideAll: () => setMarks(COVERED),
   };
 }

@@ -2,6 +2,9 @@ import { useEffect, useState } from 'react';
 import { bookmarksAPI } from '../../services/api';
 import { isUsable } from '../../utils/bookmarks';
 import { reportError, reportLoadFailure } from '../../utils/reportError';
+import { useStateFor } from '../useStateFor';
+
+const NONE = [];
 
 const readList = async () => {
   const list = (await bookmarksAPI.list()).data?.data;
@@ -21,15 +24,9 @@ const readList = async () => {
 //   isFailed   the last read failed. That used to show "none yet", which reads as "you have none"
 //              (M-14).
 export function useBookmarkList(signedIn) {
-  const [list, setList] = useState([]);
-  const [isFailed, setIsFailed] = useState(false);
+  const [list, setList] = useStateFor(signedIn, NONE);
+  const [isFailed, setIsFailed] = useStateFor(signedIn, false);
   const [round, setRound] = useState(0);
-  const [wasSignedIn, setWasSignedIn] = useState(signedIn);
-  if (wasSignedIn !== signedIn) {
-    setWasSignedIn(signedIn);
-    setList([]);
-    setIsFailed(false);
-  }
 
   useEffect(() => {
     if (!signedIn) return undefined;
@@ -43,14 +40,14 @@ export function useBookmarkList(signedIn) {
       if (!isOld) setIsFailed(true);
     });
     return () => { isOld = true; };
-  }, [signedIn, round]);
+  }, [signedIn, round, setList, setIsFailed]);
 
   return {
     list, setList, isFailed,
     // `isCleared` empties the list at once (Retry after the panel crashed: drawing the same list again
     // would only crash again).
     reload: ({ isCleared = false } = {}) => {
-      if (isCleared) setList([]);
+      if (isCleared) setList(NONE);
       setRound((n) => n + 1);
     },
   };

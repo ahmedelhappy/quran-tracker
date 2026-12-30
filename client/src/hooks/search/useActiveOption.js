@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
+import { useStateFor } from '../useStateFor';
 
 const STEPS = { ArrowDown: 1, ArrowUp: -1 };
 
@@ -8,12 +9,7 @@ const STEPS = { ArrowDown: 1, ArrowUp: -1 };
 //   startsOverWith   goes back to `start` whenever this changes
 //   showsMoreWith    the option is brought back into sight when this changes, as when it moves
 export function useActiveOption({ idPrefix, count, start, startsOverWith, showsMoreWith }) {
-  const [picked, pick] = useState(start);
-  const [current, setCurrent] = useState(startsOverWith);
-  if (current !== startsOverWith) {
-    setCurrent(startsOverWith);
-    pick(start);
-  }
+  const [picked, pick] = useStateFor(startsOverWith, start);
   const index = Math.min(picked, count - 1);
 
   const idOf = (i) => `${idPrefix}-${i}`;

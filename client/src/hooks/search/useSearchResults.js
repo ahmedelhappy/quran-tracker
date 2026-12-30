@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { arabicTokens } from '../../utils/arabicText';
 import { parseJumps } from '../../utils/searchJumps';
+import { useStateFor } from '../useStateFor';
 import { useActiveOption } from './useActiveOption';
 import { useSearchEngine } from './useSearchEngine';
 
@@ -56,12 +57,7 @@ export function useSearchResults({ isOpen, query, idPrefix, onJump, onPickOccurr
   const { jumps, occurrences } = answer;
 
   // A new answer starts at the top of a fresh list.
-  const [shown, setShown] = useState(VERSES_SHOWN);
-  const [shownOf, setShownOf] = useState(answer);
-  if (shownOf !== answer) {
-    setShownOf(answer);
-    setShown(VERSES_SHOWN);
-  }
+  const [shown, setShown] = useStateFor(answer, VERSES_SHOWN);
   const verses = answer.verses.slice(0, shown);
   const hiddenCount = answer.verses.length - verses.length;
 

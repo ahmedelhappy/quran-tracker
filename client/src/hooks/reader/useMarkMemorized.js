@@ -2,27 +2,25 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { progressAPI } from '../../services/api';
 import { apiErrorMessage } from '../../utils/apiError';
+import { useStateFor } from '../useStateFor';
 import { useToast } from '../useToast';
+
+const OFF = { on: false, first: null };
 
 // Marking an exact run of verses as memorized: tap the first, then the last. While it is on, it
 // owns the taps on the page. Turning the page calls it off.
 export function useMarkMemorized({ currentPage, onSaved }) {
   const { t } = useTranslation();
   const { showToast } = useToast();
-  const [on, setOn] = useState(false);
-  const [first, setFirst] = useState(null);
+  const [{ on, first }, setRun] = useStateFor(currentPage, OFF);
   const [saving, setSaving] = useState(false);
-  const cancel = () => { setOn(false); setFirst(null); };
-
-  const [onPage, setOnPage] = useState(currentPage);
-  if (onPage !== currentPage) {
-    setOnPage(currentPage);
-    cancel();
-  }
+  const cancel = () => setRun(OFF);
 
   const tap = async (verseKey) => {
-    if (!first) { setFirst(verseKey); return; }
-    if (verseKey === first) { setFirst(null); return; } // the same verse again: start over
+    if (!first || verseKey === first) { // the same verse again starts over
+      setRun({ on: true, first: first ? null : verseKey });
+      return;
+    }
     setSaving(true);
     try {
       // In whichever order they were tapped; the server sorts the two ends.
@@ -37,5 +35,5 @@ export function useMarkMemorized({ currentPage, onSaved }) {
     }
   };
 
-  return { on, first, saving, start: () => setOn(true), cancel, tap };
+  return { on, first, saving, start: () => setRun((run) => ({ ...run, on: true })), cancel, tap };
 }

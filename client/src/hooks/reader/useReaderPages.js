@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { clampPage, pageFromInput, TOTAL_PAGES } from '../../utils/readerNav';
 import { storage } from '../../utils/safeStorage';
 import { useLatest } from '../useLatest';
+import { useStateFor } from '../useStateFor';
 import { useStored } from '../useStored';
 
 const isOdd = (n) => n % 2 === 1;
@@ -94,14 +95,8 @@ export function useReaderPages({ isWide }) {
   const activePage = twoPage && used.of === visiblePages ? used.page : visiblePages[0];
   const setActivePage = (half) => setUsed({ of: visiblePages, page: half });
 
-  // ── The go-to field. It follows the page; adjusted during render rather than in an effect, so
-  // a turn doesn't spend a second commit on it.
-  const [pageInput, setPageInput] = useState(String(currentPage));
-  const [inputFor, setInputFor] = useState(currentPage);
-  if (inputFor !== currentPage) {
-    setInputFor(currentPage);
-    setPageInput(String(currentPage));
-  }
+  // ── The go-to field. It follows the page.
+  const [pageInput, setPageInput] = useStateFor(currentPage, String(currentPage));
   // A whole page number goes there; anything else (empty, 0, 605, 12.5) puts the page back.
   const commitPageInput = () => {
     const typed = pageFromInput(pageInput);

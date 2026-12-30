@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useFmtNum } from '../../hooks/useFmtNum';
+import { useStateFor } from '../../hooks/useStateFor';
 import { useTimerState, useTimerStore } from '../../hooks/useTimer';
 import { MAX_DURATION_MS } from '../../utils/timerCore';
 import NumberField from './NumberField';
@@ -26,12 +27,7 @@ function CustomDuration() {
   // Typing "0" minutes on the way to "0:10" passes through 0:00, which is no duration at all. That
   // half-typed pair is held here, not committed, until it becomes a real duration; a change of
   // duration from anywhere else (a preset, another tab) drops it.
-  const [pending, setPending] = useState(null);
-  const [pendingFor, setPendingFor] = useState(duration);
-  if (pendingFor !== duration) {
-    setPendingFor(duration);
-    setPending(null);
-  }
+  const [pending, setPending] = useStateFor(duration, null);
   const { minutes, seconds } = pending ?? {
     minutes: Math.floor(duration / MINUTE),
     seconds: Math.floor((duration % MINUTE) / 1000),

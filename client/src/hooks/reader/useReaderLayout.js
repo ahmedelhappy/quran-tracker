@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
 import { storage } from '../../utils/safeStorage';
 import { BELOW_LG, BELOW_MD, useMediaQuery } from '../useMediaQuery';
+import { useStateFor } from '../useStateFor';
 import { useStored } from '../useStored';
 
 // What stands around the page. From lg there is room beside it: the panel and the tafsir dock
@@ -28,18 +29,13 @@ export function useReaderLayout() {
   // tafsir changes nothing. Otherwise the panel comes back when the tafsir goes.
   const [sidebarWanted, setSidebarWanted] = useState(() => storage.get('mushafSidebar') !== '0');
   const tafsirDocked = tafsirOpen && isWide;
-  const [docked, setDocked] = useState(tafsirDocked);
-  const [chosenSince, setChosenSince] = useState(false); // since the tafsir docked
-  if (docked !== tafsirDocked) {
-    setDocked(tafsirDocked);
-    setChosenSince(false);
-  }
-  const sidebarOpen = sidebarWanted && (!tafsirDocked || chosenSince);
+  const [isChosenSince, setIsChosenSince] = useStateFor(tafsirDocked, false); // since the tafsir docked
+  const sidebarOpen = sidebarWanted && (!tafsirDocked || isChosenSince);
   const setSidebar = useCallback((open) => {
     setSidebarWanted(open);
-    setChosenSince(true);
+    setIsChosenSince(true);
     storage.set('mushafSidebar', open ? '1' : '0');
-  }, []);
+  }, [setIsChosenSince]);
 
   return {
     isWide, isPhone, canHover, sheet, setSheet, closeSheet: () => setSheet(null),

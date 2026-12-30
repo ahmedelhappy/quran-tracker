@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { TOTAL_PAGES } from '../../data/quran';
 import { progressAPI } from '../../services/api';
-import { TOTAL_PAGES } from '../../utils/readerNav';
 import { useFmtNum } from '../useFmtNum';
+import { useStateFor } from '../useStateFor';
 import { useToast } from '../useToast';
 
 const NOTHING = { load: 'loading', pages: new Set(), partial: new Map() };
@@ -36,14 +37,9 @@ export function useMemorizedPages({ signedIn, authLoading, landOn, onUse }) {
   const { t } = useTranslation();
   const fmtNum = useFmtNum();
   const { showToast } = useToast();
-  const [progress, setProgress] = useState(NOTHING);
+  const [progress, setProgress] = useStateFor(signedIn, NOTHING); // signing out in another tab ends it
   const [saving, setSaving] = useState(false);
   const requestRef = useRef(0);
-  const [wasSignedIn, setWasSignedIn] = useState(signedIn);
-  if (wasSignedIn !== signedIn) { // signed out in another tab, say
-    setWasSignedIn(signedIn);
-    setProgress(NOTHING);
-  }
 
   // Only the latest reply counts. Only the request's own failure is a load failure: a mistake in
   // working with the reply surfaces as itself, not as "Couldn't load your memorized pages".
@@ -60,7 +56,7 @@ export function useMemorizedPages({ signedIn, authLoading, landOn, onUse }) {
       setProgress((prev) => ({ ...prev, load: 'error' }));
       onFailure?.();
     });
-  }, []);
+  }, [setProgress]);
 
   // With no other page to open, the Library opens the first one not memorized yet. A visitor has
   // no progress to ask for, and simply opens page 1.
