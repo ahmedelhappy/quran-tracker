@@ -44,7 +44,7 @@ const THROTTLE_MS = 200;
 const MAX_RETRIES = 4;
 const STRUCTURE = path.join(__dirname, 'data', 'quranStructure.json');
 const OUT_FILE = path.join(__dirname, '..', '..', 'client', 'public', 'data', 'search-index.json');
-// The reader's own word fields (client/src/services/mushafApi.js), so the positions
+// The reader's own word fields (client/src/services/mushaf/verses.js), so the positions
 // checked here are the positions it renders.
 const READER_WORD_FIELDS = 'code_v1,line_number,char_type_name,page_number';
 

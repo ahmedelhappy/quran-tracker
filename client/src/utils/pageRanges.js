@@ -1,4 +1,4 @@
-import { TOTAL_PAGES } from './verseIndex';
+import { TOTAL_PAGES } from '../data/quran';
 
 // The editable page-range rows of the memorization pickers (Onboarding and
 // the Settings progress editor): rows are { start, end } strings as typed.

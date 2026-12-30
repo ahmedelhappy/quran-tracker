@@ -21,7 +21,7 @@
 // gets the line between our steps). Failures are remembered for a while and
 // skipped — this is a head start, never something anyone waits on.
 
-import { TOTAL_PAGES } from '../../utils/verseIndex';
+import { TOTAL_PAGES } from '../../data/quran';
 import { decodePageFont, isPageFontPrimed, isPageFontReady, primePageFont } from './pageFonts';
 import { fetchMushafPage, peekMushafPage } from './pages';
 

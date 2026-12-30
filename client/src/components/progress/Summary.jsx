@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
+import { TOTAL_PAGES } from '../../data/quran';
 import { useFmtNum } from '../../hooks/useFmtNum';
-import { TOTAL_PAGES } from '../../utils/planOptions';
 import { round1 } from '../../utils/formatNumber';
 import { intlLocale } from '../../utils/intlLocale';
 import Card from '../ui/Card';

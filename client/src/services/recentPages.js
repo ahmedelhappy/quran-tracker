@@ -1,4 +1,6 @@
+import { TOTAL_PAGES } from '../data/quran';
 import { storage } from '../utils/safeStorage';
+
 // The pages the reader recently READ — one list, kept in this browser.
 //
 // localStorage (`recentPages`) rather than the account: the Library is public, so
@@ -23,7 +25,7 @@ export const RECENT_CAP = 12;
 
 export const recentKeyOf = (entry) => entry.pages.join('-');
 
-const isPage = (n) => Number.isInteger(n) && n >= 1 && n <= 604;
+const isPage = (n) => Number.isInteger(n) && n >= 1 && n <= TOTAL_PAGES;
 const overlaps = (a, b) => a.pages.some((p) => b.pages.includes(p));
 
 // Whatever is in storage, made safe: well-formed entries only, newest first, no

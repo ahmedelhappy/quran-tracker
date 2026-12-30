@@ -7,7 +7,7 @@ import { progressAPI } from '../services/api';
 import { apiErrorMessage } from '../utils/apiError';
 import { joinParts } from '../utils/formatNumber';
 import { pagesCovered, splitCoverageForSave, toVerseKeyRanges } from '../utils/unitRanges';
-import { TOTAL_PAGES, daysToFinish, inWords, optionForPage, paceLoad } from '../utils/planOptions';
+import { daysToFinish, inWords, optionForPage, paceLoad } from '../utils/planOptions';
 import Logo from '../components/Logo';
 import LanguageToggle from '../components/LanguageToggle';
 import MemorizedUnitPicker from '../components/picker/MemorizedUnitPicker';
@@ -17,6 +17,7 @@ import ReviewPace from '../components/plan/ReviewPace';
 import StartFrom from '../components/plan/StartFrom';
 import Button from '../components/ui/Button';
 import Card from '../components/ui/Card';
+import { TOTAL_PAGES } from '../data/quran';
 
 const STEPS = 3;
 

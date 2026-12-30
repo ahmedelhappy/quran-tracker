@@ -1,10 +1,10 @@
 import { useEffect, useEffectEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FiPlus, FiX } from 'react-icons/fi';
+import { TOTAL_PAGES } from '../../data/quran';
 import { useFmtNum } from '../../hooks/useFmtNum';
 import { rangesToPages, toPageRanges, validateRanges } from '../../utils/pageRanges';
 import { fullyCoveredPages, withWholePages } from '../../utils/unitRanges';
-import { TOTAL_PAGES } from '../../utils/verseIndex';
 import Button from '../ui/Button';
 import IconButton from '../ui/IconButton';
 import NumberInput from '../ui/NumberInput';

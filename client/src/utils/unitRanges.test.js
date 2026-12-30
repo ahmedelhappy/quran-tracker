@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { ordOf, ordOfKey, keyOfOrd, verseOfOrd, pageOfOrd, ayahCount, clampOrd, TOTAL_AYAHS, TOTAL_PAGES } from './verseIndex';
+import { TOTAL_PAGES, TOTAL_AYAHS } from '../data/quran';
+import { ordOf, ordOfKey, keyOfOrd, verseOfOrd, pageOfOrd, ayahCount, clampOrd } from './verseIndex';
 import {
   juzOrdRange, rubOrdRange, hizbOrdRange, surahOrdRange, unitOrdRange, pageOrdRange, mergeOrdRanges, coverageOf,
   toVerseKeyRanges, subtractOrdRanges, fullyCoveredPages, splitCoverageForSave, coverageFromProgress, pressedOf,

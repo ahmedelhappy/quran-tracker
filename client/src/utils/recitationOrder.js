@@ -1,4 +1,4 @@
-import { TOTAL_AYAHS } from './verseIndex';
+import { TOTAL_AYAHS } from '../data/quran';
 
 // What the recitation does when a verse ends. Verses are global ayah numbers (1 to 6236), so
 // page breaks never enter into it.

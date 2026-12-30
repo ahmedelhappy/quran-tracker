@@ -1,10 +1,11 @@
 import { useTranslation } from 'react-i18next';
 import { FiChevronLeft, FiChevronRight, FiPause, FiPlay, FiX } from 'react-icons/fi';
+import { TOTAL_AYAHS } from '../../data/quran';
 import { TAFSIR_EDITIONS, getEdition } from '../../data/tafsirEditions';
 import { useReaderContext } from '../../hooks/reader/readerContext';
 import { toArabicDigits } from '../../utils/formatNumber';
 import { NARROWEST, WIDEST } from '../../utils/tafsirWidth';
-import { ordOfKey, TOTAL_AYAHS } from '../../utils/verseIndex';
+import { ordOfKey } from '../../utils/verseIndex';
 import InfoHint from '../InfoHint';
 import Button from '../ui/Button';
 import IconButton from '../ui/IconButton';

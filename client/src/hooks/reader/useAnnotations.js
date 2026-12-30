@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { TOTAL_PAGES } from '../../data/quran';
 import { annotationsAPI } from '../../services/api';
-import { TOTAL_PAGES } from '../../utils/readerNav';
 import { reportError, reportLoadFailure } from '../../utils/reportError';
 import { useLatest } from '../useLatest';
 

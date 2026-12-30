@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { SURAH_PAGES } from '../../data/surahPages';
 import { JUZ_RANGES } from '../../data/juzRanges';
+import { SURAH_PAGES, surahName } from '../../data/surahPages';
 import { useFmtNum } from '../../hooks/useFmtNum';
 import { selectCls } from '../ui/styles';
 
@@ -11,7 +11,6 @@ import { selectCls } from '../ui/styles';
 export default function UnitSelect({ id, value, onChange, leading = [], has = () => true, ...rest }) {
   const { t, i18n } = useTranslation();
   const fmtNum = useFmtNum();
-  const isArabic = i18n.language === 'ar';
   return (
     <select id={id} value={value} onChange={(e) => onChange(e.target.value)} className={selectCls} {...rest}>
       {leading.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
@@ -22,7 +21,7 @@ export default function UnitSelect({ id, value, onChange, leading = [], has = ()
       </optgroup>
       <optgroup label={t('plan.unitSurah')}>
         {SURAH_PAGES.filter((s) => has(s.start, s.end)).map((s) => (
-          <option key={s.number} value={`surah-${s.number}`}>{fmtNum(s.number)}. {isArabic ? s.arabic : s.name}</option>
+          <option key={s.number} value={`surah-${s.number}`}>{`${fmtNum(s.number)}. ${surahName(s.number, i18n.language === 'ar')}`}</option>
         ))}
       </optgroup>
     </select>

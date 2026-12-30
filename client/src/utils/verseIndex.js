@@ -10,11 +10,9 @@
 // Everything here is pure lookup over committed data (surah verse counts +
 // pageAyahStarts), so it costs no network request.
 
-import { SURAH_PAGES } from '../data/surahPages';
 import { PAGE_FIRST_AYAH } from '../data/pageAyahStarts';
-
-export const TOTAL_AYAHS = 6236;
-export const TOTAL_PAGES = 604;
+import { TOTAL_AYAHS } from '../data/quran';
+import { SURAH_PAGES } from '../data/surahPages';
 
 // Ordered by surah number, with the running total of the verses before each surah.
 const SURAHS = [...SURAH_PAGES].sort((a, b) => a.number - b.number);

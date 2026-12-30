@@ -12,13 +12,13 @@ import TodoList from '../components/todo/TodoList';
 import TodoSummary from '../components/todo/TodoSummary';
 import PageHeader from '../components/ui/PageHeader';
 import PageShell from '../components/ui/PageShell';
+import { TOTAL_PAGES } from '../data/quran';
 import { useHardCount } from '../hooks/dashboard/useHardCount';
 import { useTaskMarking } from '../hooks/dashboard/useTaskMarking';
 import { useTodayPlan } from '../hooks/dashboard/useTodayPlan';
 import { useAuth } from '../hooks/useAuth';
 import { useGuidedTour } from '../hooks/useGuidedTour';
 import { BELOW_LG, useMediaQuery } from '../hooks/useMediaQuery';
-import { TOTAL_PAGES } from '../utils/verseIndex';
 
 export default function Dashboard() {
   const { t } = useTranslation();

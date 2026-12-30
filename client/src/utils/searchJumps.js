@@ -3,10 +3,11 @@
 // "juz 30" / "جزء 30", "hizb 5" / "حزب 5" (pure functions).
 import { HIZB_RANGES } from '../data/hizbRanges';
 import { JUZ_RANGES } from '../data/juzRanges';
+import { TOTAL_PAGES } from '../data/quran';
 import { SURAH_PAGES } from '../data/surahPages';
 import { arabicTokens, normalizeArabic } from './arabicText';
 import { toWesternDigits } from './formatNumber';
-import { ayahCount, TOTAL_PAGES } from './verseIndex';
+import { ayahCount } from './verseIndex';
 
 // ── Surah names ──────────────────────────────────────────────────────────────
 // Latin: transliterations wander ("Baqarah", "baqara", "Al Baqara", "Yaseen",

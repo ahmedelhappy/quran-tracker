@@ -1,9 +1,8 @@
 // What the plan's controls offer (components/plan), shared by Onboarding and
 // Settings, and the arithmetic behind the numbers they show.
-import { SURAH_PAGES } from '../data/surahPages';
 import { JUZ_RANGES } from '../data/juzRanges';
-
-export const TOTAL_PAGES = 604;
+import { TOTAL_PAGES } from '../data/quran';
+import { SURAH_PAGES } from '../data/surahPages';
 
 // ── New pages ────────────────────────────────────────────────────────────────
 export const PAGE_CHOICES = [0.5, 1, 2, 5];

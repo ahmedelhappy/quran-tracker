@@ -696,7 +696,7 @@ html[lang='ar'] { --tracking-tight: 0em; }
 .reader-bar { padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); }
 @media (width >= 48rem) { .reader-bar { padding-bottom: env(safe-area-inset-bottom); } }
 
-/* ── Time tool (components/TimeTool.jsx) ── */
+/* ── Time tool (components/timer/TimeTool.jsx) ── */
 /* An ended countdown pulses until it is dismissed; a running one shows a
    breathing dot. Both are still under reduced motion — the colour carries it. */
 .timer-done { animation: timer-done-pulse 1.2s ease-in-out infinite; }

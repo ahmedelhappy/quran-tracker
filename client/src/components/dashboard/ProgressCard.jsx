@@ -1,14 +1,13 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { FiFlag } from 'react-icons/fi';
+import { TOTAL_PAGES } from '../../data/quran';
+import { useFmtNum } from '../../hooks/useFmtNum';
+import { round1 } from '../../utils/formatNumber';
+import InfoHint from '../InfoHint';
 import Card from '../ui/Card';
 import ProgressBar from '../ui/ProgressBar';
 import Skeleton from '../ui/Skeleton';
-import InfoHint from '../InfoHint';
-import { useFmtNum } from '../../hooks/useFmtNum';
-import { round1 } from '../../utils/formatNumber';
-
-const TOTAL_PAGES = 604;
 
 // How far along the whole Quran is, in one card: pages, the Juz nearest to being
 // finished, and the way to the verses marked hard. The full picture is on

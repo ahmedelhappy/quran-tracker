@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { TOTAL_AYAHS } from '../../data/quran';
 import { useUnitSelection } from '../../hooks/useUnitSelection';
-import { TOTAL_AYAHS } from '../../utils/verseIndex';
 import Segmented from '../ui/Segmented';
 import PageRanges from './PageRanges';
 import { HizbGrid, JuzGrid, QuarterGrid, SurahGrid } from './UnitGrids';

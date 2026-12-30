@@ -1,6 +1,6 @@
+import { TOTAL_PAGES } from '../data/quran';
 // Bookmarks as the reader keeps them: several per page, as long as their names differ
 // ({ _id, pageNumber, label }, label '' for an unnamed one).
-import { TOTAL_PAGES } from './verseIndex';
 
 // The server's order: by page, then by name (unnamed first).
 const compare = (a, b) => {
