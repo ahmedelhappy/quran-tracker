@@ -65,7 +65,7 @@ exports.forgotPassword = handle('ForgotPassword', 'Server error', async (req, re
   const user = await User.findOneAndUpdate(
     { email },
     { $set: { passwordResetTokenHash: hash, passwordResetExpires: new Date(Date.now() + RESET_TOKEN_TTL_MS) } },
-    { new: true, projection: { email: 1, language: 1 } },
+    { returnDocument: 'after', projection: { email: 1, language: 1 } },
   );
 
   res.status(200).json({
@@ -111,7 +111,7 @@ exports.resetPassword = handle('ResetPassword', 'Server error', async (req, res)
       $set: { password: await User.hashPassword(password), passwordChangedAt: User.passwordChangedStamp() },
       $unset: { passwordResetTokenHash: 1, passwordResetExpires: 1 },
     },
-    { new: true, projection: { email: 1 } },
+    { returnDocument: 'after', projection: { email: 1 } },
   );
   if (!user) throw invalidLink();
 

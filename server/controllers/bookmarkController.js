@@ -79,7 +79,7 @@ const saveReplacing = async (bookmark, changes, replaced) => {
     return await Bookmark.findOneAndUpdate(
       { _id: bookmark._id, userId: bookmark.userId },
       { $set: changes },
-      { new: true, runValidators: true },
+      { returnDocument: 'after', runValidators: true },
     );
   } catch (error) {
     if (replaced) await Bookmark.collection.insertOne(replaced.toObject()).catch(() => {});

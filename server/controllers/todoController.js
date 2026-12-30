@@ -58,7 +58,7 @@ exports.updateTodo = handle('UpdateTodo', 'Error updating the item', async (req,
   };
   if (!Object.keys(changes).length) throw badRequest('Nothing to update');
 
-  const todo = await Todo.findOneAndUpdate(query, { $set: changes }, { new: true, runValidators: true });
+  const todo = await Todo.findOneAndUpdate(query, { $set: changes }, { returnDocument: 'after', runValidators: true });
   if (!todo) throw todoNotFound();
   res.status(200).json({ success: true, data: todo });
 });

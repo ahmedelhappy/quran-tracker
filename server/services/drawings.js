@@ -46,11 +46,11 @@ const saveDrawing = async (userId, pageNumber, strokes, base) => {
   // With a base, only that exact drawing is updated: if it has changed in the meantime,
   // nothing matches.
   const saved = base
-    ? await Annotation.findOneAndUpdate(drawingSeen, { $set: { strokes } }, { new: true })
+    ? await Annotation.findOneAndUpdate(drawingSeen, { $set: { strokes } }, { returnDocument: 'after' })
     : await Annotation.findOneAndUpdate(
       drawing,
       { $set: { strokes }, $setOnInsert: { ...drawing, verseKey: null } },
-      { upsert: true, new: true, setDefaultsOnInsert: true },
+      { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true },
     );
   if (!saved) throw await drawingChanged(drawing);
   return saved;

@@ -31,7 +31,7 @@ exports.updateProfile = handle('UpdateProfile', 'Error updating profile', async 
     throw badRequest('A display name is required to join the leaderboard', 'DISPLAY_NAME_REQUIRED');
   }
 
-  const user = await User.findByIdAndUpdate(userId, { $set: update }, { new: true, runValidators: true });
+  const user = await User.findByIdAndUpdate(userId, { $set: update }, { returnDocument: 'after', runValidators: true });
   if (!user) throw notFound('User not found');
 
   // A NEW starting page for the review cycle starts a clean lap from it: with every review
