@@ -22,15 +22,18 @@
 // failed for value …"); name only the field instead.
 const castMessage = (err) => (err.path ? `Invalid value for ${err.path}` : 'Invalid value');
 
+// What a ValidationError says of the first field it refused.
+const firstMessage = (errors) => {
+  const [first] = Object.values(errors);
+  if (!first) return 'Invalid request';
+  return first.name === 'CastError' ? castMessage(first) : first.message;
+};
+
 // { status, code, message } for an error the client caused, or null for a server fault.
 const classifyError = (error) => {
   if (!error) return null;
   if (error.name === 'ValidationError' && error.errors) {
-    const first = Object.values(error.errors)[0];
-    const message = !first
-      ? 'Invalid request'
-      : first.name === 'CastError' ? castMessage(first) : first.message;
-    return { status: 400, code: 'INVALID_REQUEST', message };
+    return { status: 400, code: 'INVALID_REQUEST', message: firstMessage(error.errors) };
   }
   if (error.name === 'CastError') return { status: 400, code: 'INVALID_REQUEST', message: castMessage(error) };
   const multiDocWrite = error.name === 'MongoBulkWriteError' || Array.isArray(error.writeErrors);

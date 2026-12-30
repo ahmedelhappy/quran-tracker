@@ -27,6 +27,7 @@ module.exports = defineConfig([
     languageOptions: { ecmaVersion: 'latest', sourceType: 'commonjs', globals: globals.node },
     rules: {
       eqeqeq: ['error', 'always', { null: 'ignore' }],
+      'no-nested-ternary': 'error',
       'no-shadow': 'error',
       'no-unused-vars': ['error', { ignoreRestSiblings: true }],
       'no-var': 'error',
