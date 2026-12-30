@@ -1,35 +1,13 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { authAPI } from '../services/api';
+import { accountFieldsOf, planOf } from '../utils/planFields';
 import { useAuth } from './useAuth';
 import { useToast } from './useToast';
 
-// The plan as the Settings page edits it, read off the account. `recent: null` leaves the number of
-// recent pages to the server.
-const planOf = (user) => ({
-  pages: user?.dailyNewPages ?? 1,
-  offDays: [...(user?.offDays ?? [])].sort(),
-  direction: user?.memorizationDirection ?? 'fromStart',
-  startPage: user?.newMemorizationStartPage ?? null,
-  pace: user?.cycleReviewCount != null ? 'fixed' : (user?.reviewIntensity ?? 'standard'),
-  count: user?.cycleReviewCount ?? 5,
-  recent: user?.recentReviewCount ?? null,
-  cycleStart: user?.cycleReviewStartPage ?? null,
-});
 // The same plan gives the same text. The fixed number matters only while it is in use.
 const signatureOf = (plan) =>
   JSON.stringify({ ...plan, offDays: [...plan.offDays].sort(), count: plan.pace === 'fixed' ? plan.count : 0 });
-
-const profileOf = (plan, saved) => ({
-  dailyNewPages: plan.pages,
-  offDays: plan.offDays,
-  recentReviewCount: plan.recent,
-  memorizationDirection: plan.direction,
-  newMemorizationStartPage: plan.startPage,
-  // Sent only when it moved: the server restarts the cycle at a new point.
-  ...(plan.cycleStart !== saved.cycleStart && { cycleReviewStartPage: plan.cycleStart }),
-  ...(plan.pace === 'fixed' ? { cycleReviewCount: plan.count } : { reviewIntensity: plan.pace, cycleReviewCount: null }),
-});
 
 // The plan being edited, saved as a whole by the page's Save bar.
 //   set(change)    changes some of it
@@ -60,7 +38,11 @@ export function usePlanForm() {
   const save = async () => {
     setIsSaving(true);
     try {
-      await authAPI.updateProfile(profileOf(plan, saved));
+      await authAPI.updateProfile({
+        ...accountFieldsOf(plan),
+        // Sent only when it moved: the server restarts the cycle at a new point.
+        ...(plan.cycleStart !== saved.cycleStart && { cycleReviewStartPage: plan.cycleStart }),
+      });
       await refreshUser();
       showToast(t('settings.planUpdated'), 'success');
     } catch {
