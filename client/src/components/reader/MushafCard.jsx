@@ -1,8 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FiAlertCircle } from 'react-icons/fi';
-import { juzOfPage } from '../../data/juzRanges';
-import { useFmtNum } from '../../hooks/useFmtNum';
 import { useReaderContext } from '../../hooks/reader/readerContext';
 import { mushafFontFamily } from '../../services/mushaf/pageFonts';
 import { peekMushafPage } from '../../services/mushaf/pages';
@@ -12,24 +10,18 @@ import MushafMarks from '../mushaf/MushafMarks';
 import MushafPage from '../mushaf/MushafPage';
 import TextNotes from '../mushaf/TextNotes';
 import Flip from './Flip';
-import { PageFoot, PageHead } from './PageFurniture';
+import PageFoot from './PageFoot';
+import PageHead from './PageHead';
 
 const NO_MARKS = pageMarks([]);
 
 // One page of the mushaf as a card, alone or as half of a spread: the surah and the Juz above the
 // text and the page's number below it, like the print.
 export default function MushafCard({ pageData }) {
-  const { t } = useTranslation();
-  const fmtNum = useFmtNum();
-  const {
-    signedIn, names, layout, nav, bookmarks, memorized, annotations, marks, marksVisible, setMarksVisible,
-    marking, drawing, markedPages,
-  } = useReaderContext();
-  const { page } = pageData;
+  const { nav, annotations, marksVisible, drawing, markedPages } = useReaderContext();
+  const { page, verses } = pageData;
   const list = annotations.of(page);
   const own = useMemo(() => pageMarks(list), [list]);
-  const share = memorized.partial.get(page);
-
   return (
     <div
       onClick={() => nav.setActivePage(page)}
@@ -38,21 +30,7 @@ export default function MushafCard({ pageData }) {
     >
       <div className="relative flex flex-col px-2 pt-1.5 pb-1 sm:px-4 sm:pt-2 sm:pb-1.5">
         <MarksNotice page={page} />
-        <PageHead
-          surah={names.surahsOf(pageData.verses)}
-          juz={juzOfPage(page)}
-          bookmarked={bookmarks.pages.has(page)}
-          fmtNum={fmtNum}
-          pencilRef={drawing.anchor === page ? drawing.pencilRef : undefined}
-          tools={signedIn && layout.isWide ? {
-            visible: marksVisible,
-            onVisible: () => setMarksVisible((visible) => !visible),
-            drawing: drawing.isOn,
-            drawLabel: t(pencilLabel(drawing, page)),
-            onDraw: () => drawing.pressPencil(page),
-            disabled: marking.on,
-          } : null}
-        />
+        <PageHead page={page} verses={verses} />
         {/* The page is a fixed size, scaled to fit the column. The turn happens INSIDE the frame, so
             the frame never moves. `.mushaf-canvas-frame` keeps a gutter around the canvas for the
             margin marks, which hang past the frame's border (MushafMarks, index.css). */}
@@ -67,32 +45,11 @@ export default function MushafCard({ pageData }) {
             </div>
           </div>
         </div>
-        <PageFoot
-          page={page}
-          fmtNum={fmtNum}
-          memorized={signedIn ? {
-            load: memorized.load,
-            done: memorized.pages.has(page),
-            pct: share == null ? null : Math.round(share * 100),
-            saving: memorized.saving,
-            onToggle: () => memorized.toggle(page),
-            onRetry: memorized.retry,
-          } : null}
-          hard={signedIn ? {
-            on: own.pageIsHard,
-            disabled: marks.saving || marking.on || !annotations.isKnown(page),
-            onToggle: () => marks.toggleHard(page),
-          } : null}
-        />
+        <PageFoot page={page} />
       </div>
     </div>
   );
 }
-
-const pencilLabel = ({ anchor, toolsOpen }, page) => {
-  if (anchor !== page) return 'library.draw.enter';
-  return toolsOpen ? 'library.draw.exit' : 'library.draw.showTools';
-};
 
 // The quarter the page before ends in: a new one that begins on this page's first verse is drawn by
 // comparing the two. That page is in memory (usePageContent), or on screen beside this one.

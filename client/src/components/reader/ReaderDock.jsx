@@ -1,15 +1,15 @@
 import { useTranslation } from 'react-i18next';
 import { FiSliders } from 'react-icons/fi';
+import { TOTAL_AYAHS } from '../../data/quran';
 import { getReciter } from '../../data/reciters';
 import { useReaderContext } from '../../hooks/reader/readerContext';
 import { useFmtNum } from '../../hooks/useFmtNum';
-import { TOTAL_AYAHS } from '../../utils/verseIndex';
 import Button from '../ui/Button';
 import IconButton from '../ui/IconButton';
+import PickActions from './actions/PickActions';
 import { DrawingTools } from './DrawMenu';
-import PickActions from './PickActions';
 import { CompactBar, WideBar } from './ReaderBar';
-import { RecitationMenu } from './RecitationSettings';
+import RecitationMenu from './recitation/RecitationMenu';
 import TestBar from './TestBar';
 
 const DOCK = { 'data-tour': 'lib-audio', 'data-keeps-selection': true };

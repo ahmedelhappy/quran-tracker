@@ -1,8 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import AudioSettings from './AudioSettings';
-import { PageFoot } from './PageFurniture';
-import VerseActions from './VerseActions';
+import { ReaderContext } from '../../hooks/reader/readerContext';
+import DockedActions from './actions/DockedActions';
+import LineActions from './actions/LineActions';
+import PageFoot from './PageFoot';
+import RecitationSettings from './recitation/RecitationSettings';
 import { ordOf } from '../../utils/verseIndex';
 
 vi.mock('react-i18next', () => ({
@@ -13,16 +15,19 @@ afterEach(cleanup);
 
 const button = (name) => screen.getByRole('button', { name });
 
-describe('VerseActions', () => {
-  const props = {
-    title: 'Aal-Imran · Verse 2', playing: false, playLabel: 'play', onPlay: vi.fn(), onPrev: vi.fn(), onNext: vi.fn(),
-    tafsirLabel: 'tafsir', onTafsir: vi.fn(), annotate: true, busy: false, colors: {}, onColor: vi.fn(), note: false,
-    onNote: vi.fn(), hard: 'none', hardLabel: 'hard', onHard: vi.fn(), onClose: vi.fn(),
+describe('the actions of what is picked', () => {
+  const marks = {
+    isBusy: false, onRetry: null, colors: {}, isColored: false, onColor: vi.fn(),
+    note: { isThere: false, onPress: vi.fn() }, hard: { cover: 'none', label: 'hard', onPress: vi.fn() },
+  };
+  const verse = {
+    title: 'Aal-Imran · Verse 2', play: { isPlaying: false, label: 'play', onPress: vi.fn(), onPauseOther: null },
+    steps: { isFirst: false, isLast: false, onStep: vi.fn() }, tafsir: { label: 'tafsir', onPress: vi.fn() }, marks,
   };
 
   it('on a phone the colours take the place of the buttons, and focus goes with them', () => {
     const onColor = vi.fn();
-    render(<VerseActions {...props} layout="docked" onColor={onColor} />);
+    render(<DockedActions actions={{ ...verse, marks: { ...marks, onColor } }} onClose={vi.fn()} />);
     fireEvent.click(button('library.act.highlight'));
     expect(document.activeElement).toBe(button('library.annotations.colorYellow'));
     expect(screen.queryByRole('button', { name: 'library.tafsir' })).toBeNull();
@@ -32,7 +37,8 @@ describe('VerseActions', () => {
   });
 
   it('says when a colour covers only some of a run of verses', () => {
-    render(<VerseActions {...props} layout="bar" onPrev={undefined} onNext={undefined} note={null} colors={{ blue: 'some', pink: 'all' }} onClearColors={vi.fn()} />);
+    const run = { ...verse, steps: null, marks: { ...marks, note: null, colors: { blue: 'some', pink: 'all' }, isColored: true, onClear: vi.fn() } };
+    render(<LineActions layout="bar" actions={run} onClose={vi.fn()} />);
     expect(button(/library.span.partly library.annotations.colorBlue/).getAttribute('aria-pressed')).toBe('mixed');
     expect(button('library.annotations.colorPink').getAttribute('aria-pressed')).toBe('true');
     expect(button('library.annotations.colorYellow').getAttribute('aria-pressed')).toBe('false');
@@ -43,27 +49,34 @@ describe('VerseActions', () => {
 
   it('keeps the pause within reach while another verse is being recited', () => {
     const onPauseOther = vi.fn();
-    render(<VerseActions {...props} layout="docked" onPauseOther={onPauseOther} />);
+    render(<DockedActions actions={{ ...verse, play: { ...verse.play, onPauseOther } }} onClose={vi.fn()} />);
     fireEvent.click(button('tooltips.pause'));
     expect(onPauseOther).toHaveBeenCalledTimes(1);
   });
 
   it('offers only what works without an account when signed out', () => {
-    render(<VerseActions {...props} layout="docked" annotate={false} />);
+    render(<DockedActions actions={{ ...verse, marks: null }} onClose={vi.fn()} />);
     expect(within(screen.getByRole('group')).getAllByRole('button').map((b) => b.textContent).filter(Boolean)).toEqual(['library.act.play', 'library.tafsir']);
   });
 });
 
 describe('PageFoot', () => {
-  const memorized = { load: 'ready', done: false, pct: null, saving: false, onToggle: vi.fn(), onRetry: vi.fn() };
-  const foot = (over) => render(<PageFoot page={50} fmtNum={String} memorized={{ ...memorized, ...over }} hard={{ on: false, disabled: false, onToggle: vi.fn() }} />);
+  const memorized = { load: 'ready', pages: new Set(), partial: new Map(), saving: false, toggle: vi.fn(), retry: vi.fn() };
+  const foot = (over, signedIn = true) => render(
+    <ReaderContext value={{
+      signedIn, memorized: { ...memorized, ...over }, marking: { on: false },
+      marks: { saving: false, find: () => undefined, toggleHard: vi.fn() }, annotations: { isKnown: () => true },
+    }}>
+      <PageFoot page={50} />
+    </ReaderContext>,
+  );
 
   it('says the state of the page in words', () => {
     foot();
     expect(button(/^library.foot.mark library.pageInfoLabel 50$/)).toBeTruthy();
-    cleanup(); foot({ done: true });
+    cleanup(); foot({ pages: new Set([50]) });
     expect(button(/^library.foot.done/)).toBeTruthy();
-    cleanup(); foot({ done: true, pct: 50 });
+    cleanup(); foot({ pages: new Set([50]), partial: new Map([[50, 0.5]]) });
     expect(button(/^library.foot.partly 50/)).toBeTruthy();
   });
 
@@ -71,36 +84,46 @@ describe('PageFoot', () => {
     foot({ load: 'loading' });
     expect(button(/^library.foot.mark library/).disabled).toBe(true);
     cleanup();
-    const onRetry = vi.fn();
-    foot({ load: 'error', onRetry });
+    const retry = vi.fn();
+    foot({ load: 'error', retry });
     fireEvent.click(button('library.foot.failed'));
-    expect(onRetry).toHaveBeenCalledTimes(1);
+    expect(retry).toHaveBeenCalledTimes(1);
+  });
+
+  it('has only the number for a visitor', () => {
+    foot({}, false);
+    expect(screen.queryAllByRole('button')).toEqual([]);
+    expect(screen.getByText('50')).toBeTruthy();
   });
 });
 
-describe('AudioSettings', () => {
-  const repeat = {
-    mode: 'range', onMode: vi.fn(), verse: 3, onVerse: vi.fn(), start: ordOf(3, 2), end: ordOf(3, 5), onRange: vi.fn(),
-    inRange: 1, onInRange: vi.fn(), whole: 3, onWhole: vi.fn(), onPlay: vi.fn(),
+describe('RecitationSettings', () => {
+  const pickSpan = vi.fn();
+  const settings = (over) => {
+    pickSpan.mockClear();
+    const repeat = { mode: 'range', verse: 3, start: ordOf(3, 2), end: ordOf(3, 5), each: 1, whole: 3, ...over };
+    render(
+      <ReaderContext value={{
+        layout: { isWide: false, closeSheet: vi.fn() }, selection: { setSpan: vi.fn() }, pickSpan,
+        recitation: { reciter: 'ar.alafasy', setReciter: vi.fn(), rate: 1, setRate: vi.fn(), pauseStyle: 'natural', setPauseStyle: vi.fn(), repeat, setRepeat: vi.fn(), playPassage: vi.fn() },
+      }}>
+        <RecitationSettings />
+      </ReaderContext>,
+    );
   };
-  const settings = (over) => render(
-    <AudioSettings compact fmtNum={String} reciter="alafasy" onReciter={vi.fn()} speed={1} onSpeed={vi.fn()} pause="natural" onPause={vi.fn()} repeat={{ ...repeat, ...over }} />
-  );
 
   it('a passage can never end before it starts', () => {
-    const onRange = vi.fn();
-    settings({ onRange });
+    settings();
     fireEvent.change(screen.getByLabelText('library.audio.rangeFrom: library.audio.verseNumber'), { target: { value: '9' } });
-    expect(onRange).toHaveBeenLastCalledWith(ordOf(3, 9), ordOf(3, 9));
+    expect(pickSpan).toHaveBeenLastCalledWith(ordOf(3, 9), ordOf(3, 9));
     fireEvent.change(screen.getByLabelText('library.audio.rangeTo: library.audio.verseNumber'), { target: { value: '1' } });
-    expect(onRange).toHaveBeenLastCalledWith(ordOf(3, 1), ordOf(3, 1));
+    expect(pickSpan).toHaveBeenLastCalledWith(ordOf(3, 1), ordOf(3, 1));
   });
 
   it('a shorter surah keeps the verse inside it', () => {
-    const onRange = vi.fn();
-    settings({ start: ordOf(2, 280), end: ordOf(2, 286), onRange });
+    settings({ start: ordOf(2, 280), end: ordOf(2, 286) });
     fireEvent.change(screen.getByLabelText('library.audio.rangeFrom'), { target: { value: '1' } });
-    expect(onRange).toHaveBeenLastCalledWith(ordOf(1, 7), ordOf(2, 286));
+    expect(pickSpan).toHaveBeenLastCalledWith(ordOf(1, 7), ordOf(2, 286));
   });
 
   it('shows the counts only for the repeat they belong to', () => {

@@ -18,9 +18,8 @@ describe('pageMarks', () => {
     expect(marks.colorOf('2:3', 1)).toBe(null);
   });
 
-  it("tells a verse's flag from the page's", () => {
+  it("has the verses' flags, and not the page's", () => {
     expect([...marks.hardVerses]).toEqual(['2:2']);
-    expect(marks.pageIsHard).toBe(true);
   });
 
   it('hands over notes, labels and ink', () => {

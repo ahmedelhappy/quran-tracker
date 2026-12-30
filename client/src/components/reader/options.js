@@ -30,13 +30,6 @@ export const DRAW_TOOLS = [
   { k: 'text', key: 't', num: '4', icon: FiType, labelKey: 'library.draw.text' },
 ];
 
-// The first page of each Juz, in order.
-export const JUZ_START_PAGES = [
-  1, 22, 42, 62, 82, 102, 122, 142, 162, 182,
-  202, 222, 242, 262, 282, 302, 322, 342, 362, 382,
-  402, 422, 442, 462, 482, 502, 522, 542, 562, 582,
-];
-
 export const SPEEDS = [0.75, 1, 1.25, 1.5, 2];
 // How often a verse or a passage can be said. Inside a passage "once" is a choice
 // too, or it could no longer be played straight through.

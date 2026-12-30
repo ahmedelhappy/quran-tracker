@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { clampPage, pageFromInput, TOTAL_PAGES } from '../../utils/readerNav';
+import { TOTAL_PAGES } from '../../data/quran';
+import { clampPage, pageFromInput } from '../../utils/readerNav';
 import { storage } from '../../utils/safeStorage';
 import { useLatest } from '../useLatest';
 import { useStateFor } from '../useStateFor';
@@ -104,10 +105,9 @@ export function useReaderPages({ isWide }) {
     else goToPage(typed);
   };
 
-  const maxPage = twoPage ? TOTAL_PAGES - 1 : TOTAL_PAGES;
   return {
     currentPage, visiblePages, view, setViewMode, twoPage, pageStep,
-    maxPage, atLast: currentPage >= maxPage, atFirst: currentPage <= 1,
+    atLast: visiblePages.at(-1) === TOTAL_PAGES, atFirst: currentPage <= 1,
     landed, landOn, goToPage, goNext, goPrev, turnDir, activePage, setActivePage,
     pageInput, setPageInput, commitPageInput,
   };

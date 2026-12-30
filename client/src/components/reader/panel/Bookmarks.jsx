@@ -1,12 +1,14 @@
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FiBookmark, FiEdit2, FiMapPin, FiPlus, FiTrash2, FiX } from 'react-icons/fi';
-import { useFmtNum } from '../../hooks/useFmtNum';
-import ErrorNotice from '../ErrorNotice';
-import Button from '../ui/Button';
-import IconButton from '../ui/IconButton';
-import InlineEdit from '../ui/InlineEdit';
-import { inputCls } from '../ui/styles';
+import { useReaderContext } from '../../../hooks/reader/readerContext';
+import { useFmtNum } from '../../../hooks/useFmtNum';
+import ErrorNotice from '../../ErrorNotice';
+import Button from '../../ui/Button';
+import IconButton from '../../ui/IconButton';
+import InlineEdit from '../../ui/InlineEdit';
+import { inputCls } from '../../ui/styles';
+import { useGo } from './useGo';
 
 const NAME_MAX = 50;
 
@@ -36,7 +38,6 @@ function AddForm({ bookmarks: { draft, setDraft, add, isAdding }, onAdded }) {
 // goes back to.
 function Actions({ name, targetPage, isHere, onRename, onMove, onRemove }) {
   const { t } = useTranslation();
-  const n = useFmtNum()(targetPage);
   return (
     <span className="flex shrink-0">
       <IconButton
@@ -46,7 +47,7 @@ function Actions({ name, targetPage, isHere, onRename, onMove, onRemove }) {
       {!isHere && (
         <IconButton
           size="sm" data-bm-action="move" icon={FiMapPin} iconClassName="w-4 h-4" onClick={onMove}
-          label={t('library.bookmarks.moveFor', { name, n })} tooltip={t('library.bookmarks.moveTo', { n })}
+          label={t('library.bookmarks.moveFor', { name, n: targetPage })} tooltip={t('library.bookmarks.moveTo', { n: targetPage })}
         />
       )}
       <IconButton
@@ -57,12 +58,13 @@ function Actions({ name, targetPage, isHere, onRename, onMove, onRemove }) {
   );
 }
 
-function BookmarkRow({ bookmark, bookmarks, targetPage, isManaging, onGo }) {
+function BookmarkRow({ bookmark, bookmarks, targetPage, isManaging }) {
   const { t } = useTranslation();
   const fmtNum = useFmtNum();
+  const go = useGo();
   const [isRenaming, setIsRenaming] = useState(false);
   const { _id: id, label, pageNumber } = bookmark;
-  const pageName = t('library.bookmarks.pageLabel', { n: fmtNum(pageNumber) });
+  const pageName = t('library.bookmarks.pageLabel', { n: pageNumber });
   const name = label || pageName;
   const isHere = pageNumber === targetPage;
 
@@ -86,7 +88,7 @@ function BookmarkRow({ bookmark, bookmarks, targetPage, isManaging, onGo }) {
     <>
       <button
         type="button"
-        onClick={() => onGo(pageNumber)}
+        onClick={() => go(pageNumber)}
         aria-current={isHere ? 'page' : undefined}
         className={`grow min-w-0 min-h-10 pointer-coarse:min-h-11 px-2 rounded-lg flex items-center gap-2.5 text-start text-ui hover:bg-subtle transition-colors ${isHere ? 'text-brand-ink font-medium' : 'text-ink'}`}
       >
@@ -111,14 +113,15 @@ function BookmarkRow({ bookmark, bookmarks, targetPage, isManaging, onGo }) {
 // The reader's saved places (`bookmarks`: hooks/bookmarks/useBookmarks.js). A row goes to its page;
 // renaming, moving and removing are behind Edit, and naming a new one behind the plus, so at rest it is
 // a plain list.
-export default function Bookmarks({ bookmarks, targetPage, onGo }) {
+export default function Bookmarks() {
   const { t } = useTranslation();
-  const fmtNum = useFmtNum();
   const titleId = useId();
+  const { signedIn, nav: { activePage: targetPage }, bookmarks } = useReaderContext();
   const [isAdding, setIsAdding] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const { list, isFailed, reload, rowRef } = bookmarks;
   const isManaging = isEditing && list.length > 0;
+  if (!signedIn) return null;
 
   return (
     <section aria-labelledby={titleId}>
@@ -131,7 +134,7 @@ export default function Bookmarks({ bookmarks, targetPage, onGo }) {
         )}
         <IconButton
           icon={isAdding ? FiX : FiPlus}
-          label={isAdding ? t('common.cancel') : t('library.bookmarks.add', { n: fmtNum(targetPage) })}
+          label={isAdding ? t('common.cancel') : t('library.bookmarks.add', { n: targetPage })}
           aria-expanded={isAdding}
           onClick={() => setIsAdding((v) => !v)}
         />
@@ -144,7 +147,7 @@ export default function Bookmarks({ bookmarks, targetPage, onGo }) {
         <ul className="-mx-2">
           {list.map((bookmark) => (
             <li key={bookmark._id} ref={rowRef(bookmark._id)} className="flex items-center">
-              <BookmarkRow bookmark={bookmark} bookmarks={bookmarks} targetPage={targetPage} isManaging={isManaging} onGo={onGo} />
+              <BookmarkRow bookmark={bookmark} bookmarks={bookmarks} targetPage={targetPage} isManaging={isManaging} />
             </li>
           ))}
         </ul>

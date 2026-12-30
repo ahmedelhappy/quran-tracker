@@ -1,4 +1,4 @@
-// The pair of <audio> elements the recitation plays from by turns (services/versePlayer.js).
+// The pair of <audio> elements the recitation plays from by turns (services/recitation/versePlayer.js).
 // Both report readiness and failure; the player decides which of the two moves the screen.
 export default function RecitationAudio({ player, onVerseEnd }) {
   return player.attach.map((attach, i) => (

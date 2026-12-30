@@ -1,5 +1,5 @@
 // One page's annotations, as the look-ups drawing the page needs. A highlight tints its verse, or
-// some words of it when it names them; a hard flag without a verse is the whole page's.
+// some words of it when it names them.
 export const pageMarks = (annotations) => {
   const ofKind = (kind) => annotations.filter((a) => a.kind === kind);
   const versesOf = (kind) => new Set(ofKind(kind).map((a) => a.verseKey).filter(Boolean));
@@ -11,7 +11,6 @@ export const pageMarks = (annotations) => {
       highlights.find((h) => h.verseKey === verseKey && covers(h, position))?.color ?? null,
     noteVerses: versesOf('note'),
     hardVerses: versesOf('hard'),
-    pageIsHard: ofKind('hard').some((a) => !a.verseKey),
     ink: ofKind('drawing')[0]?.strokes ?? [],
     texts: ofKind('text'),
   };
@@ -28,7 +27,10 @@ export const marksOfRun = (verses, annotations) => {
     if (!first.has(key)) first.set(key, a);
   }
   const marksOf = (kind) => verses.map((v) => first.get(keyOf(v.page, v.verseKey, kind))).filter(Boolean);
-  const cover = (count) => (count === 0 ? 'none' : count === verses.length ? 'all' : 'some');
+  const cover = (count) => {
+    if (!count) return 'none';
+    return count === verses.length ? 'all' : 'some';
+  };
 
   const colors = {};
   for (const { color } of marksOf('highlight')) colors[color] = (colors[color] ?? 0) + 1;
