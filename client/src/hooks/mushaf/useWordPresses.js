@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { listen } from '../../utils/listen';
 import { hideModeStep } from '../../utils/selfTestCycle';
 import { useMediaQuery } from '../useMediaQuery';
 
@@ -46,12 +47,7 @@ export function useWordPresses({ pageData, selfTest, selectedKey, onSelect }) {
       if (e.pointerType === 'mouse' && dragRef.current?.hasMoved) skipClickRef.current = true;
       dragRef.current = null;
     };
-    window.addEventListener('pointerup', onUp);
-    window.addEventListener('pointercancel', onUp);
-    return () => {
-      window.removeEventListener('pointerup', onUp);
-      window.removeEventListener('pointercancel', onUp);
-    };
+    return listen(window, { pointerup: onUp, pointercancel: onUp });
   }, []);
 
   const coverForAMoment = (verseKey) => {

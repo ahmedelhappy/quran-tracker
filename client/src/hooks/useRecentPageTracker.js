@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { recordRecentPage } from '../services/recentPages';
+import { listen } from '../utils/listen';
 
 // How long a page has to stay in front of the reader to count as read.
 export const DWELL_MS = 8000;
@@ -84,9 +85,9 @@ export function useRecentPageTracker({ pages, page, active, isPlaying, isFollowi
       }
       arm();
     };
-    document.addEventListener('visibilitychange', onVisibility);
+    const stopListening = listen(document, { visibilitychange: onVisibility });
     return () => {
-      document.removeEventListener('visibilitychange', onVisibility);
+      stopListening();
       clearTimeout(timerRef.current);
     };
   }, [arm]);

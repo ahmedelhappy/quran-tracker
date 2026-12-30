@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { annotationsAPI, getSessionToken } from '../../services/api';
 import { InkBook } from '../../services/inkBook';
 import { apiErrorMessage } from '../../utils/apiError';
+import { listen } from '../../utils/listen';
 import { useFmtNum } from '../useFmtNum';
 import { useLatest } from '../useLatest';
 import { useToast } from '../useToast';
@@ -66,14 +67,9 @@ export function useInk({ isOn, visiblePages, annotations, history }) {
       e.preventDefault();
       e.returnValue = ''; // older browsers ask only with this set
     };
-    document.addEventListener('visibilitychange', onHide);
-    window.addEventListener('pagehide', onPageHide);
-    window.addEventListener('beforeunload', onBeforeUnload);
-    return () => {
-      document.removeEventListener('visibilitychange', onHide);
-      window.removeEventListener('pagehide', onPageHide);
-      window.removeEventListener('beforeunload', onBeforeUnload);
-    };
+    const stopDocument = listen(document, { visibilitychange: onHide });
+    const stopWindow = listen(window, { pagehide: onPageHide, beforeunload: onBeforeUnload });
+    return () => { stopDocument(); stopWindow(); };
   }, [book]);
 
   // Leaving the reader mid-stroke, with the app still open.

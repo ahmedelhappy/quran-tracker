@@ -1,5 +1,7 @@
-import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { useReaderContext } from '../../hooks/reader/readerContext';
+import { usePressOutside } from '../../hooks/useDismiss';
+import { listen } from '../../utils/listen';
 import DrawTools from './DrawTools';
 
 const GAP = 6;
@@ -51,25 +53,12 @@ export default function DrawMenu() {
   }, [pencilRef]);
   useLayoutEffect(() => {
     place();
-    window.addEventListener('scroll', place, true);
-    window.addEventListener('resize', place);
-    return () => {
-      window.removeEventListener('scroll', place, true);
-      window.removeEventListener('resize', place);
-    };
+    return listen(window, { scroll: place, resize: place }, true);
   }, [place, anchor]);
 
-  // A press anywhere else folds them. In the capture phase and never cancelled, so the very stroke
-  // that folds them still lands on the page.
-  const foldFrom = useEffectEvent((e) => {
-    // The pencil decides for itself: folding here would turn its "stop" into "bring them back".
-    if (!ref.current.contains(e.target) && !pencilRef.current?.contains(e.target)) foldTools();
-  });
-  useEffect(() => {
-    const listener = (e) => foldFrom(e);
-    document.addEventListener('pointerdown', listener, true);
-    return () => document.removeEventListener('pointerdown', listener, true);
-  }, []);
+  // A press anywhere else folds them, and the very stroke that does still lands on the page. The pencil
+  // decides for itself: folding here would turn its "stop" into "bring them back".
+  usePressOutside([ref, pencilRef], foldTools);
 
   return (
     <div

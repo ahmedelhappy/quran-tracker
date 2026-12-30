@@ -1,4 +1,5 @@
 import { useEffect, useEffectEvent, useState } from 'react';
+import { listen } from '../../utils/listen';
 import { isInkLayer, isModalUp, positionOf, verseButton, verseOf, wordAt } from '../../utils/mushafDom';
 import { storage } from '../../utils/safeStorage';
 import { hideModeStep, isSecondaryPress } from '../../utils/selfTestCycle';
@@ -119,10 +120,8 @@ export function usePicking({ selection, menu, menuShown, marking, selfTest, isDr
   });
   const hasPick = verseKey != null || span != null;
   useEffect(() => {
-    if (!hasPick) return;
-    const listener = (e) => onPointerDown(e);
-    document.addEventListener('pointerdown', listener, true);
-    return () => document.removeEventListener('pointerdown', listener, true);
+    if (!hasPick) return undefined;
+    return listen(document, { pointerdown: (e) => onPointerDown(e) }, true);
   }, [hasPick]);
 
   return {

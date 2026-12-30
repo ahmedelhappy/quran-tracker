@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { useLocation, useNavigationType } from 'react-router-dom';
+import { listen } from '../utils/listen';
 
 // How far down each entry of the history was when it was left (location.key → px).
 const places = new Map();
@@ -8,15 +9,16 @@ const places = new Map();
 // at it until the page is tall enough, or the reader moves it themselves.
 const returnTo = (top) => {
   const go = () => window.scrollTo({ top, left: 0, behavior: 'instant' });
-  const moves = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
   const grows = new ResizeObserver(() => { go(); if (Math.abs(window.scrollY - top) < 2) stop(); });
   const tooLate = setTimeout(() => stop(), 5000);
   const stop = () => {
     grows.disconnect();
     clearTimeout(tooLate);
-    moves.forEach((type) => window.removeEventListener(type, stop, true));
+    stopListening();
   };
-  moves.forEach((type) => window.addEventListener(type, stop, { capture: true, passive: true }));
+  const stopListening = listen(
+    window, { wheel: stop, touchstart: stop, pointerdown: stop, keydown: stop }, { capture: true, passive: true },
+  );
   go();
   grows.observe(document.body);
   return stop;
@@ -59,11 +61,7 @@ export default function NewPage() {
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
     return undefined;
   }, [pathname, key, isBack]);
-  useLayoutEffect(() => {
-    const note = () => places.set(key, window.scrollY);
-    window.addEventListener('scroll', note, { passive: true });
-    return () => window.removeEventListener('scroll', note);
-  }, [key]);
+  useLayoutEffect(() => listen(window, { scroll: () => places.set(key, window.scrollY) }, { passive: true }), [key]);
 
   // The link that was pressed is gone with the page it was on, and the browser would
   // drop focus to the top of the document without a word.

@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { pull, shiftOf } from '../../utils/rowDrag';
+import { useEscape } from '../useDismiss';
 
 // Reordering the rows of a list by dragging a grip in each (mouse, pen or touch). The grip captures
 // the pointer, so the drag follows it even outside the list. Rows are measured once at the start.
@@ -38,17 +39,7 @@ export function useRowDrag({ listRef, isLocked, onDrop }) {
   };
   const cancel = () => setDrag(null);
 
-  useEffect(() => {
-    if (!isDragging) return undefined;
-    const onKey = (e) => {
-      if (e.key !== 'Escape') return;
-      e.preventDefault();
-      e.stopPropagation();
-      setDrag(null);
-    };
-    window.addEventListener('keydown', onKey, true);
-    return () => window.removeEventListener('keydown', onKey, true);
-  }, [isDragging]);
+  useEscape(cancel, isDragging);
 
   return {
     isDragging,

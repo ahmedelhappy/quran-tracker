@@ -1,6 +1,7 @@
-import { useEffect, useEffectEvent, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useReaderContext } from '../../hooks/reader/readerContext';
+import { usePressOutside } from '../../hooks/useDismiss';
 import { useFmtNum } from '../../hooks/useFmtNum';
 import AudioSettings from './AudioSettings';
 
@@ -45,23 +46,16 @@ export function RecitationSettings() {
 }
 
 // The same on a computer: a small window over the bar. It takes focus as it opens, so that Tab goes
-// on into it, and goes away on a press anywhere else. By a listener rather than a backdrop, which
-// would eat that press and make every first click on the page a wasted one.
+// on into it, and goes away on a press anywhere else.
 export function RecitationMenu({ onClose }) {
   const { t } = useTranslation();
   const ref = useRef(null);
   useEffect(() => { ref.current.focus({ preventScroll: true }); }, []);
 
-  const closeFrom = useEffectEvent((e) => {
+  usePressOutside([ref], (e) => {
     // The button that opens it, and the list of reciters it opens in turn, are part of it.
-    if (ref.current.contains(e.target) || e.target.closest?.('[data-audio-toggle], [data-reciter-panel]')) return;
-    onClose();
+    if (!e.target.closest?.('[data-audio-toggle], [data-reciter-panel]')) onClose();
   });
-  useEffect(() => {
-    const listener = (e) => closeFrom(e);
-    document.addEventListener('pointerdown', listener, true);
-    return () => document.removeEventListener('pointerdown', listener, true);
-  }, []);
 
   // From anywhere inside, with focus back on its button, and without the reader's own Escape
   // running too (M-12).

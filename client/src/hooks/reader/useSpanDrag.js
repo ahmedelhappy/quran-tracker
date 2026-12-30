@@ -1,5 +1,6 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { createEdgeScroller, createEdgeTurner } from '../../services/dragEdges';
+import { listen } from '../../utils/listen';
 import { ordOfElement } from '../../utils/mushafDom';
 import { keyOfOrd, ordOfKey } from '../../utils/verseIndex';
 
@@ -112,13 +113,9 @@ export function useSpanDrag({ enabled, stage, verses, turn, onStart, onPick, onH
       draggedRef.current = true;
       letGo(drag);
     };
-    window.addEventListener('pointermove', onMove);
-    window.addEventListener('pointerup', onUp);
-    window.addEventListener('pointercancel', end);
+    const stopListening = listen(window, { pointermove: onMove, pointerup: onUp, pointercancel: end });
     return () => {
-      window.removeEventListener('pointermove', onMove);
-      window.removeEventListener('pointerup', onUp);
-      window.removeEventListener('pointercancel', end);
+      stopListening();
       turner.stop();
       scroller.stop();
     };
@@ -137,14 +134,9 @@ export function useSpanDrag({ enabled, stage, verses, turn, onStart, onPick, onH
 
   // The page must not scroll under a finger that is picking. The hold is over before any scroll
   // begins, so cancelling here still works.
-  useEffect(() => {
-    const page = viewportRef.current;
-    const onTouchMove = (e) => {
-      if (dragRef.current?.byTouch && dragRef.current.moving && e.cancelable) e.preventDefault();
-    };
-    page.addEventListener('touchmove', onTouchMove, { passive: false });
-    return () => page.removeEventListener('touchmove', onTouchMove);
-  }, [viewportRef]);
+  useEffect(() => listen(viewportRef.current, {
+    touchmove: (e) => { if (dragRef.current?.byTouch && dragRef.current.moving && e.cancelable) e.preventDefault(); },
+  }, { passive: false }), [viewportRef]);
 
   return {
     span,

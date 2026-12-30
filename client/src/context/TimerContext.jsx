@@ -4,6 +4,7 @@ import { TimerContext } from '../hooks/useTimer';
 import { createTimerStore } from '../services/timerStore';
 import { playChime, unlockChime, chimeUnlocked } from '../services/chime';
 import { partSeparator, toArabicDigits } from '../utils/formatNumber';
+import { listen } from '../utils/listen';
 import { liveReadout } from '../utils/timerCore';
 // The readout in front of the tab title; the page title behind it is the
 // route's own (utils/documentTitle.js keeps the two apart).
@@ -51,17 +52,9 @@ export function TimerProvider({ children }) {
   const hasRun = useSyncExternalStore(store.subscribe, () => store.getState().timer.run != null);
   useEffect(() => {
     if (!hasRun || chimeUnlocked()) return undefined;
-    const unlock = () => {
-      unlockChime();
-      window.removeEventListener('pointerdown', unlock, true);
-      window.removeEventListener('keydown', unlock, true);
-    };
-    window.addEventListener('pointerdown', unlock, true);
-    window.addEventListener('keydown', unlock, true);
-    return () => {
-      window.removeEventListener('pointerdown', unlock, true);
-      window.removeEventListener('keydown', unlock, true);
-    };
+    const unlock = () => { unlockChime(); stopListening(); };
+    const stopListening = listen(window, { pointerdown: unlock, keydown: unlock }, true);
+    return stopListening;
   }, [hasRun]);
 
   // Optional: the running time at the front of the tab title.

@@ -1,5 +1,6 @@
 import { useEffect, useEffectEvent } from 'react';
 import { DRAW_TOOLS } from '../../components/reader/options';
+import { listen } from '../../utils/listen';
 import { isModalUp, isTyping } from '../../utils/mushafDom';
 import { isShortcutKey, singleKeyShortcutsOn } from '../../utils/shortcutKeys';
 
@@ -85,9 +86,5 @@ export function useReaderKeys({
     e.preventDefault();
     action();
   });
-  useEffect(() => {
-    const listener = (e) => onKeyDown(e);
-    window.addEventListener('keydown', listener);
-    return () => window.removeEventListener('keydown', listener);
-  }, []);
+  useEffect(() => listen(window, { keydown: (e) => onKeyDown(e) }), []);
 }

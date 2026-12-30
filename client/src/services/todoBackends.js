@@ -1,4 +1,5 @@
 import { todosAPI } from './api';
+import { listen } from '../utils/listen';
 import { storage } from '../utils/safeStorage';
 
 // Where the to-do list ("My to-do") is kept. Two backends with ONE interface, so
@@ -43,8 +44,7 @@ export const serverBackend = {
   // tab comes back into view.
   subscribe(onChange) {
     const onVisible = () => { if (document.visibilityState === 'visible') onChange(); };
-    document.addEventListener('visibilitychange', onVisible);
-    return () => document.removeEventListener('visibilitychange', onVisible);
+    return listen(document, { visibilitychange: onVisible });
   },
 };
 
@@ -162,7 +162,6 @@ export const localBackend = {
   // Another tab of this browser changed the list.
   subscribe(onChange) {
     const onStorage = (e) => { if (e.key === KEY || e.key === null) onChange(); };
-    window.addEventListener('storage', onStorage);
-    return () => window.removeEventListener('storage', onStorage);
+    return listen(window, { storage: onStorage });
   },
 };

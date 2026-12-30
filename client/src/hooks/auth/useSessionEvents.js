@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { getSessionToken } from '../../services/api';
 import { currentToken } from '../../services/session';
+import { listen } from '../../utils/listen';
 import { storage, TOKEN_KEY } from '../../utils/safeStorage';
 
 // When the session is checked by itself (`verify`, `end` and `retrySession`: useSession.js).
@@ -22,8 +23,7 @@ export function useSessionEvents({ sessionError, verify, end, retrySession }) {
       if (stored) verify(stored);
       else end();
     };
-    window.addEventListener('storage', onStorage);
-    return () => window.removeEventListener('storage', onStorage);
+    return listen(window, { storage: onStorage });
   }, [verify, end]);
 
   // A check that failed is tried again when the browser says the connection is back, and when the tab is
@@ -35,13 +35,8 @@ export function useSessionEvents({ sessionError, verify, end, retrySession }) {
     if (!sessionError) return undefined;
     const onOnline = () => { retrySession(); };
     const onShow = () => { if (document.visibilityState === 'visible') retrySession(); };
-    window.addEventListener('online', onOnline);
-    window.addEventListener('focus', onShow);
-    document.addEventListener('visibilitychange', onShow);
-    return () => {
-      window.removeEventListener('online', onOnline);
-      window.removeEventListener('focus', onShow);
-      document.removeEventListener('visibilitychange', onShow);
-    };
+    const stopWindow = listen(window, { online: onOnline, focus: onShow });
+    const stopDocument = listen(document, { visibilitychange: onShow });
+    return () => { stopWindow(); stopDocument(); };
   }, [sessionError, retrySession]);
 }

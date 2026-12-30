@@ -3,7 +3,7 @@
 // localStorage so it survives a reload and works without an account, and kept
 // identical across tabs through the `storage` event.
 //
-// It lives outside React on purpose, like the zoom store in useMushafZoom: a
+// It lives outside React on purpose, like the zoom (services/zoom/pageZoom.js): a
 // running display changes every second, and holding that in a provider's state
 // would re-render the whole Library with it. Components subscribe to exactly what
 // they show (hooks/useTimer.js) and re-render only when that text changes.
@@ -12,6 +12,7 @@
 // The tick only decides how often a display LOOKS at the clock.
 import { buildPlan, elapsedOf, phaseAt, nextBoundaryAt, boundaryTime, timerStatus, MAX_DURATION_MS } from '../utils/timerCore';
 import { unlockChime } from './chime';
+import { listen } from '../utils/listen';
 import { storage } from '../utils/safeStorage';
 
 const STATE_KEY = 'timerState';
@@ -331,16 +332,12 @@ export function createTimerStore() {
         notify();
         check();
       };
-      window.addEventListener('storage', onStorage);
-      document.addEventListener('visibilitychange', onWake);
-      document.addEventListener('resume', onWake);
-      window.addEventListener('pageshow', onWake);
+      const stopWindow = listen(window, { storage: onStorage, pageshow: onWake });
+      const stopDocument = listen(document, { visibilitychange: onWake, resume: onWake });
       check();
       return () => {
-        window.removeEventListener('storage', onStorage);
-        document.removeEventListener('visibilitychange', onWake);
-        document.removeEventListener('resume', onWake);
-        window.removeEventListener('pageshow', onWake);
+        stopWindow();
+        stopDocument();
         clearTimeout(boundaryTimer);
         boundaryTimer = null;
         boundaryFor = null;
