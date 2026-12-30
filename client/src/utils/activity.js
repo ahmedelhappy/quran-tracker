@@ -27,8 +27,19 @@ export const hasEarlier = (byDate = {}, options = {}) => {
   return Object.keys(byDate).some((d) => d < first);
 };
 
+// The columns with a month named over them: the first to start in it, unless the next name would run into it.
+const NAME_COLUMNS = 3;
+export const monthColumns = (weeks) => {
+  const months = weeks.map(([{ date }]) => date.slice(0, 7));
+  const starts = months.flatMap((month, i) => (month === months[i - 1] ? [] : [i]));
+  return new Set(starts.filter((start, n) => (starts[n + 1] ?? weeks.length) - start >= NAME_COLUMNS));
+};
+
 // How strongly a day is filled in, 0 to 4.
-export const levelOf = (count) => (count <= 2 ? Math.max(0, Math.floor(count)) : count <= 4 ? 3 : 4);
+export const levelOf = (count) => {
+  if (count <= 2) return Math.max(0, Math.floor(count));
+  return count <= 4 ? 3 : 4;
+};
 
 // The pages memorized in all, day by day and up to today: [{ time, pages }]. One
 // day is no line, so fewer than two points come back as [].

@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
-import { formatSurahNames, formatSegmentLabel, isMultiSurahPage } from '../../utils/surahDisplay';
 import { formatPageList, joinParts } from '../../utils/formatNumber';
 import { intlLocale } from '../../utils/intlLocale';
+import { hasSeveralSurahs, segmentText, surahNamesOf } from '../../utils/taskLabels';
 
 const parts = (iso, isAr) => {
   const d = new Date(`${iso}T00:00:00Z`);
@@ -18,10 +18,10 @@ const newLabel = (infos, count, isAr, t) => {
     : t('dashboard.fmtPagesMulti', { nums: formatPageList(nums, isAr) });
   // A half-page plan's day is a single segment: which half says more than the
   // surah's name, which would not tell the two apart.
-  const segment = infos.length === 1 ? formatSegmentLabel(infos[0].segment, isAr, t) : null;
+  const segment = infos.length === 1 ? segmentText(infos[0].segment, isAr, t) : null;
   if (segment) return joinParts([pages, segment], isAr);
-  const surah = formatSurahNames(infos[0], isAr);
-  const oneSurah = !infos.some(isMultiSurahPage) && infos.every((p) => formatSurahNames(p, isAr) === surah);
+  const surah = surahNamesOf(infos[0], isAr);
+  const oneSurah = !infos.some(hasSeveralSurahs) && infos.every((p) => surahNamesOf(p, isAr) === surah);
   return joinParts([pages, oneSurah && surah], isAr);
 };
 

@@ -158,7 +158,7 @@ const VIEWS = [
 
 // What is memorized and what is not, by Juz, surah or page (`coverage`: merged verse ranges). Every
 // piece opens its place in the mushaf; changing what counts as memorized is the editor's work.
-export default function ProgressMap({ loading, coverage, onEdit, canEdit }) {
+export default function ProgressMap({ isLoading, coverage, onEdit, canEdit }) {
   const { t } = useTranslation();
   // Back from the page a piece opened: the same view, as far down as it was.
   const [view, setView] = useKeptState('map', 'juz');
@@ -177,7 +177,7 @@ export default function ProgressMap({ loading, coverage, onEdit, canEdit }) {
         onChange={setView}
         options={VIEWS.map(({ value, labelKey }) => ({ value, label: t(labelKey) }))}
       />
-      {loading
+      {isLoading
         ? <div className={JUZ_GRID}>{JUZ_RANGES.map(({ juz }) => <Skeleton key={juz} className="aspect-square" />)}</div>
         : <View coverage={coverage} />}
       <Legend isPageView={view === 'page'} />

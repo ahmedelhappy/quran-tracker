@@ -1,9 +1,9 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
-import { useFmtNum } from '../hooks/useFmtNum';
-import { DAY_MS } from '../utils/dates';
-import { intlLocale } from '../utils/intlLocale';
+import { useFmtNum } from '../../hooks/useFmtNum';
+import { DAY_MS } from '../../utils/dates';
+import { intlLocale } from '../../utils/intlLocale';
 
 // "Pages memorized in all" as a line over time. It is the only thing in the app
 // drawn with recharts, which is most of the Progress chunk's weight, so it is
@@ -11,7 +11,7 @@ import { intlLocale } from '../utils/intlLocale';
 //
 // Colours are the theme's own names, so the chart follows light and dark by
 // itself. Time runs the way the reader reads: from the right in Arabic.
-export const CHART_HEIGHT = 208;
+const CHART_HEIGHT = 208;
 const TICK = { fontSize: 12, fill: 'var(--color-muted)' };
 
 export default function MemorizationChart({ data }) {

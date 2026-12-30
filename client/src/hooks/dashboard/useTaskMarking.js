@@ -113,7 +113,7 @@ export function useTaskMarking({ setStreak, reloadTasks }) {
       try {
         await progressAPI.markComplete({ pageNumber: task.pageNumber, type: 'new', alreadyKnow: true });
         await reloadTasks();
-        setLedger(({ busy }) => ({ ...emptyLedger, busy })); // it is another plan now
+        setLedger((prev) => ({ ...emptyLedger, busy: prev.busy })); // it is another plan now
         showToast(t('dashboard.knownToast', { number: task.pageNumber }), 'success');
       } catch {
         say('dashboard.failedMark');

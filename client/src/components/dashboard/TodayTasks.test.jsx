@@ -9,7 +9,7 @@ vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key, o) => (o ? `${key}(${Object.values(o).join(',')})` : key), i18n: { language: 'en' } }),
 }));
 
-const pages = (from, count) => Array.from({ length: count }, (_, i) => ({ pageNumber: from + i, surahs: [] }));
+const pages = (from, count) => Array.from({ length: count }, (_, i) => ({ pageNumber: from + i, surahs: [{ number: 2, name: 'Al-Baqarah' }] }));
 const review = (pageNumber) => ({ type: 'review', pageNumber });
 const show = (plan, { ledger = emptyLedger, reviewsTicked = 0, ...props } = {}) => {
   const marking = {

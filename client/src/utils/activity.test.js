@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { activityWeeks, hasEarlier, levelOf, runningTotal } from './activity';
+import { activityWeeks, hasEarlier, levelOf, monthColumns, runningTotal } from './activity';
 
 const today = Date.parse('2026-12-29T10:00:00Z'); // a Tuesday
 
@@ -29,6 +29,15 @@ describe('activityWeeks', () => {
     expect(before.flat().find((d) => d.date === '2026-01-15').count).toBe(4);
     expect(hasEarlier(byDate, { today, weekStart: 1 })).toBe(true);
     expect(hasEarlier(byDate, { today, weekStart: 1, page: 1 })).toBe(false);
+  });
+});
+
+describe('monthColumns', () => {
+  it('names a month over the first week that starts in it, where the name has room', () => {
+    const weeks = activityWeeks({}, { today, weekStart: 1, weeks: 9 }); // from Monday the 2nd of November
+    expect([...monthColumns(weeks)]).toEqual([0, 5]);
+    // The first column is October's last week: "Oct" would run into "Nov".
+    expect([...monthColumns(activityWeeks({}, { today, weekStart: 1, weeks: 10 }))]).toEqual([1, 6]);
   });
 });
 

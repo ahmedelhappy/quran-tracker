@@ -23,7 +23,7 @@ describe('Progress summary', () => {
   });
 
   it('promises no finish date while new pages are paused, or once there are none left', () => {
-    render(<Summary {...props} estimate={estimate} paused />);
+    render(<Summary {...props} estimate={estimate} isPaused />);
     expect(screen.queryByText('progress.finishAround')).toBeNull();
     expect(screen.getByText('progress.paused')).toBeTruthy();
     cleanup();

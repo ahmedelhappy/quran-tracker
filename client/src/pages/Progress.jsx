@@ -19,7 +19,7 @@ import { readMemorized } from '../services/memorized';
 import { DAY_MS } from '../utils/dates';
 import { coverageOf, surahOrdRange } from '../utils/unitRanges';
 
-const NOTHING = { juz: [], coverage: [], all: { totalMemorized: 0, percentage: 0 } };
+const NOTHING = { juz: [], coverage: [], all: {} };
 
 const readProgress = async () => {
   const [memorized, estimate] = await Promise.all([readMemorized(), progressAPI.getEstimate()]);
@@ -31,6 +31,10 @@ const readProgress = async () => {
   };
 };
 
+const TABS = [{ value: 'overview', labelKey: 'progress.overview' }, { value: 'badges', labelKey: 'progress.badges' }];
+
+// How far the memorizing has come: the whole of it at a glance, what is memorized, and when it came; or, on the
+// other tab, the badges.
 export default function Progress() {
   const { t } = useTranslation();
   const { user } = useAuth();
@@ -42,7 +46,11 @@ export default function Progress() {
   const { data, isLoading, failure, reload } = progress;
   // What is on screen stays while it is read again; only the first load shows blocks.
   const isFirst = isLoading && !data;
+  // With nothing loaded the page is not drawn: it showed 0% and "604 pages remaining", which reads as the reader's
+  // real progress (M-14).
+  const isShown = isFirst || !!data;
   const { juz, coverage, all, estimate } = data ?? NOTHING;
+  const { totalMemorized = 0, percentage = 0, memorizedByDate } = all;
   const juzCount = juz.filter(({ isComplete }) => isComplete).length;
   const surahCount = useMemo(
     () => SURAH_PAGES.filter(({ number }) => coverageOf(coverage, surahOrdRange(number)) === 'full').length,
@@ -56,31 +64,30 @@ export default function Progress() {
           label={t('progress.title')}
           value={tab}
           onChange={(next) => setSearchParams(next === 'badges' ? { tab: next } : {}, { replace: true })}
-          options={[{ value: 'overview', label: t('progress.overview') }, { value: 'badges', label: t('progress.badges') }]}
+          options={TABS.map(({ value, labelKey }) => ({ value, label: t(labelKey) }))}
         />
       </PageHeader>
 
-      {/* With nothing loaded the page below is not drawn: it showed 0% and "604 pages remaining", which
-          reads as the reader's real progress (M-14). */}
       {failure && <ErrorNotice className="mb-4" onRetry={reload} message={failure === 'content' ? t('common.loadFailedContent') : undefined} />}
 
-      {tab === 'overview' && (data || isFirst) && (
+      {isShown && tab === 'overview' && (
         <div className="space-y-4">
           <Summary
-            loading={isFirst}
-            total={all.totalMemorized ?? 0}
-            percentage={Number(all.percentage ?? 0)}
+            isLoading={isFirst}
+            total={totalMemorized}
+            percentage={Number(percentage)}
             juzComplete={juzCount}
             surahsComplete={surahCount}
             estimate={estimate}
-            paused={user?.pauseNewMemorization === true}
+            isPaused={user?.pauseNewMemorization === true}
           />
-          <ProgressMap loading={isFirst} coverage={coverage} onEdit={() => setIsEditing(true)} canEdit={!!data && !isLoading} />
-          <Activity loading={isFirst} byDate={all.memorizedByDate} />
+          <ProgressMap isLoading={isFirst} coverage={coverage} onEdit={() => setIsEditing(true)} canEdit={!isLoading} />
+          <Activity isLoading={isFirst} byDate={memorizedByDate} />
         </div>
       )}
-      {tab === 'badges' && isFirst && <Skeleton className="h-96 w-full" />}
-      {tab === 'badges' && data && <Badges pages={all.totalMemorized ?? 0} juz={juzCount} streak={user?.currentStreak ?? 0} />}
+      {isShown && tab === 'badges' && (isFirst
+        ? <Skeleton className="h-96 w-full" />
+        : <Badges pages={totalMemorized} juz={juzCount} streak={user?.currentStreak ?? 0} />)}
 
       <EditProgressModal isOpen={isEditing} memorized={progress} onClose={() => setIsEditing(false)} />
     </PageShell>
